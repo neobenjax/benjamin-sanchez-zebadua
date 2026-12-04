@@ -2,6 +2,7 @@
 
 import React, { createContext, useContext, useEffect, useRef, useState } from 'react';
 import { pickLucky, runWithWipe } from '@/lib/feelingLucky';
+import preInstalledManifest from '@/app/pre-installed-themes/manifest.json';
 import {
   generateThemeFromPrimary,
   generateRandomAccessibleTheme,
@@ -117,10 +118,30 @@ const SAVED_PRESETS_KEY = 'benjaminsz_saved_theme_presets';
 
 const ThemeContext = createContext<ThemeContextType | undefined>(undefined);
 
+const PRE_INSTALLED_PRESETS: ThemePreset[] = (
+  preInstalledManifest as Array<{
+    id: string;
+    name: string;
+    tokens: ThemeTokens;
+    primarySeed?: string;
+  }>
+).map(({ id, name, tokens, primarySeed }) => ({
+  id,
+  name,
+  tokens,
+  primarySeed,
+}));
+
+const INITIAL_PRESETS: ThemePreset[] = Array.from(
+  new Map(
+    [DEFAULT_SIGNAL_PAPER, DEFAULT_FINTECH_MIDNIGHT, ...PRE_INSTALLED_PRESETS].map((p) => [p.id, p]),
+  ).values(),
+);
+
 export function ThemeProvider({ children }: { children: React.ReactNode }) {
   const [tokens, setTokens] = useState<ThemeTokens>(DEFAULT_SIGNAL_PAPER.tokens);
   const [activePresetId, setActivePresetId] = useState<string>(DEFAULT_SIGNAL_PAPER.id);
-  const [savedPresets, setSavedPresets] = useState<ThemePreset[]>([DEFAULT_SIGNAL_PAPER]);
+  const [savedPresets, setSavedPresets] = useState<ThemePreset[]>(INITIAL_PRESETS);
   const [primarySeedColor, setPrimarySeedColorState] = useState<string>(DEFAULT_SIGNAL_PAPER.primarySeed || '#2446C8');
   const [isDraft, setIsDraft] = useState<boolean>(false);
   const [typography, setTypographyState] = useState<ThemeTypography>(DEFAULT_TYPOGRAPHY);
@@ -233,6 +254,9 @@ export function ThemeProvider({ children }: { children: React.ReactNode }) {
           }
         }
       } else {
+        for (const p of INITIAL_PRESETS) {
+          combinedMap.set(p.id, p);
+        }
         for (const p of configFileThemes) {
           combinedMap.set(p.id, p);
         }
