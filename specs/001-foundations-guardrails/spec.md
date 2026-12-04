@@ -11,7 +11,7 @@
 
 As a contributing coding agent, I want every PR into version2 to run lint, typecheck, unit tests, build, e2e, a11y and pixel-perfect-gate, so that I can loop until everything passes and reviewers only see green, honest work.
 
-GitHub Actions workflow on pull_request -> version2 with jobs: quality (lint, lint:css, typecheck, vitest), build, e2e (Playwright + axe on next start), pixel-gate (pinned eval-tools@8ccb3e1, Chromium 1.65.1, Linux). Optional Lighthouse CI.
+GitHub Actions workflow on pull_request -> version2 with jobs: quality (lint, lint:css, typecheck, vitest), build, e2e (Playwright + axe on next start), pixel-gate (pinned eval-tools@2ce8c75, bumped by D-040, Chromium 1.65.1, Linux). Optional Lighthouse CI.
 
 **Independent Test**: CI itself is the test: a deliberately failing commit on a scratch branch must turn the check red (see docs/qa/qa-plan.md).
 
@@ -20,7 +20,7 @@ GitHub Actions workflow on pull_request -> version2 with jobs: quality (lint, li
    _id: `us-001-ac1` (maps to a test name and, for UI, a pixel-gate `acceptance.md` heading)_
 2. **Given** ESLint has any error, **When** the quality job runs, **Then** the job fails and the PR cannot be marked green  
    _id: `us-001-ac2` (maps to a test name and, for UI, a pixel-gate `acceptance.md` heading)_
-3. **Given** pixel-gate is installed in CI, **When** the job checks out eval-tools-for-agents, **Then** it uses the pinned SHA 8ccb3e1 and Playwright 1.65.1  
+3. **Given** pixel-gate is installed in CI, **When** the job checks out eval-tools-for-agents, **Then** it uses the pinned SHA 2ce8c75 (bumped by D-040) and Playwright 1.65.1  
    _id: `us-001-ac3` (maps to a test name and, for UI, a pixel-gate `acceptance.md` heading)_
 
 ---
@@ -85,7 +85,7 @@ Add a deterministic render flag, pixel-gate.config.json routes, masks, acceptanc
 
 - **FR-001**: CI MUST run on every pull_request into `version2` and on push to `version2`.
 - **FR-002**: CI MUST run, as separate status checks: `quality` (eslint, lint:css, typecheck, vitest with coverage), `build` (next build), `e2e` (Playwright + @axe-core/playwright against `next start`), `pixel-gate` (Linux, pinned).
-- **FR-003**: pixel-perfect-gate MUST be installed from `neobenjax/eval-tools-for-agents` at SHA `8ccb3e13ba038e085b826081332a78c4177ed739` (v0.1.0) with Playwright Chromium 1.65.1.
+- **FR-003**: pixel-perfect-gate MUST be installed from `neobenjax/eval-tools-for-agents` at SHA `2ce8c75febb20b3e9182ef07d64b3dc39429869b` (bumped by D-040) with Playwright Chromium 1.65.1.
 - **FR-004**: pixel-gate MUST be report-only (non-blocking) while the v1 front page is live, and MUST become blocking in the same PR that commits the first v2 references (US-004). This switch is a one-line change in `.github/workflows/ci.yml` (`PIXEL_GATE_BLOCKING`).
 - **FR-005**: The repo MUST keep ESLint at zero errors; warnings are tracked and reduced per milestone.
 - **FR-006**: Spec Kit MUST be initialised with the `agy` integration, and `.specify/memory/constitution.md` MUST hold the project constitution.
