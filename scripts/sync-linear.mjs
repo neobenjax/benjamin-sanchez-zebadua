@@ -11,6 +11,7 @@
  */
 import fs from 'node:fs';
 import path from 'node:path';
+import { fileURLToPath } from 'node:url';
 
 const TEAM_KEY = 'SIDE';
 const PROJECT_NAME = 'benjamin-sanchez-zebadua';
@@ -30,13 +31,18 @@ function loadApiKey() {
   return match[1].trim().replace(/^['"]|['"]$/g, '');
 }
 
-async function graphql(query, variables = {}) {
-  const key = loadApiKey();
-  const res = await fetch('https://api.linear.app/graphql', {
+export async function graphql(query, variables = {}, options = {}) {
+  const fetchImpl = options.fetch ?? globalThis.fetch;
+  const key = options.apiKey ?? loadApiKey();
+  const res = await fetchImpl('https://api.linear.app/graphql', {
     method: 'POST',
     headers: { 'Content-Type': 'application/json', Authorization: key },
     body: JSON.stringify({ query, variables }),
   });
+  if (!res.ok) {
+    const statusText = res.statusText ? ` ${res.statusText}` : '';
+    throw new Error(`Linear API HTTP ${res.status}${statusText}`);
+  }
   const json = await res.json();
   if (json.errors) {
     throw new Error(`Linear API error: ${JSON.stringify(json.errors)}`);
@@ -44,14 +50,14 @@ async function graphql(query, variables = {}) {
   return json.data;
 }
 
-async function fetchProjectIssues() {
+export async function fetchProjectIssues(options = {}) {
   const data = await graphql(
-    `query($teamKey: String!) {
+    `query($teamKey: String!, $projectName: String!) {
       team(id: $teamKey) {
         id
         states { nodes { id name type } }
       }
-      issues(filter: { team: { key: { eq: $teamKey } }, project: { name: { eq: "${PROJECT_NAME}" } } }, first: 100) {
+      issues(filter: { team: { key: { eq: $teamKey } }, project: { name: { eq: $projectName } } }, first: 100) {
         nodes {
           id
           identifier
@@ -62,7 +68,8 @@ async function fetchProjectIssues() {
         }
       }
     }`,
-    { teamKey: TEAM_KEY }
+    { teamKey: TEAM_KEY, projectName: PROJECT_NAME },
+    options
   );
   return {
     states: data.team.states.nodes,
@@ -89,25 +96,44 @@ async function printStatus() {
   }
 }
 
-async function moveIssue(identifier, targetStateName) {
-  const { states, issues } = await fetchProjectIssues();
-  const issue = issues.find((i) => i.identifier.toUpperCase() === identifier.toUpperCase());
-  if (!issue) throw new Error(`Issue ${identifier} not found in project ${PROJECT_NAME}`);
+export async function moveIssue(identifier, targetStateName, options = {}) {
+  const data = await graphql(
+    `query($identifier: String!) {
+      issue(id: $identifier) {
+        id
+        identifier
+        team {
+          states { nodes { id name } }
+        }
+      }
+    }`,
+    { identifier },
+    options
+  );
 
+  const issue = data?.issue;
+  if (!issue) throw new Error(`Issue ${identifier} not found`);
+
+  const states = issue.team?.states?.nodes ?? [];
   const state = states.find((s) => s.name.toLowerCase() === targetStateName.toLowerCase());
   if (!state) {
     throw new Error(`State "${targetStateName}" not found. Available: ${states.map((s) => s.name).join(', ')}`);
   }
 
-  await graphql(
+  const updateData = await graphql(
     `mutation($id: String!, $stateId: String!) {
       issueUpdate(id: $id, input: { stateId: $stateId }) {
         success
         issue { identifier state { name } }
       }
     }`,
-    { id: issue.id, stateId: state.id }
+    { id: issue.id, stateId: state.id },
+    options
   );
+
+  if (updateData?.issueUpdate?.success !== true) {
+    throw new Error(`Linear issueUpdate failed for ${issue.identifier} -> ${state.name}`);
+  }
   console.log(`Moved ${issue.identifier} -> ${state.name}`);
 }
 
@@ -133,20 +159,27 @@ async function syncSpec() {
   console.log(`Synced ${updated} issues into SPEC.md`);
 }
 
-const args = process.argv.slice(2);
-if (args.includes('--status')) {
-  await printStatus();
-} else if (args.includes('--move')) {
-  const idx = args.indexOf('--move');
-  const id = args[idx + 1];
-  const stateName = args[idx + 2];
-  if (!id || !stateName) {
-    console.error('Usage: node scripts/sync-linear.mjs --move SIDE-XX "In Review"');
-    process.exit(1);
+async function main() {
+  const args = process.argv.slice(2);
+  if (args.includes('--status')) {
+    await printStatus();
+  } else if (args.includes('--move')) {
+    const idx = args.indexOf('--move');
+    const id = args[idx + 1];
+    const stateName = args[idx + 2];
+    if (!id || !stateName) {
+      console.error('Usage: node scripts/sync-linear.mjs --move SIDE-XX "In Review"');
+      process.exit(1);
+    }
+    await moveIssue(id, stateName);
+  } else if (args.includes('--sync-spec')) {
+    await syncSpec();
+  } else {
+    console.log('Usage: node scripts/sync-linear.mjs [--status | --move SIDE-XX "<State>" | --sync-spec]');
   }
-  await moveIssue(id, stateName);
-} else if (args.includes('--sync-spec')) {
-  await syncSpec();
-} else {
-  console.log('Usage: node scripts/sync-linear.mjs [--status | --move SIDE-XX "<State>" | --sync-spec]');
+}
+
+const isMain = process.argv[1] && path.resolve(process.argv[1]) === path.resolve(fileURLToPath(import.meta.url));
+if (isMain) {
+  await main();
 }

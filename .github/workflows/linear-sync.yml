@@ -2,10 +2,14 @@ name: Linear Stage Sync
 
 on:
   pull_request:
-    types: [opened, reopened, closed]
+    types: [opened, reopened, ready_for_review, closed]
     branches: [version2, main]
   pull_request_review:
     types: [submitted]
+
+concurrency:
+  group: linear-sync-${{ github.event.pull_request.number }}
+  cancel-in-progress: false
 
 permissions:
   contents: read
@@ -20,6 +24,9 @@ jobs:
     timeout-minutes: 5
     steps:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+        with:
+          ref: ${{ github.event.pull_request.base.sha }}
+          persist-credentials: false
       - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4.4.0
         with:
           node-version: '22'
@@ -32,5 +39,11 @@ jobs:
           PR_EVENT: ${{ github.event_name }}
           PR_ACTION: ${{ github.event.action }}
           PR_MERGED: ${{ github.event.pull_request.merged }}
+          PR_DRAFT: ${{ github.event.pull_request.draft }}
           PR_REVIEW_STATE: ${{ github.event.review.state }}
-        run: node scripts/linear-sync-pr.mjs
+        run: |
+          if [ ! -f scripts/linear-sync-pr.mjs ]; then
+            echo "scripts/linear-sync-pr.mjs not found at base commit; skipping Linear stage sync."
+            exit 0
+          fi
+          node scripts/linear-sync-pr.mjs

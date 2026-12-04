@@ -1,12 +1,18 @@
 #!/usr/bin/env node
 /**
- * Transitions Linear issues referenced in a pull request's title, head branch, or body.
+ * Transitions Linear issues referenced in a pull request.
  * Called by .github/workflows/linear-sync.yml with PR_TITLE, PR_BRANCH, PR_BODY,
- * PR_EVENT, PR_ACTION, PR_MERGED, PR_REVIEW_STATE, and LINEAR_API_KEY in the environment.
+ * PR_EVENT, PR_ACTION, PR_MERGED, PR_DRAFT, PR_REVIEW_STATE, and LINEAR_API_KEY
+ * in the environment.
  *
- * GitHub Actions rejects the `secrets` context in `if:` conditions, so the
- * workflow passes LINEAR_API_KEY via step `env` and this script exits 0
- * without calling Linear when the key is missing (e.g. fork PRs).
+ * Key sources:
+ * - Bare SIDE-<n> keys are trusted in the PR title and head branch name.
+ * - In the PR body, a key counts only when it directly follows a linking word
+ *   (close/closes/closed, fix/fixes/fixed, resolve/resolves/resolved, optional colon).
+ *
+ * Draft PRs are skipped on opened/reopened and move to In Review on ready_for_review.
+ * Each key is moved independently via runMoves(); partial failures warn and continue,
+ * exiting non-zero only when every key fails.
  *
  * Dry-run: pass `--dry-run` or set `LINEAR_DRY_RUN=1` to print planned moves
  * without calling Linear or requiring LINEAR_API_KEY.
@@ -15,14 +21,21 @@ import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { execFileSync } from 'node:child_process';
 
-export function planMoves({ title, branch, body, eventName, action, merged, reviewState } = {}) {
+const BARE_KEY_RE = /\b(SIDE-\d+)\b/gi;
+const LINKED_BODY_KEY_RE = /\b(?:clos(?:e|es|ed)|fix(?:es|ed)?|resolv(?:e|es|ed)):?\s+(SIDE-\d+)\b/gi;
+
+export function planMoves({ title, branch, body, eventName, action, merged, draft, reviewState } = {}) {
+  const isDraft = String(draft) === 'true';
   let state = null;
+
   if (eventName === 'pull_request_review') {
     if (action === 'submitted' && String(reviewState || '').toLowerCase() === 'approved') {
       state = 'Approved';
     }
   } else if (!eventName || eventName === 'pull_request') {
-    if (action === 'opened' || action === 'reopened') {
+    if ((action === 'opened' || action === 'reopened') && !isDraft) {
+      state = 'In Review';
+    } else if (action === 'ready_for_review') {
       state = 'In Review';
     } else if (action === 'closed' && String(merged) === 'true') {
       state = 'Done';
@@ -30,13 +43,41 @@ export function planMoves({ title, branch, body, eventName, action, merged, revi
   }
   if (!state) return null;
 
-  const combined = [title, branch, body]
-    .filter((value) => typeof value === 'string' && value.length > 0)
-    .join('\n');
-  const keys = [...new Set([...combined.matchAll(/\b(SIDE-\d+)\b/gi)].map((m) => m[1].toUpperCase()))];
+  const found = [];
+  for (const text of [title, branch]) {
+    if (typeof text !== 'string' || text.length === 0) continue;
+    for (const m of text.matchAll(BARE_KEY_RE)) {
+      found.push(m[1].toUpperCase());
+    }
+  }
+  if (typeof body === 'string' && body.length > 0) {
+    for (const m of body.matchAll(LINKED_BODY_KEY_RE)) {
+      found.push(m[1].toUpperCase());
+    }
+  }
+
+  const keys = [...new Set(found)];
   if (keys.length === 0) return null;
 
   return { state, keys };
+}
+
+export function runMoves(plan, moveFn) {
+  const moved = [];
+  const failed = [];
+
+  for (const key of plan.keys) {
+    try {
+      moveFn(key, plan.state);
+      moved.push(key);
+    } catch (err) {
+      const message = err instanceof Error ? err.message : String(err);
+      console.warn(`Warning: failed to move ${key} -> ${plan.state}: ${message}`);
+      failed.push({ key, error: message });
+    }
+  }
+
+  return { moved, failed };
 }
 
 function main() {
@@ -49,6 +90,7 @@ function main() {
     eventName: process.env.PR_EVENT,
     action: process.env.PR_ACTION,
     merged: process.env.PR_MERGED,
+    draft: process.env.PR_DRAFT,
     reviewState: process.env.PR_REVIEW_STATE,
   });
 
@@ -74,9 +116,13 @@ function main() {
   }
 
   const syncScript = path.resolve(path.dirname(fileURLToPath(import.meta.url)), 'sync-linear.mjs');
-  for (const key of plan.keys) {
-    console.log(`Moving ${key} -> ${plan.state}`);
-    execFileSync(process.execPath, [syncScript, '--move', key, plan.state], { stdio: 'inherit' });
+  const { moved, failed } = runMoves(plan, (key, state) => {
+    console.log(`Moving ${key} -> ${state}`);
+    execFileSync(process.execPath, [syncScript, '--move', key, state], { stdio: 'inherit' });
+  });
+
+  if (moved.length === 0 && failed.length > 0) {
+    process.exitCode = 1;
   }
 }
 

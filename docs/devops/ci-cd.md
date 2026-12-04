@@ -13,11 +13,18 @@ Planned: Lighthouse CI (M5, blocking), content schema/copy lint (M1), GitHub pro
 
 ## Linear stage sync
 
-Workflow: [.github/workflows/linear-sync.yml](../../.github/workflows/linear-sync.yml). Triggers on `pull_request` (`opened`, `reopened`, `closed`) and `pull_request_review` (`submitted`) for `version2` and `main`.
+Workflow: [.github/workflows/linear-sync.yml](../../.github/workflows/linear-sync.yml). Triggers on `pull_request` (`opened`, `reopened`, `ready_for_review`, `closed`) and `pull_request_review` (`submitted`) for `version2` and `main`.
 
-Issue keys (`SIDE-<n>`) are extracted from the PR title, head branch name, and PR body (case-insensitive, deduplicated). Transitions:
+The workflow checks out the PR base commit (`github.event.pull_request.base.sha`, `persist-credentials: false`) so it always runs the base branch's script, skipping cleanly if the script does not yet exist at the base commit.
 
-- PR opened or reopened -> `In Review`
+Trusted issue keys (`SIDE-<n>`, case-insensitive, deduplicated):
+
+- Bare keys in the PR title and head branch name.
+- Keys in the PR body only when directly preceded by a linking word (`close`/`closes`/`closed`, `fix`/`fixes`/`fixed`, `resolve`/`resolves`/`resolved`, optional colon).
+
+Transitions:
+
+- PR opened or reopened (non-draft) or marked `ready_for_review` -> `In Review`
 - Review submitted with state `approved` -> `Approved`
 - PR closed and merged -> `Done`
 
