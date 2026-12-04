@@ -1,7 +1,8 @@
 import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest';
 import { render, screen, act, waitFor } from '@testing-library/react';
-import React from 'react';
+import React, { useEffect } from 'react';
 import { ThemeProvider, useTheme, DEFAULT_FINTECH_MIDNIGHT, type ThemePreset } from '@/context/ThemeContext';
+import { DEFAULT_TYPOGRAPHY } from '@/lib/tokens';
 
 const STORAGE_KEY = 'benjaminsz_theme_config';
 const SAVED_PRESETS_KEY = 'benjaminsz_saved_theme_presets';
@@ -22,16 +23,16 @@ const SIGNAL_PAPER_FIXTURE: ThemePreset = {
     border_subtle: 'rgba(17, 19, 24, 0.12)',
     border_accent: 'rgba(36, 70, 200, 0.28)',
   },
-  typography: { pairing: 'editorial', scale: 'standard' },
+  typography: { ...DEFAULT_TYPOGRAPHY, pairing: 'editorial' },
 };
 
-let latestFeelingLucky: (() => Promise<void>) | undefined;
-
-function Harness() {
+function Harness({ onReady }: { onReady: (fn: (() => Promise<void>) | undefined) => void }) {
   const { activePresetId, typography, feelingLucky } = useTheme() as ReturnType<typeof useTheme> & {
     feelingLucky?: () => Promise<void>;
   };
-  latestFeelingLucky = feelingLucky;
+  useEffect(() => {
+    onReady(feelingLucky);
+  }, [feelingLucky, onReady]);
   return (
     <div>
       <span data-testid="preset">{activePresetId}</span>
@@ -73,9 +74,14 @@ describe('Feeling Lucky session-only storage (T604 / us-007-ac3)', () => {
     localStorage.setItem(STORAGE_KEY, initialLocal);
     localStorage.setItem(SAVED_PRESETS_KEY, JSON.stringify([SIGNAL_PAPER_FIXTURE, DEFAULT_FINTECH_MIDNIGHT]));
 
+    const fnRef: { current: (() => Promise<void>) | undefined } = { current: undefined };
+    const capture = (fn: (() => Promise<void>) | undefined) => {
+      fnRef.current = fn;
+    };
+
     const first = render(
       <ThemeProvider>
-        <Harness />
+        <Harness onReady={capture} />
       </ThemeProvider>,
     );
 
@@ -83,10 +89,10 @@ describe('Feeling Lucky session-only storage (T604 / us-007-ac3)', () => {
       expect(screen.getByTestId('preset').textContent).toBe('signal-paper');
     });
 
-    expect(typeof latestFeelingLucky).toBe('function');
+    expect(typeof fnRef.current).toBe('function');
 
     await act(async () => {
-      await latestFeelingLucky!();
+      await fnRef.current!();
     });
 
     await waitFor(() => {
@@ -111,7 +117,7 @@ describe('Feeling Lucky session-only storage (T604 / us-007-ac3)', () => {
     // On a new ThemeProvider mount, sessionStorage wins over localStorage
     render(
       <ThemeProvider>
-        <Harness />
+        <Harness onReady={capture} />
       </ThemeProvider>,
     );
 

@@ -27,6 +27,7 @@ import {
   ShieldAlert,
   Type,
   ExternalLink,
+  RotateCcw,
 } from 'lucide-react';
 
 const THEME_CLI_LINES = [
@@ -57,6 +58,8 @@ export function ThemeTuner() {
     exportCurrentDesignMD,
     typography,
     setTypography,
+    hasSessionTheme,
+    resetToDefaultTheme,
     saveNotice,
   } = useTheme();
 
@@ -276,9 +279,17 @@ export function ThemeTuner() {
 
         {/* Action Buttons: Save, Overwrite, Delete */}
         <div className="flex flex-wrap items-center justify-between gap-2 pt-1">
-          <div className="flex gap-2">
+          <div className="flex flex-wrap gap-2">
             <Button size="sm" variant="outline" onClick={() => setSaveModalOpen(true)}>
               <Save className="w-3.5 h-3.5 mr-1" /> Save Theme As...
+            </Button>
+            <Button
+              size="sm"
+              variant="outline"
+              onClick={resetToDefaultTheme}
+              title={hasSessionTheme ? 'Clear session Feeling Lucky theme and return to default' : 'Return to default theme'}
+            >
+              <RotateCcw className="w-3.5 h-3.5 mr-1" /> Back to default
             </Button>
             {isSelectedPresetCustom && selectedPreset && (
               <Button
