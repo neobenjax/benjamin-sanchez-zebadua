@@ -1,12 +1,5 @@
 {
   "_comment": "Ratchet for v1 debt measured on 2026-12-04 (desktop 1440x900 / mobile 390x844). Counts may only go DOWN. v2 routes must not be listed here. Target: empty object by the end of M1 (US-005, US-008, US-009). See docs/qa/qa-plan.md.",
-  "/": {
-    "h1": 1,
-    "axe": {
-      "color-contrast": 32,
-      "select-name": 1
-    }
-  },
   "/theme-personalize": {
     "h1": 3,
     "axe": {

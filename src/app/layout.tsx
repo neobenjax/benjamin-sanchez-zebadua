@@ -2,9 +2,9 @@ import type { Metadata, Viewport } from "next";
 import "./globals.css";
 import "./v2.css";
 import { fontVariables } from "./fonts";
-import Navigation from "@/components/Navigation";
 import { Analytics } from "@vercel/analytics/next";
 import { isVercel } from "@/lib/runtimeEnv";
+import { HEAD_SCRIPT } from "@/lib/headScript";
 import Script from "next/script";
 
 export const viewport: Viewport = {
@@ -54,7 +54,7 @@ export const metadata: Metadata = {
 
 import { ThemeProvider } from "@/context/ThemeContext";
 import DevTunerLauncher from "@/components/DevTunerLauncher";
-import { HeaderFragment } from "@/components/fragments/FragmentRenderer";
+import SiteNav from "@/components/v2/SiteNav";
 
 export default function RootLayout({
   children,
@@ -67,6 +67,8 @@ export default function RootLayout({
       className={`${fontVariables} h-full scroll-smooth`}
     >
       <head>
+        {/* SIDE-40: ?pg=1 turns off motion so pixel-perfect-gate captures a fixed frame */}
+        <script dangerouslySetInnerHTML={{ __html: HEAD_SCRIPT }} />
         <Script
           id="speculation-rules"
           type="speculationrules"
@@ -87,7 +89,7 @@ export default function RootLayout({
             })
           }}
         />
-        {process.env.NODE_ENV === "production" && (
+        {isVercel() && (
           <Script
             src="https://cloud.umami.is/script.js"
             data-website-id="0349ac64-ebc4-4bb6-9963-617ab54ebf4b"
@@ -98,7 +100,7 @@ export default function RootLayout({
       </head>
       <body className="min-h-full flex flex-col bg-primary text-foreground">
         <ThemeProvider>
-          <HeaderFragment fallback={<Navigation />} />
+          <SiteNav />
           {children}
           {isVercel() && <Analytics />}
           <DevTunerLauncher />

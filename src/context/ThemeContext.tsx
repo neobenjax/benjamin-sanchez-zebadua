@@ -1,6 +1,8 @@
 'use client';
 
 import React, { createContext, useContext, useEffect, useRef, useState } from 'react';
+import { pickLucky, runWithWipe } from '@/lib/feelingLucky';
+import preInstalledManifest from '@/app/pre-installed-themes/manifest.json';
 import {
   generateThemeFromPrimary,
   generateRandomAccessibleTheme,
@@ -101,6 +103,12 @@ export interface ThemeContextType {
   /** v2 typography (SIDE-42) */
   typography: ThemeTypography;
   setTypography: (t: ThemeTypography) => void;
+  /** v2 Feeling Lucky (SIDE-43): session-only palette + font pairing with a wipe; returns false if skipped while in-flight */
+  feelingLucky: () => Promise<boolean>;
+  /** True when a session-only Feeling Lucky theme is currently active */
+  hasSessionTheme: boolean;
+  /** Clears the session-only theme and restores the default/saved theme */
+  resetToDefaultTheme: () => void;
   /** Message to show after a save attempt (e.g. read-only on Vercel) */
   saveNotice: string | null;
 }
@@ -110,15 +118,38 @@ const SAVED_PRESETS_KEY = 'benjaminsz_saved_theme_presets';
 
 const ThemeContext = createContext<ThemeContextType | undefined>(undefined);
 
+const PRE_INSTALLED_PRESETS: ThemePreset[] = (
+  preInstalledManifest as Array<{
+    id: string;
+    name: string;
+    tokens: ThemeTokens;
+    primarySeed?: string;
+  }>
+).map(({ id, name, tokens, primarySeed }) => ({
+  id,
+  name,
+  tokens,
+  primarySeed,
+}));
+
+const INITIAL_PRESETS: ThemePreset[] = Array.from(
+  new Map(
+    [DEFAULT_SIGNAL_PAPER, DEFAULT_FINTECH_MIDNIGHT, ...PRE_INSTALLED_PRESETS].map((p) => [p.id, p]),
+  ).values(),
+);
+
 export function ThemeProvider({ children }: { children: React.ReactNode }) {
   const [tokens, setTokens] = useState<ThemeTokens>(DEFAULT_SIGNAL_PAPER.tokens);
   const [activePresetId, setActivePresetId] = useState<string>(DEFAULT_SIGNAL_PAPER.id);
-  const [savedPresets, setSavedPresets] = useState<ThemePreset[]>([DEFAULT_SIGNAL_PAPER]);
+  const [savedPresets, setSavedPresets] = useState<ThemePreset[]>(INITIAL_PRESETS);
   const [primarySeedColor, setPrimarySeedColorState] = useState<string>(DEFAULT_SIGNAL_PAPER.primarySeed || '#2446C8');
   const [isDraft, setIsDraft] = useState<boolean>(false);
   const [typography, setTypographyState] = useState<ThemeTypography>(DEFAULT_TYPOGRAPHY);
   const typographyRef = useRef<ThemeTypography>(DEFAULT_TYPOGRAPHY);
+  const luckyInFlightRef = useRef<boolean>(false);
+  const transitionGenRef = useRef<number>(0);
   const [saveNotice, setSaveNotice] = useState<string | null>(null);
+  const [hasSessionTheme, setHasSessionTheme] = useState<boolean>(false);
 
   const applyTypographyToDOM = (t: ThemeTypography) => {
     typographyRef.current = t;
@@ -225,6 +256,9 @@ export function ThemeProvider({ children }: { children: React.ReactNode }) {
           }
         }
       } else {
+        for (const p of INITIAL_PRESETS) {
+          combinedMap.set(p.id, p);
+        }
         for (const p of configFileThemes) {
           combinedMap.set(p.id, p);
         }
@@ -237,38 +271,50 @@ export function ThemeProvider({ children }: { children: React.ReactNode }) {
       setSavedPresets(mergedPresets);
       localStorage.setItem(SAVED_PRESETS_KEY, JSON.stringify(mergedPresets));
 
-      let localActiveConfig: {
+      type StoredThemeConfig = {
         tokens?: ThemeTokens;
         activePresetId?: string;
         primarySeedColor?: string;
         typography?: ThemeTypography;
-      } | null = null;
-      const savedConfigJson = localStorage.getItem(STORAGE_KEY);
-      if (savedConfigJson) {
+      };
+
+      const readStoredConfig = (store: Storage | null): StoredThemeConfig | null => {
+        if (!store) return null;
         try {
-          const parsed = JSON.parse(savedConfigJson);
-          if (parsed && parsed.tokens) {
-            localActiveConfig = parsed;
-          }
+          const raw = store.getItem(STORAGE_KEY);
+          if (!raw) return null;
+          const parsed = JSON.parse(raw);
+          if (parsed && parsed.tokens) return parsed as StoredThemeConfig;
         } catch {
           // ignore
         }
-      }
+        return null;
+      };
 
-      if (localActiveConfig && localActiveConfig.tokens) {
-        setTokens(localActiveConfig.tokens);
-        if (localActiveConfig.activePresetId) {
-          setActivePresetId(localActiveConfig.activePresetId);
+      let sessionActiveConfig: StoredThemeConfig | null = null;
+      try {
+        sessionActiveConfig = readStoredConfig(window.sessionStorage);
+      } catch {
+        // ignore storage errors
+      }
+      const localActiveConfig = readStoredConfig(localStorage);
+      const preferredConfig = sessionActiveConfig ?? localActiveConfig;
+
+      if (preferredConfig && preferredConfig.tokens) {
+        setTokens(preferredConfig.tokens);
+        if (preferredConfig.activePresetId) {
+          setActivePresetId(preferredConfig.activePresetId);
         }
-        if (localActiveConfig.primarySeedColor) {
-          setPrimarySeedColorState(localActiveConfig.primarySeedColor);
+        if (preferredConfig.primarySeedColor) {
+          setPrimarySeedColorState(preferredConfig.primarySeedColor);
         } else {
-          setPrimarySeedColorState(localActiveConfig.tokens.accent);
+          setPrimarySeedColorState(preferredConfig.tokens.accent);
         }
-        applyTokensToDOM(localActiveConfig.tokens);
+        applyTokensToDOM(preferredConfig.tokens);
         applyTypographyToDOM(
-          resolveTypography(localActiveConfig.activePresetId || '', localActiveConfig.typography),
+          resolveTypography(preferredConfig.activePresetId || '', preferredConfig.typography),
         );
+        setHasSessionTheme(Boolean(sessionActiveConfig));
         setIsDraft(false);
       } else if (fileCurrentTheme) {
         setTokens(fileCurrentTheme.tokens);
@@ -285,6 +331,7 @@ export function ThemeProvider({ children }: { children: React.ReactNode }) {
         }
         applyTokensToDOM(fileCurrentTheme.tokens);
         applyTypographyToDOM(resolveTypography(resolvedId, fileCurrentTheme.typography));
+        setHasSessionTheme(false);
         setIsDraft(false);
       }
     };
@@ -331,6 +378,13 @@ export function ThemeProvider({ children }: { children: React.ReactNode }) {
       primarySeedColor: seedColor,
       typography: typographyRef.current,
     };
+    // Explicit theme changes supersede any session-only Feeling Lucky override
+    try {
+      window.sessionStorage.removeItem(STORAGE_KEY);
+    } catch {
+      // ignore
+    }
+    setHasSessionTheme(false);
     // Always save to localStorage so client browser retains temporary theme choices across page navigation
     localStorage.setItem(STORAGE_KEY, JSON.stringify(payload));
     applyTokensToDOM(currentTokens);
@@ -463,6 +517,63 @@ export function ThemeProvider({ children }: { children: React.ReactNode }) {
     saveConfig(tokens, activePresetId, primarySeedColor, false);
   };
 
+  const feelingLucky = async (): Promise<boolean> => {
+    if (luckyInFlightRef.current) return false;
+    luckyInFlightRef.current = true;
+    const gen = ++transitionGenRef.current;
+    let guardTimer: ReturnType<typeof setTimeout> | undefined;
+    try {
+      const { preset, pairing } = pickLucky(savedPresets, activePresetId, typographyRef.current.pairing);
+      const nextTypography = { ...resolveTypography(preset.id, preset.typography), pairing };
+      const seedColor = preset.primarySeed || preset.tokens.accent;
+      const wipePromise = runWithWipe(() => {
+        if (gen !== transitionGenRef.current) return;
+        applyTypographyToDOM(nextTypography);
+        setActivePresetId(preset.id);
+        setIsDraft(false);
+        setTokens(preset.tokens);
+        setPrimarySeedColorState(seedColor);
+        applyTokensToDOM(preset.tokens);
+        const payload = {
+          tokens: preset.tokens,
+          activePresetId: preset.id,
+          primarySeedColor: seedColor,
+          typography: nextTypography,
+        };
+        try {
+          window.sessionStorage.setItem(STORAGE_KEY, JSON.stringify(payload));
+        } catch {
+          // ignore private mode / quota errors
+        }
+        setHasSessionTheme(true);
+      });
+      const timeoutPromise = new Promise<void>((resolve) => {
+        guardTimer = setTimeout(resolve, 1500);
+      });
+      await Promise.race([wipePromise, timeoutPromise]);
+      return true;
+    } finally {
+      if (guardTimer !== undefined) clearTimeout(guardTimer);
+      if (gen === transitionGenRef.current) {
+        luckyInFlightRef.current = false;
+      }
+    }
+  };
+
+  const resetToDefaultTheme = () => {
+    transitionGenRef.current += 1;
+    luckyInFlightRef.current = false;
+    try {
+      window.sessionStorage.removeItem(STORAGE_KEY);
+    } catch {
+      // ignore
+    }
+    setHasSessionTheme(false);
+    const defaultPreset =
+      savedPresets.find((p) => p.id === 'signal-paper') ?? DEFAULT_SIGNAL_PAPER;
+    applyPreset(defaultPreset, false);
+  };
+
   return (
     <ThemeContext.Provider
       value={{
@@ -482,6 +593,9 @@ export function ThemeProvider({ children }: { children: React.ReactNode }) {
         updateToken,
         typography,
         setTypography,
+        feelingLucky,
+        hasSessionTheme,
+        resetToDefaultTheme,
         saveNotice,
       }}
     >
