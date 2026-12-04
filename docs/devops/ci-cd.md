@@ -42,4 +42,4 @@ On `version2`: require PRs, require status checks `Lint, typecheck, unit tests`,
 
 ## Deploys
 
-Vercel deploys `main` to production. Previews for PRs and `version2` are assumed on (Benjamin, 2026-12-04); the first preview URL is checked on the foundations PR. Blocking checks never depend on the preview.
+Vercel deploys `main` to production and builds a preview for `version2` only. PR and feature-branch builds are skipped by the `ignoreCommand` in `vercel.json` (D-040, deployment rate limit), so PRs have no preview URL; CI's blocking `pixel-gate` is the per-PR visual check. A deploy with no git ref (Vercel CLI) still builds. Blocking checks never depend on a Vercel deployment.
