@@ -1,11 +1,10 @@
 #!/usr/bin/env node
 /**
  * 1:1 Linear Sync CLI for benjamin-sanchez-zebadua (Team: SIDE, Project: benjamin-sanchez-zebadua).
- * Supports target states: In Review, Approved, Done.
+ * Supports target states: In Review, Done.
  * Usage:
  *   node scripts/sync-linear.mjs --status
  *   node scripts/sync-linear.mjs --move SIDE-XX "In Review"
- *   node scripts/sync-linear.mjs --move SIDE-XX "Approved"
  *   node scripts/sync-linear.mjs --move SIDE-XX "Done"
  *   node scripts/sync-linear.mjs --attach SIDE-XX "https://github.com/owner/repo/pull/1" ["PR title"]
  *   node scripts/sync-linear.mjs --sync-spec
@@ -102,14 +101,17 @@ async function printStatus() {
   }
 }
 
+const TERMINAL_STATE_TYPES = new Set(['completed', 'canceled', 'duplicate']);
+
 export async function moveIssue(identifier, targetStateName, options = {}) {
   const data = await graphql(
     `query($identifier: String!) {
       issue(id: $identifier) {
         id
         identifier
+        state { id name type }
         team {
-          states { nodes { id name } }
+          states { nodes { id name type } }
         }
       }
     }`,
@@ -124,6 +126,23 @@ export async function moveIssue(identifier, targetStateName, options = {}) {
   const state = states.find((s) => s.name.toLowerCase() === targetStateName.toLowerCase());
   if (!state) {
     throw new Error(`State "${targetStateName}" not found. Available: ${states.map((s) => s.name).join(', ')}`);
+  }
+
+  if (state.type === 'completed' && state.name.toLowerCase() !== 'done') {
+    throw new Error(
+      `Refusing to move ${issue.identifier} to completed state "${state.name}"; only "Done" may complete an issue`
+    );
+  }
+
+  const currentState = issue.state;
+  if (currentState && TERMINAL_STATE_TYPES.has(currentState.type) && state.type !== 'completed') {
+    console.log(`Skipped ${issue.identifier}: already ${currentState.name}`);
+    return;
+  }
+
+  if (currentState && currentState.id === state.id) {
+    console.log(`Skipped ${issue.identifier}: already ${currentState.name}`);
+    return;
   }
 
   const updateData = await graphql(

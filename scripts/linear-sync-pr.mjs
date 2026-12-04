@@ -11,11 +11,13 @@
  *   (close/closes/closed, fix/fixes/fixed, resolve/resolves/resolved, optional colon).
  *
  * Draft PRs are skipped on opened/reopened and move to In Review on ready_for_review.
- * On merged close (when PR_URL is a valid GitHub PR URL), the PR link is attached to
- * each referenced issue via Linear's attachmentCreate mutation, which is idempotent
- * per (issue, URL). Each key is moved and attached independently via runMoves() and
- * runAttachments(); partial failures warn and continue, exiting non-zero only when
- * every key in a phase fails.
+ * Approved pull_request_review submissions map to In Review (not Approved); only a
+ * merged close sets Done. Underlying moveIssue() refuses non-Done completed targets
+ * and never moves a Done/Canceled issue backwards. On merged close (when PR_URL is a
+ * valid GitHub PR URL), the PR link is attached to each referenced issue via Linear's
+ * attachmentCreate mutation, which is idempotent per (issue, URL). Each key is moved
+ * and attached independently via runMoves() and runAttachments(); partial failures
+ * warn and continue, exiting non-zero only when every key in a phase fails.
  *
  * Dry-run: pass `--dry-run` or set `LINEAR_DRY_RUN=1` to print planned moves and
  * attachments without calling Linear or requiring LINEAR_API_KEY.
@@ -50,7 +52,7 @@ export function planMoves({ title, branch, body, eventName, action, merged, draf
 
   if (eventName === 'pull_request_review') {
     if (action === 'submitted' && String(reviewState || '').toLowerCase() === 'approved') {
-      state = 'Approved';
+      state = 'In Review';
     }
   } else if (!eventName || eventName === 'pull_request') {
     if ((action === 'opened' || action === 'reopened') && !isDraft) {
