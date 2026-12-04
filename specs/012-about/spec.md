@@ -31,6 +31,7 @@ Short plain-voice bio, Mexico to Canada, how he works, hobbies (snowboard, cycli
 
 - **FR-001**: Short plain-voice bio (Mexico to Canada, how he works).
 - **FR-002**: Hobbies (snowboard, cycling, kayak, FPV) illustrated with images generated through Antigravity only (no API keys), one consistent art direction.
+- **FR-002a**: The hobbies list is Benjamin-sourced (he supplies or confirms it); the About page itself is site-native. See `docs/content/sources.md`.
 - **FR-003**: No stylised likeness of Benjamin unless he provides reference photos (default: gear/abstract art).
 - **FR-004**: Copy passes voice lint.
 

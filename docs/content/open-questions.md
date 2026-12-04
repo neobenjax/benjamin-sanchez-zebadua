@@ -19,3 +19,4 @@ Until Benjamin answers, the rule in the "Until confirmed" column applies (D-017)
 | Q-13 | Which non-SIDE repos belong on the site (ocarina playground, Sound Machine, MapleLeaf Resume, job-hunt-engine, Smart Outlet, WordPress POCs)? | Cody | Only curated projects appear; none of these by default. |
 | Q-14 | companion's public one-liner and nudgenode's "desktop alerts" meaning. | Cody | Drafts only. |
 | Q-15 | Stylised likeness in illustrations? | Fatha | Gear/abstract art only. |
+| Q-F1 | Follow-up: `src/lib/generated-fragments-cache.json` is tracked, and `pnpm build` rewrites it (the committed copy has CRLF, the build writes LF), so every build dirties the tree. Decide: untrack it and generate in CI, or normalise line endings once. Left as is on purpose. | Cody | Restore with `git checkout src/lib/generated-fragments-cache.json` before committing. |
