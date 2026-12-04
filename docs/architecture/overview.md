@@ -10,7 +10,7 @@ src/lib loaders (Zod-validated, M1)              scripts/transpile-current-theme
 Next.js 16 App Router (RSC, SSG/ISR)  <---- Tailwind v4 @theme inline ----  tokens
    |  routes: /, /projects, /projects/[slug], /articles, /articles/[slug], /experience, /about, /theme-personalize
    v
-Vercel (production = main, previews = PRs/version2)
+Vercel (production = main, preview = version2 only; PR builds skipped, D-040)
 
 Automations (GitHub Actions): CI gates; GitHub projects sync (PR); Linear sync; profile README; linkedin-teaser issues.
 Bots: Jobber (experience PRs), pos-t-er (articles PRs, LinkedIn drafts), Cody (reviews), Atlas (CanData facts).

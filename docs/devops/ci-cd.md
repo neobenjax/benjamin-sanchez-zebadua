@@ -26,7 +26,7 @@ Transitions:
 
 - PR opened or reopened (non-draft) or marked `ready_for_review` -> `In Review`
 - Review submitted with state `approved` -> `Approved`
-- PR closed and merged -> `Done`
+- PR closed and merged -> `Done` (and attaches the merged PR link via `PR_URL`, idempotently per issue and URL)
 
 If `LINEAR_API_KEY` is not set (for example on fork PRs), the script exits 0 and skips syncing. To preview planned transitions locally without an API key, run:
 
@@ -42,4 +42,4 @@ On `version2`: require PRs, require status checks `Lint, typecheck, unit tests`,
 
 ## Deploys
 
-Vercel deploys `main` to production. Previews for PRs and `version2` are assumed on (Benjamin, 2026-12-04); the first preview URL is checked on the foundations PR. Blocking checks never depend on the preview.
+Vercel deploys `main` to production and builds a preview for `version2` only. PR and feature-branch builds are skipped by the `ignoreCommand` in `vercel.json` (D-040, deployment rate limit), so PRs have no preview URL; CI's blocking `pixel-gate` is the per-PR visual check. A deploy with no git ref (Vercel CLI) still builds. Blocking checks never depend on a Vercel deployment.

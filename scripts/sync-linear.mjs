@@ -7,6 +7,7 @@
  *   node scripts/sync-linear.mjs --move SIDE-XX "In Review"
  *   node scripts/sync-linear.mjs --move SIDE-XX "Approved"
  *   node scripts/sync-linear.mjs --move SIDE-XX "Done"
+ *   node scripts/sync-linear.mjs --attach SIDE-XX "https://github.com/owner/repo/pull/1" ["PR title"]
  *   node scripts/sync-linear.mjs --sync-spec
  */
 import fs from 'node:fs';
@@ -15,6 +16,11 @@ import { fileURLToPath } from 'node:url';
 
 const TEAM_KEY = 'SIDE';
 const PROJECT_NAME = 'benjamin-sanchez-zebadua';
+const GITHUB_PR_URL_RE = /^https:\/\/github\.com\/[A-Za-z0-9_.-]+\/[A-Za-z0-9_.-]+\/pull\/\d+$/;
+
+export function isValidGitHubPrUrl(url) {
+  return typeof url === 'string' && GITHUB_PR_URL_RE.test(url);
+}
 
 function loadApiKey() {
   if (process.env.LINEAR_API_KEY) return process.env.LINEAR_API_KEY;
@@ -137,6 +143,41 @@ export async function moveIssue(identifier, targetStateName, options = {}) {
   console.log(`Moved ${issue.identifier} -> ${state.name}`);
 }
 
+/**
+ * Attaches a GitHub pull request link to a Linear issue via attachmentCreate.
+ * Linear's attachmentCreate mutation is idempotent per (issue, URL), so re-running
+ * on the same issue and PR URL updates/returns the existing attachment without duplicates.
+ */
+export async function attachPullRequest(identifier, { url, title } = {}, options = {}) {
+  if (!isValidGitHubPrUrl(url)) {
+    throw new Error(`Invalid GitHub pull request URL: ${String(url)}`);
+  }
+
+  const resolvedTitle = typeof title === 'string' && title.trim() ? title : url;
+
+  const data = await graphql(
+    `mutation($input: AttachmentCreateInput!) {
+      attachmentCreate(input: $input) {
+        success
+        attachment { id url title }
+      }
+    }`,
+    {
+      input: {
+        issueId: identifier,
+        url,
+        title: resolvedTitle,
+      },
+    },
+    options
+  );
+
+  if (data?.attachmentCreate?.success !== true) {
+    throw new Error(`Linear attachmentCreate failed for ${identifier}`);
+  }
+  console.log(`Attached ${url} -> ${identifier}`);
+}
+
 async function syncSpec() {
   const { issues } = await fetchProjectIssues();
   let spec = fs.readFileSync('SPEC.md', 'utf8');
@@ -159,23 +200,62 @@ async function syncSpec() {
   console.log(`Synced ${updated} issues into SPEC.md`);
 }
 
-async function main() {
-  const args = process.argv.slice(2);
-  if (args.includes('--status')) {
-    await printStatus();
-  } else if (args.includes('--move')) {
-    const idx = args.indexOf('--move');
-    const id = args[idx + 1];
-    const stateName = args[idx + 2];
-    if (!id || !stateName) {
-      console.error('Usage: node scripts/sync-linear.mjs --move SIDE-XX "In Review"');
-      process.exit(1);
+export function parseCommand(args = []) {
+  const flag = args[0];
+  if (flag === '--status') {
+    return { cmd: 'status' };
+  }
+  if (flag === '--move') {
+    const id = args[1];
+    const state = args[2];
+    if (!id || !state) {
+      return {
+        cmd: 'usage',
+        error: true,
+        message: 'Usage: node scripts/sync-linear.mjs --move SIDE-XX "In Review"',
+      };
     }
-    await moveIssue(id, stateName);
-  } else if (args.includes('--sync-spec')) {
+    return { cmd: 'move', id, state };
+  }
+  if (flag === '--attach') {
+    const id = args[1];
+    const url = args[2];
+    const title = args[3];
+    if (!id || !url) {
+      return {
+        cmd: 'usage',
+        error: true,
+        message: 'Usage: node scripts/sync-linear.mjs --attach SIDE-XX "<PR_URL>" ["<TITLE>"]',
+      };
+    }
+    return { cmd: 'attach', id, url, title };
+  }
+  if (flag === '--sync-spec') {
+    return { cmd: 'sync-spec' };
+  }
+  return {
+    cmd: 'usage',
+    error: false,
+    message:
+      'Usage: node scripts/sync-linear.mjs [--status | --move SIDE-XX "<State>" | --attach SIDE-XX "<PR_URL>" ["<TITLE>"] | --sync-spec]',
+  };
+}
+
+async function main() {
+  const parsed = parseCommand(process.argv.slice(2));
+  if (parsed.cmd === 'status') {
+    await printStatus();
+  } else if (parsed.cmd === 'move') {
+    await moveIssue(parsed.id, parsed.state);
+  } else if (parsed.cmd === 'attach') {
+    await attachPullRequest(parsed.id, { url: parsed.url, title: parsed.title });
+  } else if (parsed.cmd === 'sync-spec') {
     await syncSpec();
+  } else if (parsed.error) {
+    console.error(parsed.message);
+    process.exit(1);
   } else {
-    console.log('Usage: node scripts/sync-linear.mjs [--status | --move SIDE-XX "<State>" | --sync-spec]');
+    console.log(parsed.message);
   }
 }
 
