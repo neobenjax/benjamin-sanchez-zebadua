@@ -5,7 +5,7 @@
  */
 export function navigateWithViewTransition(updateFn: () => void): void {
   if (typeof document !== 'undefined' && 'startViewTransition' in document) {
-    (document as any).startViewTransition(() => {
+    (document as Document & { startViewTransition: (cb: () => void) => unknown }).startViewTransition(() => {
       updateFn();
     });
   } else {

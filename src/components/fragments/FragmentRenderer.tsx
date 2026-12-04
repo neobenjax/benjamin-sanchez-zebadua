@@ -21,33 +21,36 @@ interface ServerFragmentComingSoonProps {
 }
 
 export function HeaderFragment({ fallback }: ServerFragmentHeaderProps) {
+  let headerAst: ReturnType<typeof getParsedHeaderFragment>;
   try {
-    const headerAst = getParsedHeaderFragment();
-    return <FragmentHeader ast={headerAst} />;
+    headerAst = getParsedHeaderFragment();
   } catch (error) {
     console.error("Failed to render HeaderFragment:", error);
     return fallback ? <>{fallback}</> : null;
   }
+  return <FragmentHeader ast={headerAst} />;
 }
 
 export function FooterFragment({ fallback }: ServerFragmentFooterProps) {
+  let footerAst: ReturnType<typeof getParsedFooterFragment>;
   try {
-    const footerAst = getParsedFooterFragment();
-    return <FragmentFooter ast={footerAst} />;
+    footerAst = getParsedFooterFragment();
   } catch (error) {
     console.error("Failed to render FooterFragment:", error);
     return fallback ? <>{fallback}</> : null;
   }
+  return <FragmentFooter ast={footerAst} />;
 }
 
 export function ComingSoonFragment({ fallback }: ServerFragmentComingSoonProps) {
+  let ast: ReturnType<typeof getParsedComingSoonFragment>;
   try {
-    const ast = getParsedComingSoonFragment();
-    return <FragmentComingSoon ast={ast} />;
+    ast = getParsedComingSoonFragment();
   } catch (error) {
     console.error("Failed to render ComingSoonFragment:", error);
     return fallback ? <>{fallback}</> : null;
   }
+  return <FragmentComingSoon ast={ast} />;
 }
 
 export { FragmentHeader, FragmentFooter, FragmentComingSoon };

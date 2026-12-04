@@ -1,19 +1,17 @@
 'use client';
 
-import React, { useEffect, useState } from 'react';
+import React, { useSyncExternalStore } from 'react';
 import { createPortal } from 'react-dom';
 
 interface ModalPortalProps {
   children: React.ReactNode;
 }
 
-export function ModalPortal({ children }: ModalPortalProps) {
-  const [mounted, setMounted] = useState(false);
+const subscribe = () => () => {};
 
-  useEffect(() => {
-    setMounted(true);
-    return () => setMounted(false);
-  }, []);
+export function ModalPortal({ children }: ModalPortalProps) {
+  // true on the client, false during SSR: avoids a setState-in-effect mount flag
+  const mounted = useSyncExternalStore(subscribe, () => true, () => false);
 
   if (!mounted || typeof document === 'undefined') {
     return null;

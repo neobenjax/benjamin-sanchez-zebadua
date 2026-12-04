@@ -20,7 +20,7 @@ export default function NotFound() {
           The requested trajectory cannot be calculated.
         </h2>
         <p className="text-gray-400 mb-12 max-w-xl">
-          This URL pathway doesn't exist in the current architecture. It may have been deprecated or never existed.
+          This URL pathway doesn&apos;t exist in the current architecture. It may have been deprecated or never existed.
         </p>
         <Link 
           href="/" 

@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useState, useEffect } from "react";
+import React, { useState, useEffect, useSyncExternalStore } from "react";
 
 interface TerminalWidgetProps {
   lines?: string[];
@@ -23,6 +23,20 @@ const DEFAULT_LINES = [
   "> Gemini: Building awesome things here, please wait and stay tuned for launch!",
 ];
 
+const REDUCED_MOTION_QUERY = "(prefers-reduced-motion: reduce)";
+
+function subscribeReducedMotion(onChange: () => void) {
+  if (typeof window === "undefined" || typeof window.matchMedia !== "function") return () => {};
+  const mq = window.matchMedia(REDUCED_MOTION_QUERY);
+  mq.addEventListener?.("change", onChange);
+  return () => mq.removeEventListener?.("change", onChange);
+}
+
+function getReducedMotion() {
+  if (typeof window === "undefined" || typeof window.matchMedia !== "function") return false;
+  return window.matchMedia(REDUCED_MOTION_QUERY).matches;
+}
+
 export default function TerminalWidget({
   lines = DEFAULT_LINES,
   typingSpeedMs = 30,
@@ -33,35 +47,25 @@ export default function TerminalWidget({
 
   const [currentLineIndex, setCurrentLineIndex] = useState(0);
   const [currentCharIndex, setCurrentCharIndex] = useState(0);
-  const [isCompleted, setIsCompleted] = useState(false);
-  const [prefersReducedMotion, setPrefersReducedMotion] = useState(false);
+  const [finishedByTyping, setFinishedByTyping] = useState(false);
+  const prefersReducedMotion = useSyncExternalStore(
+    subscribeReducedMotion,
+    getReducedMotion,
+    () => false
+  );
 
-  // Check for prefers-reduced-motion
-  useEffect(() => {
-    if (typeof window === "undefined" || typeof window.matchMedia !== "function") return;
-    const mediaQuery = window.matchMedia("(prefers-reduced-motion: reduce)");
-    setPrefersReducedMotion(mediaQuery.matches);
-
-    const handleChange = (e: MediaQueryListEvent) => {
-      setPrefersReducedMotion(e.matches);
-    };
-
-    mediaQuery.addEventListener?.("change", handleChange);
-    return () => {
-      mediaQuery.removeEventListener?.("change", handleChange);
-    };
-  }, []);
+  // A blank (or missing) line ends the animation early, like the original widget:
+  // derived during render so no setState runs inside the effect.
+  const hitBlankLine = currentLineIndex < activeLines.length && !activeLines[currentLineIndex];
+  const isCompleted = finishedByTyping || hitBlankLine;
 
   useEffect(() => {
-    if (prefersReducedMotion) {
-      setIsCompleted(true);
-      setCurrentLineIndex(activeLines.length);
-      return;
-    }
+    // Reduced motion renders every line statically (see JSX), so no timers run.
+    if (prefersReducedMotion) return;
 
     if (isCompleted) {
       const resetTimer = setTimeout(() => {
-        setIsCompleted(false);
+        setFinishedByTyping(false);
         setCurrentLineIndex(0);
         setCurrentCharIndex(0);
       }, resetDelayMs);
@@ -71,10 +75,7 @@ export default function TerminalWidget({
 
     const targetLine = activeLines[currentLineIndex];
 
-    if (!targetLine) {
-      setIsCompleted(true);
-      return;
-    }
+    if (!targetLine) return;
 
     if (currentCharIndex < targetLine.length) {
       const charTimer = setTimeout(() => {
@@ -88,7 +89,7 @@ export default function TerminalWidget({
           setCurrentLineIndex((prev) => prev + 1);
           setCurrentCharIndex(0);
         } else {
-          setIsCompleted(true);
+          setFinishedByTyping(true);
         }
       }, lineDelayMs);
 

@@ -21,7 +21,7 @@ export default function Footer() {
           
           <div className="flex flex-col">
             <h3 className="text-3xl font-serif text-white font-bold mb-6">
-              Let's Engineer Your Strategy.
+              Let&apos;s Engineer Your Strategy.
             </h3>
             <p className="text-gray-300 text-lg mb-8 max-w-md">
               Bringing quantitative rigor and software scaling discipline to holistic wealth and risk management.
@@ -46,7 +46,7 @@ export default function Footer() {
 
           <div className="flex flex-col md:items-end justify-end space-y-4">
             <div className="font-serif text-xl tracking-[0.2em] text-white font-semibold opacity-50 mb-4">
-              BENJAMIN <span className="font-sans tracking-normal mx-1">//</span> FINTECH ARCHITECT
+              BENJAMIN <span className="font-sans tracking-normal mx-1">{"//"}</span> FINTECH ARCHITECT
             </div>
             {/* FOOTER GROUNDING */}
             <div className="text-gray-300 text-right text-sm">

@@ -1,0 +1,18 @@
+{
+  "baseUrl": "http://127.0.0.1:3311",
+  "viewports": [
+    { "name": "desktop", "width": 1440, "height": 900 },
+    { "name": "mobile", "width": 390, "height": 844 }
+  ],
+  "dpr": 1,
+  "maxDiff": 0.5,
+  "threshold": 0.1,
+  "masks": [],
+  "routes": [
+    { "id": "home", "path": "/" },
+    { "id": "theme-personalize", "path": "/theme-personalize" },
+    { "id": "insights", "path": "/insights" }
+  ],
+  "references": "references",
+  "allowNetwork": []
+}

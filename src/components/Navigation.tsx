@@ -34,7 +34,7 @@ export default function Navigation() {
         <div className="flex items-center justify-between h-20">
           <div className="flex-shrink flex-1 max-w-[75%] sm:max-w-none mr-4">
             <Link href="/" className="text-[clamp(0.85rem,2.5vw,1.25rem)] leading-tight tracking-normal md:tracking-wide lg:tracking-[0.2em] text-white font-semibold flex flex-wrap items-center">
-              <span>BENJAMIN</span> <span className="opacity-50 font-sans tracking-normal mx-1 md:mx-2">//</span> <span>FINTECH ARCHITECT</span>
+              <span>BENJAMIN</span> <span className="opacity-50 font-sans tracking-normal mx-1 md:mx-2">{"//"}</span> <span>FINTECH ARCHITECT</span>
             </Link>
           </div>
 

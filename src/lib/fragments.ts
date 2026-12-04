@@ -25,8 +25,8 @@ const STATIC_FOOTER_MD = `# THREE_COLUMN_LAYOUT
 
 ### Connect & Collaborate
 
-[![LinkedIn](https://img.shields.io/badge/LinkedIn-0A66C2?style=flat&logo=linkedin&logoColor=white)](https://www.linkedin.com/in/benjaminsanchezzebadua/)
-[![GitHub](https://img.shields.io/badge/GitHub-181717?style=flat&logo=github&logoColor=white)](https://github.com/neobenjax)
+[![LinkedIn](/badges/linkedin.svg)](https://www.linkedin.com/in/benjaminsanchezzebadua/)
+[![GitHub](/badges/github.svg)](https://github.com/neobenjax)
 [Reach out via email](mailto:benjaminsz.work@gmail.com?subject=Exploration%3A%20Bridging%20Tech%20%26%20Finance%20with%20Benjamin&body=Hi%20Benjamin%2C%20I%20came%20across%20your%20FinTech%20Architect%20portfolio.%20I%E2%80%99m%20interested%20in%20your%20dual-core%20approach%E2%80%94specifically%20how%20you%E2%80%99re%20applying%20a%20computing%20mindset%20to%20financial%20strategy.%20Are%20you%20available%20for%20a%20brief%20sync%20regarding%20%5BProject%2FRole%5D%3F)
 
 ## COLUMN
@@ -44,7 +44,9 @@ function getFragmentFilePath(fileName: string): string | null {
   if (typeof window !== "undefined") return null;
   try {
     // Dynamic node require to prevent client bundle resolution errors in Next.js Turbopack
+    // eslint-disable-next-line @typescript-eslint/no-require-imports -- server-only runtime require keeps fs/path out of the client bundle (Turbopack)
     const fs = require("fs");
+    // eslint-disable-next-line @typescript-eslint/no-require-imports -- server-only runtime require keeps fs/path out of the client bundle (Turbopack)
     const path = require("path");
     const FRAGMENTS_DIR = path.join(process.cwd(), "content", "fragments");
     const TEMP_FRAGMENTS_DIR = path.join(process.cwd(), "temp_fragments");
@@ -371,6 +373,7 @@ export function getParsedHeaderFragment(): HeaderAST {
     if (!filePath) {
       return fallbackHeaderAST();
     }
+    // eslint-disable-next-line @typescript-eslint/no-require-imports -- server-only runtime require keeps fs/path out of the client bundle (Turbopack)
     const fs = require("fs");
     const fileContents = fs.readFileSync(filePath, "utf8");
     return parseHeaderMarkdown(fileContents);
@@ -392,6 +395,7 @@ export function getParsedFooterFragment(): FooterAST {
     if (!filePath) {
       return fallbackFooterAST();
     }
+    // eslint-disable-next-line @typescript-eslint/no-require-imports -- server-only runtime require keeps fs/path out of the client bundle (Turbopack)
     const fs = require("fs");
     const fileContents = fs.readFileSync(filePath, "utf8");
     return parseFooterMarkdown(fileContents);
@@ -413,6 +417,7 @@ export function getParsedComingSoonFragment(): ComingSoonAST {
     if (!filePath) {
       return fallbackComingSoonAST();
     }
+    // eslint-disable-next-line @typescript-eslint/no-require-imports -- server-only runtime require keeps fs/path out of the client bundle (Turbopack)
     const fs = require("fs");
     const fileContents = fs.readFileSync(filePath, "utf8");
     return parseComingSoonMarkdown(fileContents);

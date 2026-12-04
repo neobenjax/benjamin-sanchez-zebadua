@@ -4,6 +4,8 @@
 This project uses Next.js 16 (App Router), React 19, TypeScript, Tailwind CSS v4, and pnpm.
 <!-- END:nextjs-agent-rules -->
 
+> **v2 redesign (from 2026-12-04):** read [agents/README.md](agents/README.md) first. The Spec Kit constitution in [.specify/memory/constitution.md](.specify/memory/constitution.md) overrides anything below that conflicts with it (TDD, tokens only, pixel-perfect-gate, voice, honest content). Work on branches off `version2`; never push to `main`.
+
 # Agent Directives & Solutions Architecture Team Guidelines (AGENTS.md)
 
 This file contains strict behavioral rules, team role definitions, and architecture guidelines for AI coding agents operating on this repository.

@@ -1,0 +1,137 @@
+// @vitest-environment node
+// Tests for scripts/pixel-gate/run.mjs using a fake `pixel-gate` binary, so no browser is needed.
+// Skipped on Windows: the fake binary is a shebang script (CI runs on Linux).
+import { describe, it, expect, beforeEach, afterEach } from 'vitest';
+import fs from 'node:fs';
+import os from 'node:os';
+import path from 'node:path';
+import { spawnSync } from 'node:child_process';
+
+const RUN = path.resolve(import.meta.dirname, 'run.mjs');
+const REAL_CONFIG = JSON.parse(
+  fs.readFileSync(path.resolve(import.meta.dirname, '../../pixel-gate/pixel-gate.config.json'), 'utf8')
+);
+
+const FAKE_BIN = `#!/usr/bin/env node
+const fs = require('node:fs');
+if (process.env.FAKE_ARGS_LOG) fs.appendFileSync(process.env.FAKE_ARGS_LOG, JSON.stringify(process.argv.slice(2)) + '\\n');
+const mode = process.env.FAKE_MODE || 'pass';
+const report = (o) => process.stdout.write(JSON.stringify({ findings: [], gates: {}, error: null, ...o }));
+if (mode === 'pass') { report({ passed: true }); }
+else if (mode === 'page-fail') { report({ passed: false, findings: [{ gate: 'gate1', severity: 'fail', id: 'x' }] }); }
+else if (mode === 'infra-report') { report({ passed: false, error: { message: "browserType.launch: Executable doesn't exist at /x/chromium" } }); process.exit(1); }
+else if (mode === 'infra-string') { report({ passed: false, error: 'page.goto: net::ERR_CONNECTION_REFUSED at http://127.0.0.1:1/' }); process.exit(1); }
+else if (mode === 'crash') { process.stderr.write('TypeError: boom\\n    at gate.mjs:1'); process.exit(7); }
+`;
+
+describe.skipIf(process.platform === 'win32')('scripts/pixel-gate/run.mjs', () => {
+  let tmp;
+  let bin;
+  let argsLog;
+
+  beforeEach(() => {
+    tmp = fs.mkdtempSync(path.join(os.tmpdir(), 'pg-run-'));
+    fs.mkdirSync(path.join(tmp, 'pixel-gate'));
+    const cfg = {
+      ...REAL_CONFIG,
+      routes: [
+        { id: 'home', path: '/' },
+        { id: 'other', path: '/other' },
+      ],
+      viewports: [{ name: 'desktop', width: 1440, height: 900 }],
+    };
+    fs.writeFileSync(path.join(tmp, 'pixel-gate', 'pixel-gate.config.json'), JSON.stringify(cfg));
+    bin = path.join(tmp, 'fake-gate');
+    fs.writeFileSync(bin, FAKE_BIN, { mode: 0o755 });
+    argsLog = path.join(tmp, 'args.log');
+  });
+  afterEach(() => fs.rmSync(tmp, { recursive: true, force: true }));
+
+  function run(env = {}) {
+    const r = spawnSync(process.execPath, [RUN], {
+      cwd: tmp,
+      encoding: 'utf8',
+      env: {
+        PATH: process.env.PATH,
+        PIXEL_GATE_BIN: bin,
+        PIXEL_GATE_BASE_URL: 'http://127.0.0.1:1',
+        FAKE_ARGS_LOG: argsLog,
+        ...env,
+      },
+    });
+    return { code: r.status, out: r.stdout + r.stderr, summary: fs.readFileSync(path.join(tmp, '.visual-eval/ci/summary.md'), 'utf8') };
+  }
+
+  it('exits 0 when every route passes', () => {
+    const r = run({ FAKE_MODE: 'pass' });
+    expect(r.code).toBe(0);
+    expect(r.summary).toContain('| home | desktop | pass');
+    expect(r.summary).not.toMatch(/infrastructure/i);
+  });
+
+  it('runs every route x viewport', () => {
+    run();
+    const calls = fs.readFileSync(argsLog, 'utf8').trim().split('\n').map((l) => JSON.parse(l));
+    expect(calls.map((c) => c[c.indexOf('--url') + 1])).toEqual(['http://127.0.0.1:1/', 'http://127.0.0.1:1/other']);
+  });
+
+  it('wires the config file and threshold into the gate CLI', () => {
+    run();
+    const call = JSON.parse(fs.readFileSync(argsLog, 'utf8').trim().split('\n')[0]);
+    expect(call[call.indexOf('--config') + 1]).toBe(path.join('pixel-gate', 'pixel-gate.config.json'));
+    expect(call[call.indexOf('--threshold') + 1]).toBe(String(REAL_CONFIG.threshold));
+  });
+
+  it('page failures do not fail the job in report-only mode', () => {
+    const r = run({ FAKE_MODE: 'page-fail' });
+    expect(r.code).toBe(0);
+    expect(r.summary).toContain('FAIL');
+    expect(r.summary).not.toMatch(/infrastructure/i);
+  });
+
+  it('page failures fail the job when PIXEL_GATE_BLOCKING=1', () => {
+    expect(run({ FAKE_MODE: 'page-fail', PIXEL_GATE_BLOCKING: '1' }).code).toBe(1);
+  });
+
+  it('reports a gate-reported infra error readably and exits non-zero in report-only mode', () => {
+    const r = run({ FAKE_MODE: 'infra-report' });
+    expect(r.code).not.toBe(0);
+    expect(r.code).not.toBe(1);
+    expect(r.summary).toMatch(/infrastructure error/i);
+    expect(r.summary).toContain("Executable doesn't exist");
+    expect(r.summary).not.toContain('[object Object]');
+    expect(r.out).not.toContain('[object Object]');
+  });
+
+  it('treats an unreachable site (string error) as an infra error', () => {
+    const r = run({ FAKE_MODE: 'infra-string' });
+    expect(r.code).not.toBe(0);
+    expect(r.summary).toContain('ERR_CONNECTION_REFUSED');
+    expect(r.summary).not.toContain('[object Object]');
+  });
+
+  it('treats a gate crash (no JSON on stdout) as an infra error and shows stderr', () => {
+    const r = run({ FAKE_MODE: 'crash' });
+    expect(r.code).not.toBe(0);
+    expect(r.summary).toContain('TypeError: boom');
+    expect(r.summary).toMatch(/exit code 7/);
+  });
+
+  it('treats a missing gate binary as an infra error with a clear message', () => {
+    const r = run({ PIXEL_GATE_BIN: path.join(tmp, 'does-not-exist') });
+    expect(r.code).not.toBe(0);
+    expect(r.summary).toMatch(/not found/i);
+  });
+
+  it('keeps page failures and infra errors apart in the summary', () => {
+    // route 1 fails the page, route 2 hits an infra error (mode switches per call)
+    fs.writeFileSync(
+      bin,
+      FAKE_BIN.replace("const mode = process.env.FAKE_MODE || 'pass';", "const mode = process.argv.join(' ').includes('/other') ? 'infra-report' : 'page-fail';")
+    );
+    const r = run();
+    expect(r.code).not.toBe(0);
+    expect(r.summary).toMatch(/\| home \| desktop \| FAIL/);
+    expect(r.summary).toMatch(/\| other \| desktop \| INFRA ERROR/);
+  });
+});

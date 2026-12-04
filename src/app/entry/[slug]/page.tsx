@@ -126,7 +126,7 @@ export default async function Entry({ params }: { params: Promise<{ slug: string
               },
               p: ({ node, children, ...props }) => {
                 const hasImage = node?.children?.some(
-                  (child: any) => child.type === 'element' && child.tagName === 'img'
+                  (child: { type?: string; tagName?: string }) => child.type === 'element' && child.tagName === 'img'
                 );
                 if (hasImage) {
                   return <>{children}</>;

@@ -52,3 +52,11 @@ REPORT/
 CLAUDE.md
 bugs/
 
+
+# v2 test/gate artefacts
+.visual-eval/
+pixel-gate/telemetry.jsonl
+telemetry.jsonl
+playwright-report/
+test-results/
+.lighthouseci/
