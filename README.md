@@ -1,38 +1,26 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# benjaminsz.com
 
-## Getting Started
+Source of [benjaminsz.com](https://benjaminsz.com), the personal site of Benjamin Sanchez Zebadua.
 
-First, run the development server:
+On the site:
+
+- **Projects**: what I am building now, and why I built it.
+- **Articles**: notes and findings from that work. I write here first and share on LinkedIn.
+- **Experience** and **About**.
+- **Theme personalizer** at [/theme-personalize](https://benjaminsz.com/theme-personalize): the whole site runs on design tokens (colour and typography). You can change them live, export them as a `design.md` file, or press the dice and let the site pick a new look.
+
+## Run it locally
 
 ```bash
-npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
+pnpm install
+pnpm dev        # http://localhost:3000
+pnpm build && pnpm start
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+Content lives in `content/` as markdown. Themes live in `config/themes/` as `design.md` files.
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+## Built with
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+Next.js 16, React 19, TypeScript, Tailwind CSS 4, deployed on Vercel. Tested with Vitest, Playwright and [pixel-perfect-gate](https://github.com/neobenjax/eval-tools-for-agents/tree/main/tools/pixel-perfect-gate).
 
-## Learn More
-
-To learn more about Next.js, take a look at the following resources:
-
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
-
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
-
-## Deploy on Vercel
-
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
-
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
-
-README updated on Nov 3, 2026.
+How the site is planned and built (specs, decisions, CI, agent notes) is documented in [docs/](docs/README.md).
