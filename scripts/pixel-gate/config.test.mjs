@@ -2,6 +2,7 @@
 import { describe, it, expect } from 'vitest';
 import fs from 'node:fs';
 import path from 'node:path';
+import { readPixelGatePin } from './pin.mjs';
 
 const root = path.resolve(import.meta.dirname, '../..');
 const cfg = JSON.parse(fs.readFileSync(path.join(root, 'pixel-gate/pixel-gate.config.json'), 'utf8'));
@@ -90,7 +91,11 @@ describe('pixel-gate.config.json', () => {
     expect(doc).toMatch(/ubuntu|linux/i);
     expect(doc).toContain('159.0.8154.6');
     expect(doc).toContain('1.65.1');
-    expect(doc).toContain('8ccb3e13ba038e085b826081332a78c4177ed739');
+    const { sha } = readPixelGatePin();
+    expect(sha).toMatch(/^[0-9a-f]{40}$/);
+    const gateCommitRow = /^\|[ \t]*Gate commit[ \t]*\|[^\n]*$/im.exec(doc)?.[0];
+    expect(gateCommitRow, 'missing Gate commit table row in docs/qa/pixel-gate-references.md').toBeDefined();
+    expect(gateCommitRow).toContain(sha);
     expect(doc).toMatch(/pixel-gate\b.*--url/i);
   });
 

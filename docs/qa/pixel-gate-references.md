@@ -12,9 +12,10 @@ All six current references are the `actual.png` files from the `pixel-gate-repor
 |---|---|
 | Captured on | GitHub Actions `ubuntu-latest`, 2026-12-04 |
 | Source commit | `a44b753` |
+| Re-verified | CI run `47442741626` (commit `20eaa09`, gate `2ce8c75`): every `actual.png` is byte-identical to the committed reference (same sha256), so the gate bump did not change them (D-041) |
 | Chromium | `159.0.8154.6` (Playwright's bundled build) |
 | Playwright | `1.65.1` |
-| Gate commit | `8ccb3e13ba038e085b826081332a78c4177ed739` (`neobenjax/eval-tools-for-agents`), the same pin as `PIXEL_GATE_SHA` in `ci.yml` |
+| Gate commit | `2ce8c75febb20b3e9182ef07d64b3dc39429869b` (`neobenjax/eval-tools-for-agents`), the same pin as `PIXEL_GATE_SHA` in `ci.yml` |
 | Build prep | `rm -rf .next/cache/images && pnpm build && pnpm start --port 3311` |
 
 | Route ID | Size (desktop / mobile) | Captured by |
@@ -38,7 +39,7 @@ The CI `build` job is shared with the `e2e` job, which asserts the draft "why" l
 
 ## Regression proof
 
-Measured on CI against the references above (run `47437034445`). A throwaway branch off `b3a0ad2` (the commit that added these references) reverted the footer quote to "Built step-by-step, in public." and removed the headline accent (`.v2-h1-b` uses `--ink`), both in one commit. CI was dispatched on it (run `47437426889`, 2026-12-04), and the branch and run were deleted afterwards. Desktop / mobile:
+Measured on CI against the references above (run `47437034445`). After the bump to gate `2ce8c75` it was run again: a throwaway branch off `20eaa09` reverted the footer quote to "Built step-by-step, in public." and removed the headline accent (`.v2-h1-b` uses `--ink`), both in one commit. CI was dispatched on it (run `47443006852`, 2026-12-04; the same proof on the old pin was run `47437426889`), and the branch and run were deleted afterwards. Desktop / mobile:
 
 | Capture | Mismatch | Result |
 |---|---|---|
@@ -46,4 +47,4 @@ Measured on CI against the references above (run `47437034445`). A throwaway bra
 | `home-fold` (headline accent) | 0.683% / 0.737% | FAIL |
 | `home-footer` (footer quote) | 0.515% / 0.868% | FAIL |
 
-The gate step exited 1, and Gate 1 and Gate 3 stayed clean. Every capture is well above `maxDiff: 0.08`. The baseline is the green run on `b3a0ad2` (run `47437433627`). The numbers match the previous round (run `47434751690`) exactly, because the tab-order fix only moved the mobile nav. Each crop catches its own regression: the fold crop sees the headline and the footer crop sees the quote, while the full-page share of a footer-only change stays small (0.012% / 0.028% in the earlier local measurement).
+The gate step exited 1, and Gate 1 and Gate 3 stayed clean. Every capture is well above `maxDiff: 0.08`. The baseline is the green run on `20eaa09` (run `47442741626`). The numbers are identical to the runs on the old gate pin, because the gate change touched only Gate 1, not the pixel diff. Each crop catches its own regression: the fold crop sees the headline and the footer crop sees the quote, while the full-page share of a footer-only change stays small (0.012% / 0.028% in the earlier local measurement).
