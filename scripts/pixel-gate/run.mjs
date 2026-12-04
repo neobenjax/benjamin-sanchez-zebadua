@@ -5,10 +5,13 @@
 //   route.selector (--selector <css>), route.maxDiff (overrides cfg.maxDiff -> --max-diff), route.masks.
 // - When references/<route>/<viewport>.png exists: Gate 2 visual diff via --ref
 //   (dimension mismatches render as "size changed WxH -> WxH", never "n/a%").
+// - When PIXEL_GATE_BLOCKING=1 and a blocking route (route.blocking !== false) is missing its reference PNG:
+//   recorded as an infrastructure error naming the missing path (exit 2), without running the gate binary.
 // Writes reports to .visual-eval/ci/ and a markdown summary (GITHUB_STEP_SUMMARY when set).
 // Exit codes: 0 ok (page failures are only reported unless PIXEL_GATE_BLOCKING=1 and route.blocking !== false);
 //   1 page failures on a blocking route with PIXEL_GATE_BLOCKING=1;
-//   2 infrastructure error (no browser, dead port, gate crash, invalid JSON, timeout or missing binary), always, even in report-only mode.
+//   2 infrastructure error (no browser, dead port, gate crash, invalid JSON, timeout, missing binary,
+//     or missing reference on a blocking route), always, even in report-only mode.
 // The config is passed with --config so the gate applies allowNetwork; --threshold comes from the same file.
 //
 // Env: PIXEL_GATE_BIN (default: pixel-gate), PIXEL_GATE_BASE_URL (overrides config baseUrl),
@@ -103,6 +106,15 @@ for (const route of cfg.routes) {
   for (const vp of cfg.viewports) {
     const ref = path.join(dir, cfg.references || 'references', route.id, `${vp.name}.png`);
     const hasRef = fs.existsSync(ref);
+    if (!hasRef && routeBlocking) {
+      const relRef = path.join('pixel-gate', cfg.references || 'references', route.id, `${vp.name}.png`);
+      const message = `missing reference for blocking route: ${relRef}`;
+      const report = { passed: false, error: { message }, findings: [] };
+      fs.writeFileSync(path.join(outRoot, `${route.id}-${vp.name}.json`), JSON.stringify(report, null, 2));
+      infraErrors.push({ route: route.id, viewport: vp.name, message });
+      rows.push(`| ${route.id} | ${vp.name} | INFRA ERROR | - | - | - | ${message.replace(/\|/g, '\\|')} |`);
+      continue;
+    }
     const out = path.join('.visual-eval', 'ci', `${route.id}-${vp.name}`);
     const args = ['--url', `${base}${route.path}`, '--viewport', `${vp.width}x${vp.height}`, '--gate3-static',
       '--iteration', iteration, '--run-id', runId, '--out', out, '--max-diff', String(maxDiff),

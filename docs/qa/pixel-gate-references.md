@@ -30,7 +30,11 @@ All six current references are the `actual.png` files from the `pixel-gate-repor
 3. Update the run id and commit in this file, and commit the PNGs in their own commit.
 4. Re-run CI and check the gate is green.
 
-Do this again after any change that alters home on purpose (copy, colours, layout).
+Do this again after any change that alters home on purpose (copy, colours, layout). A blocking route with a missing reference is an infra error (exit 2), so every blocking route and viewport needs a committed PNG before the gate can pass.
+
+### Why the gate build does not set VERCEL_ENV=production
+
+The CI `build` job is shared with the `e2e` job, which asserts the draft "why" lines that production hides. The front page grid keeps project meta in the same column with or without those lines (PR #6, covered by its tests), so the layout the gate captures matches the production layout. Revisit this if production-only markup is added.
 
 ## Regression proof
 
