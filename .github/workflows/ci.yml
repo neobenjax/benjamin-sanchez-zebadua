@@ -1,0 +1,155 @@
+# CI for benjaminsz.com v2. Runs on every PR into version2 (and pushes to it).
+# Agents loop until every job is green (see .specify/memory/constitution.md).
+name: CI
+
+on:
+  pull_request:
+    branches: [version2]
+  push:
+    branches: [version2]
+  workflow_dispatch:
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+env:
+  NODE_VERSION: '22'
+  PNPM_VERSION: '10.34.6'
+  # pixel-perfect-gate pin: eval-tools-for-agents v0.1.0 at main 8ccb3e1 (2026-11-30)
+  PIXEL_GATE_REPO: neobenjax/eval-tools-for-agents
+  PIXEL_GATE_SHA: 8ccb3e13ba038e085b826081332a78c4177ed739
+  # Report-only while the v1 page is live. Flip to '1' in the PR that commits the
+  # first v2 references (US-004). See docs/decision-log.md (D-011).
+  PIXEL_GATE_BLOCKING: '0'
+  NEXT_TELEMETRY_DISABLED: '1'
+
+jobs:
+  quality:
+    name: Lint, typecheck, unit tests
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: pnpm/action-setup@v4
+        with:
+          version: ${{ env.PNPM_VERSION }}
+      - uses: actions/setup-node@v4
+        with:
+          node-version: ${{ env.NODE_VERSION }}
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      - name: ESLint (0 errors required)
+        run: pnpm lint
+      - name: CSS rules (no !important)
+        run: pnpm lint:css
+      - name: Docs relative links
+        run: pnpm lint:docs
+      - name: Typecheck
+        run: pnpm typecheck
+      - name: Unit and component tests (Vitest + RTL + axe)
+        run: pnpm test
+
+  build:
+    name: Build (next build)
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: pnpm/action-setup@v4
+        with:
+          version: ${{ env.PNPM_VERSION }}
+      - uses: actions/setup-node@v4
+        with:
+          node-version: ${{ env.NODE_VERSION }}
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm build
+      - name: Upload build
+        uses: actions/upload-artifact@v4
+        with:
+          name: next-build
+          path: |
+            .next
+            !.next/cache
+            src/app/current-theme-tokens.css
+            src/app/pre-installed-themes
+            src/lib/generated-fragments-cache.json
+          include-hidden-files: true
+          retention-days: 3
+
+  e2e:
+    name: E2E + a11y (Playwright on next start)
+    needs: build
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: pnpm/action-setup@v4
+        with:
+          version: ${{ env.PNPM_VERSION }}
+      - uses: actions/setup-node@v4
+        with:
+          node-version: ${{ env.NODE_VERSION }}
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      - uses: actions/download-artifact@v4
+        with:
+          name: next-build
+      - run: pnpm exec playwright install --with-deps chromium
+      - run: pnpm test:e2e
+      - if: failure()
+        uses: actions/upload-artifact@v4
+        with:
+          name: playwright-report
+          path: playwright-report
+          retention-days: 7
+
+  pixel-gate:
+    name: pixel-perfect-gate (Linux, pinned)
+    needs: build
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/checkout@v4
+        with:
+          repository: ${{ env.PIXEL_GATE_REPO }}
+          ref: ${{ env.PIXEL_GATE_SHA }}
+          path: .ci/eval-tools
+      - uses: pnpm/action-setup@v4
+        with:
+          version: ${{ env.PNPM_VERSION }}
+      - uses: actions/setup-node@v4
+        with:
+          node-version: ${{ env.NODE_VERSION }}
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      - uses: actions/download-artifact@v4
+        with:
+          name: next-build
+      - name: Install pixel-gate (pinned) and Chromium 1.65.1
+        working-directory: .ci/eval-tools
+        run: |
+          npm ci
+          npx playwright install --with-deps chromium
+          node tools/pixel-perfect-gate/scripts/install.mjs --skip-chromium --bin-dir "$GITHUB_WORKSPACE/.ci-bin"
+          echo "$GITHUB_WORKSPACE/.ci-bin" >> "$GITHUB_PATH"
+      - run: pixel-gate --version
+      - name: Start site (next start)
+        run: |
+          pnpm start --port 3311 > next-start.log 2>&1 &
+          npx --yes wait-on@8 -t 60000 http-get://127.0.0.1:3311/
+      - name: Run gates for every route x viewport
+        env:
+          PIXEL_GATE_BASE_URL: http://127.0.0.1:3311
+          PIXEL_GATE_RUN_ID: gh-${{ github.run_id }}-${{ github.run_attempt }}
+        run: pnpm pixel-gate
+      - if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: pixel-gate-reports
+          path: |
+            .visual-eval
+            next-start.log
+          include-hidden-files: true
+          retention-days: 7
