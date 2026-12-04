@@ -6,6 +6,12 @@ import SiteFooter from '@/components/v2/SiteFooter';
 export const metadata: Metadata = {
   title: 'Experience | Benjamin Sanchez Zebadua',
   description: 'Work history and roles across software engineering and product ownership.',
+  alternates: { canonical: '/experience' },
+  openGraph: {
+    url: '/experience',
+    title: 'Experience | Benjamin Sanchez Zebadua',
+  },
+  robots: { index: false, follow: true },
 };
 
 export default function ExperiencePage() {

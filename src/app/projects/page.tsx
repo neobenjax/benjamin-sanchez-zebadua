@@ -7,6 +7,11 @@ import { visibleWhy } from '@/lib/projects';
 export const metadata: Metadata = {
   title: 'Projects | Benjamin Sanchez Zebadua',
   description: 'Selected software and agent projects and why I built each one.',
+  alternates: { canonical: '/projects' },
+  openGraph: {
+    url: '/projects',
+    title: 'Projects | Benjamin Sanchez Zebadua',
+  },
 };
 
 export default function ProjectsPage() {

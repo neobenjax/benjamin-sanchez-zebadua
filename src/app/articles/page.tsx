@@ -7,6 +7,11 @@ import { LATEST_POSTS } from '@/data/posts';
 export const metadata: Metadata = {
   title: 'Articles | Benjamin Sanchez Zebadua',
   description: 'Recent writing on software engineering, open data, and agent evaluation.',
+  alternates: { canonical: '/articles' },
+  openGraph: {
+    url: '/articles',
+    title: 'Articles | Benjamin Sanchez Zebadua',
+  },
 };
 
 export default function ArticlesPage() {

@@ -6,6 +6,12 @@ import SiteFooter from '@/components/v2/SiteFooter';
 export const metadata: Metadata = {
   title: 'About | Benjamin Sanchez Zebadua',
   description: 'How I work and what I spend time on away from the keyboard.',
+  alternates: { canonical: '/about' },
+  openGraph: {
+    url: '/about',
+    title: 'About | Benjamin Sanchez Zebadua',
+  },
+  robots: { index: false, follow: true },
 };
 
 export default function AboutPage() {
