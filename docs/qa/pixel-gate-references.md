@@ -6,12 +6,13 @@ References live under `pixel-gate/references/<route.id>/<viewport.name>.png` (de
 
 **References must come from CI runs from now on.** A reference captured on another machine (the agent box included) fails on CI, because Chromium draws text slightly differently between machines. Cropped captures suffer most: on the first CI run, the box references gave 0.105% (desktop) and 0.412% (mobile) on `home-fold`, with about 3,700 pixels differing, all in the nav bar text.
 
-All six current references are the `actual.png` files from the `pixel-gate-reports` artifact of CI run `47437034445` (TBD by CI recapture; job `pixel-perfect-gate (Linux, pinned; home blocking)`, commit `a44b753`, branch `feat/SIDE-40-blocking-gate`, which includes PR #6 at `52cce18`: the nav links to real routes and the mobile tab-order fix). They replace the earlier sets from runs `47434160666` (commit `180da23`) and `47426955647` (commit `7fc25b8`), because those PR #6 changes altered home. The desktop images did not change in this last round (0% against the previous set); only the mobile nav moved. That job ran on `ubuntu-latest` with the pinned gate and a fresh `next build`.
+All six current references are the `actual.png` files from the `pixel-gate-reports` artifact of CI run `47437034445` (job `pixel-perfect-gate (Linux, pinned; home blocking)`, commit `a44b753`, branch `feat/SIDE-40-blocking-gate`, which includes PR #6 at `52cce18`: the nav links to real routes and the mobile tab-order fix). They replace the earlier sets from runs `47434160666` (commit `180da23`) and `47426955647` (commit `7fc25b8`), because those PR #6 changes altered home. The desktop images did not change in this last round (0% against the previous set); only the mobile nav moved. That job ran on `ubuntu-latest` with the pinned gate and a fresh `next build`.
 
 | Field | Value |
 |---|---|
 | Captured on | GitHub Actions `ubuntu-latest`, 2026-12-04 |
-| Source commit | `a44b753` (TBD by CI recapture) |
+| Source commit | `a44b753` |
+| Re-verified | CI run `47442741626` (commit `20eaa09`, gate `2ce8c75`): every `actual.png` is byte-identical to the committed reference (same sha256), so the gate bump did not change them (D-040) |
 | Chromium | `159.0.8154.6` (Playwright's bundled build) |
 | Playwright | `1.65.1` |
 | Gate commit | `2ce8c75febb20b3e9182ef07d64b3dc39429869b` (`neobenjax/eval-tools-for-agents`), the same pin as `PIXEL_GATE_SHA` in `ci.yml` |
@@ -38,7 +39,7 @@ The CI `build` job is shared with the `e2e` job, which asserts the draft "why" l
 
 ## Regression proof
 
-Measured on CI against the references above (run `47437034445`; TBD by CI recapture). A throwaway branch off `b3a0ad2` (the commit that added these references) reverted the footer quote to "Built step-by-step, in public." and removed the headline accent (`.v2-h1-b` uses `--ink`), both in one commit. CI was dispatched on it (run `47437426889`, 2026-12-04; TBD by CI recapture), and the branch and run were deleted afterwards. Desktop / mobile:
+Measured on CI against the references above (run `47437034445`). After the bump to gate `2ce8c75` it was run again: a throwaway branch off `20eaa09` reverted the footer quote to "Built step-by-step, in public." and removed the headline accent (`.v2-h1-b` uses `--ink`), both in one commit. CI was dispatched on it (run `47443006852`, 2026-12-04; the same proof on the old pin was run `47437426889`), and the branch and run were deleted afterwards. Desktop / mobile:
 
 | Capture | Mismatch | Result |
 |---|---|---|
@@ -46,4 +47,4 @@ Measured on CI against the references above (run `47437034445`; TBD by CI recapt
 | `home-fold` (headline accent) | 0.683% / 0.737% | FAIL |
 | `home-footer` (footer quote) | 0.515% / 0.868% | FAIL |
 
-The gate step exited 1, and Gate 1 and Gate 3 stayed clean. Every capture is well above `maxDiff: 0.08`. The baseline is the green run on `b3a0ad2` (run `47437433627`). The numbers match the previous round (run `47434751690`) exactly, because the tab-order fix only moved the mobile nav. Each crop catches its own regression: the fold crop sees the headline and the footer crop sees the quote, while the full-page share of a footer-only change stays small (0.012% / 0.028% in the earlier local measurement).
+The gate step exited 1, and Gate 1 and Gate 3 stayed clean. Every capture is well above `maxDiff: 0.08`. The baseline is the green run on `20eaa09` (run `47442741626`). The numbers are identical to the runs on the old gate pin, because the gate change touched only Gate 1, not the pixel diff. Each crop catches its own regression: the fold crop sees the headline and the footer crop sees the quote, while the full-page share of a footer-only change stays small (0.012% / 0.028% in the earlier local measurement).
