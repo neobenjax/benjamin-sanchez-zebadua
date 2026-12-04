@@ -1,14 +1,14 @@
 /* AUTO-GENERATED FROM currentdesigntheme.md - DO NOT EDIT DIRECTLY */
-/* Theme: Mind Bubble Theme */
+/* Theme: Signal Paper */
 :root {
-  --color-primary: #F4FAFA;
-  --color-secondary-bg: #E5F5F5;
-  --color-surface: #FFFFFF;
-  --color-text-primary: #0F172A;
-  --color-text-secondary: #366363;
-  --color-text-muted: #5C8A8A;
-  --color-accent: #1E8F8F;
-  --color-secondary: #C2D6D6;
-  --border-subtle: rgba(0, 0, 0, 0.10);
-  --border-accent: rgba(61, 214, 214, 0.25);
+  --color-primary: #F6F7F5;
+  --color-secondary-bg: #ECEFF2;
+  --color-surface: #FBFCFB;
+  --color-text-primary: #111318;
+  --color-text-secondary: #525866;
+  --color-text-muted: #646A78;
+  --color-accent: #2446C8;
+  --color-secondary: #BCC2CC;
+  --border-subtle: rgba(17, 19, 24, 0.13);
+  --border-accent: rgba(36, 70, 200, 0.35);
 }

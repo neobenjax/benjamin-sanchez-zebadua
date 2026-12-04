@@ -1,29 +1,29 @@
 ---
 version: "1.0.0"
-name: "Mind Bubble Theme"
-design_system_name: "Mind Bubble Theme"
+name: "Signal Paper"
+design_system_name: "Signal Paper"
 description: "A precision-engineered design language with WCAG 2.1 AA contrast compliance, standardized tokens, responsive UI primitives, and full behavioral specifications."
-mode: "dark"
+mode: "light"
 author: "Benjamin Sanchez Zebadua"
-updated_at: "2026-08-15"
+updated_at: "2026-12-04"
 
 colors:
-  primary: "#1E8F8F"
-  primary-focus: "#1E8F8F"
-  primary-bg: "#F4FAFA"
-  secondary-bg: "#E5F5F5"
-  surface: "#FFFFFF"
-  surface-card: "#FFFFFF"
-  body: "#0F172A"
-  body-muted: "#5C8A8A"
-  ink: "#0F172A"
-  text-primary: "#0F172A"
-  text-secondary: "#366363"
-  text-muted: "#5C8A8A"
-  accent: "#1E8F8F"
-  slate-steel: "#C2D6D6"
-  border-subtle: "rgba(0, 0, 0, 0.10)"
-  border-accent: "rgba(61, 214, 214, 0.25)"
+  primary: "#2446C8"
+  primary-focus: "#2446C8"
+  primary-bg: "#F6F7F5"
+  secondary-bg: "#ECEFF2"
+  surface: "#FBFCFB"
+  surface-card: "#FBFCFB"
+  body: "#111318"
+  body-muted: "#646A78"
+  ink: "#111318"
+  text-primary: "#111318"
+  text-secondary: "#525866"
+  text-muted: "#646A78"
+  accent: "#2446C8"
+  slate-steel: "#BCC2CC"
+  border-subtle: "rgba(17, 19, 24, 0.13)"
+  border-accent: "rgba(36, 70, 200, 0.35)"
   on-primary: "#ffffff"
   on-dark: "#ffffff"
 
@@ -114,13 +114,13 @@ components:
     padding: "64px 32px"
 ---
 
-# Design System Specification: Mind Bubble Theme
+# Design System Specification: Signal Paper
 
 > Official Design System Specification file (`design.md` standard). Synchronized with root CSS custom properties and WCAG 2.1 AA accessibility guidelines.
 
 ## 1. System Overview & Key Characteristics
 
-- **Geometry Canvas Color**: `#F4FAFA`.
+- **Geometry Canvas Color**: `#F6F7F5`.
 - **Visual Philosophy**: Precision-engineered interface built for accessibility, contrast compliance, and real-time design token synchronization across application surfaces.
 - **Key Characteristics**: Strict surface hierarchy, WCAG 2.1 AA contrast compliance ($ge 4.5:1$ text contrast), and responsive component layout rules.
 
@@ -128,38 +128,38 @@ components:
 
 | Token Key | Design System Role | Hex / CSS Value | Description |
 | :--- | :--- | :--- | :--- |
-| `primary_bg` | Primary Background | `#F4FAFA` | Main application background canvas |
-| `secondary_bg` | Secondary Background | `#E5F5F5` | Inset section backdrops & secondary surfaces |
-| `surface_card` | Surface Card | `#FFFFFF` | Elevated card containers and popups |
-| `text_primary` | Primary Copy | `#0F172A` | High contrast headings & primary body copy |
-| `text_secondary` | Secondary Copy | `#366363` | Subtitles, labels, and secondary descriptions |
-| `text_muted` | Muted Text | `#5C8A8A` | Captions, metadata, and fine print |
-| `accent` | Accent Color | `#1E8F8F` | High visibility CTAs & status indicators |
-| `slate_steel` | Steel Slate | `#C2D6D6` | Secondary borders, icon outlines, & subtle chips |
-| `border_subtle` | Subtle Border | `rgba(0, 0, 0, 0.10)` | Card grid lines & translucent dividers |
-| `border_accent` | Accent Border | `rgba(61, 214, 214, 0.25)` | Active state highlight focus borders |
+| `primary_bg` | Primary Background | `#F6F7F5` | Main application background canvas |
+| `secondary_bg` | Secondary Background | `#ECEFF2` | Inset section backdrops & secondary surfaces |
+| `surface_card` | Surface Card | `#FBFCFB` | Elevated card containers and popups |
+| `text_primary` | Primary Copy | `#111318` | High contrast headings & primary body copy |
+| `text_secondary` | Secondary Copy | `#525866` | Subtitles, labels, and secondary descriptions |
+| `text_muted` | Muted Text | `#646A78` | Captions, metadata, and fine print |
+| `accent` | Accent Color | `#2446C8` | High visibility CTAs & status indicators |
+| `slate_steel` | Steel Slate | `#BCC2CC` | Secondary borders, icon outlines, & subtle chips |
+| `border_subtle` | Subtle Border | `rgba(17, 19, 24, 0.13)` | Card grid lines & translucent dividers |
+| `border_accent` | Accent Border | `rgba(36, 70, 200, 0.35)` | Active state highlight focus borders |
 
 ### Color Categories & Variations
 
-- **Brand & Accent**: Accent CTA `#1E8F8F` with high contrast interaction states.
-- **Surface**: Primary Canvas `#F4FAFA`, Secondary Backdrop `#E5F5F5`, Elevated Surface Card `#FFFFFF`.
-- **Text Color Descriptions**: Primary text `#0F172A`, Secondary text `#366363`, Muted text `#5C8A8A`.
-- **Semantics & Category Accents**: Accent `#1E8F8F`, Steel Slate `#C2D6D6`, Subtle Border `rgba(0, 0, 0, 0.10)`, Accent Border `rgba(61, 214, 214, 0.25)`.
+- **Brand & Accent**: Accent CTA `#2446C8` with high contrast interaction states.
+- **Surface**: Primary Canvas `#F6F7F5`, Secondary Backdrop `#ECEFF2`, Elevated Surface Card `#FBFCFB`.
+- **Text Color Descriptions**: Primary text `#111318`, Secondary text `#525866`, Muted text `#646A78`.
+- **Semantics & Category Accents**: Accent `#2446C8`, Steel Slate `#BCC2CC`, Subtle Border `rgba(17, 19, 24, 0.13)`, Accent Border `rgba(36, 70, 200, 0.35)`.
 
 ### CSS Custom Properties Snippet
 
 ```css
 :root {
-  --color-primary: #F4FAFA;
-  --color-secondary-bg: #E5F5F5;
-  --color-surface: #FFFFFF;
-  --color-text-primary: #0F172A;
-  --color-text-secondary: #366363;
-  --color-text-muted: #5C8A8A;
-  --color-accent: #1E8F8F;
-  --color-secondary: #C2D6D6;
-  --border-subtle: rgba(0, 0, 0, 0.10);
-  --border-accent: rgba(61, 214, 214, 0.25);
+  --color-primary: #F6F7F5;
+  --color-secondary-bg: #ECEFF2;
+  --color-surface: #FBFCFB;
+  --color-text-primary: #111318;
+  --color-text-secondary: #525866;
+  --color-text-muted: #646A78;
+  --color-accent: #2446C8;
+  --color-secondary: #BCC2CC;
+  --border-subtle: rgba(17, 19, 24, 0.13);
+  --border-accent: rgba(36, 70, 200, 0.35);
 }
 ```
 
@@ -198,3 +198,5 @@ components:
 ### Don'ts
 - **Don't**: Avoid hardcoding hex values directly in component stylesheets.
 - **Don't**: Never use `!important` CSS overrides.
+
+<!-- bsz:typography {"pairing":"signal","ratio":1.25,"tracking":-0.025} -->

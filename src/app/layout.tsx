@@ -1,18 +1,14 @@
 import type { Metadata, Viewport } from "next";
-import { Inter } from "next/font/google";
 import "./globals.css";
+import "./v2.css";
+import { fontVariables } from "./fonts";
 import Navigation from "@/components/Navigation";
 import { Analytics } from "@vercel/analytics/next";
 import { isVercel } from "@/lib/runtimeEnv";
 import Script from "next/script";
 
-const inter = Inter({
-  variable: "--font-inter",
-  subsets: ["latin"],
-});
-
 export const viewport: Viewport = {
-  themeColor: "#0A192F",
+  themeColor: "#F6F7F5",
 };
 
 export const metadata: Metadata = {
@@ -68,7 +64,7 @@ export default function RootLayout({
   return (
     <html
       lang="en"
-      className={`${inter.variable} h-full scroll-smooth`}
+      className={`${fontVariables} h-full scroll-smooth`}
     >
       <head>
         <Script

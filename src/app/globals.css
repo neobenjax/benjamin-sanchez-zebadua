@@ -3,7 +3,7 @@
 @plugin "@tailwindcss/typography";
 
 @theme {
-  --font-sans: 'Inter', system-ui, -apple-system, sans-serif;
+  --font-sans: var(--font-body);
 
   --color-primary: var(--color-primary-val, #0A192F);
   --color-secondary: var(--color-secondary-val, #334155);
@@ -11,7 +11,7 @@
 }
 
 :root {
-  --font-inter: 'Inter', system-ui, -apple-system, sans-serif;
+  --font-inter: var(--font-body);
 
   --background: var(--color-primary);
   --foreground: var(--color-text-primary);
@@ -52,7 +52,7 @@ body {
 }
 
 h1, h2, h3, h4, h5, h6 {
-  font-family: var(--font-sans);
+  font-family: var(--font-display);
   text-wrap: balance;
 }
 

@@ -4,6 +4,7 @@ import React, { useState, useRef, useEffect } from 'react';
 import { useTheme, ThemePreset } from '@/context/ThemeContext';
 import { calculateContrast, AccessibilityReport } from '@/lib/colorEngine';
 import { validateDesignSystemMarkdown } from '@/lib/designSystemMd';
+import { FONT_PAIRINGS, SCALE_RATIOS } from '@/lib/tokens';
 import { Button } from './ui/Button';
 import { Card } from './ui/Card';
 import { Badge } from './ui/Badge';
@@ -54,6 +55,9 @@ export function ThemeTuner() {
     deleteCustomTheme,
     importDesignMD,
     exportCurrentDesignMD,
+    typography,
+    setTypography,
+    saveNotice,
   } = useTheme();
 
   const [saveModalOpen, setSaveModalOpen] = useState(false);
@@ -297,6 +301,83 @@ export function ThemeTuner() {
               <Trash2 className="w-3.5 h-3.5 mr-1" /> Delete
             </Button>
           )}
+        </div>
+
+        {saveNotice && (
+          <p
+            role="status"
+            className="text-xs p-2.5 rounded-sm bg-[var(--color-secondary-bg)] border border-[var(--border-accent)] text-[var(--color-text-primary)]"
+          >
+            {saveNotice}
+          </p>
+        )}
+      </div>
+
+      {/* Typography Controls (SIDE-42) */}
+      <div className="flex flex-col gap-3 p-4 rounded-sm bg-[var(--color-secondary-bg)] border border-[var(--border-subtle)]">
+        <div className="flex items-center justify-between">
+          <h4 className="text-xs font-semibold uppercase tracking-wider text-[var(--color-text-primary)] flex items-center gap-1.5">
+            <Type className="w-4 h-4 text-[var(--color-accent)]" /> Typography
+          </h4>
+          <span className="text-[11px] text-[var(--color-text-muted)] font-mono">
+            {typography.pairing} / {typography.ratio} / {typography.tracking}em
+          </span>
+        </div>
+
+        <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+          <div className="flex flex-col gap-1.5">
+            <label
+              htmlFor="typography-pairing"
+              className="text-xs font-medium text-[var(--color-text-secondary)]"
+            >
+              Font pairing
+            </label>
+            <Select
+              id="typography-pairing"
+              value={typography.pairing}
+              onChange={(e) => setTypography({ ...typography, pairing: e.target.value })}
+              options={FONT_PAIRINGS.map((p) => ({ value: p.id, label: p.label }))}
+            />
+          </div>
+
+          <div className="flex flex-col gap-1.5">
+            <label
+              htmlFor="typography-scale-ratio"
+              className="text-xs font-medium text-[var(--color-text-secondary)]"
+            >
+              Type scale ratio
+            </label>
+            <Select
+              id="typography-scale-ratio"
+              value={String(typography.ratio)}
+              onChange={(e) => setTypography({ ...typography, ratio: Number(e.target.value) })}
+              options={SCALE_RATIOS.map((r) => ({ value: String(r.value), label: r.label }))}
+            />
+          </div>
+        </div>
+
+        <div className="flex flex-col gap-1.5 pt-1">
+          <div className="flex items-center justify-between">
+            <label
+              htmlFor="typography-tracking"
+              className="text-xs font-medium text-[var(--color-text-secondary)]"
+            >
+              Display tracking
+            </label>
+            <span className="text-[11px] font-mono text-[var(--color-text-muted)]">
+              {typography.tracking}em
+            </span>
+          </div>
+          <input
+            id="typography-tracking"
+            type="range"
+            min={-0.05}
+            max={0.02}
+            step={0.005}
+            value={typography.tracking}
+            onChange={(e) => setTypography({ ...typography, tracking: Number(e.target.value) })}
+            className="w-full accent-[var(--color-accent)] cursor-pointer"
+          />
         </div>
       </div>
 

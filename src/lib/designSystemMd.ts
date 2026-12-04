@@ -382,12 +382,33 @@ components:
 ### Don'ts
 - **Don't**: Avoid hardcoding hex values directly in component stylesheets.
 - **Don't**: Never use \`!important\` CSS overrides.
-`;
+` + typographyComment(preset.typography);
 }
 
 /**
  * Import and parse raw design.md Markdown content into a ThemePreset object
  */
+const TYPO_MARKER = /<!--\s*bsz:typography\s+(\{[^]*?\})\s*-->/;
+
+/** v2 typography travels in design.md as a small machine-readable comment (SIDE-42). */
+export function typographyComment(t: ThemePreset['typography']): string {
+  return t ? `\n<!-- bsz:typography ${JSON.stringify(t)} -->\n` : '';
+}
+
+export function readTypographyComment(md: string): ThemePreset['typography'] | undefined {
+  const m = md.match(TYPO_MARKER);
+  if (!m) return undefined;
+  try {
+    const v = JSON.parse(m[1]);
+    if (typeof v.pairing === 'string' && typeof v.ratio === 'number' && typeof v.tracking === 'number') {
+      return { pairing: v.pairing, ratio: v.ratio, tracking: v.tracking };
+    }
+  } catch {
+    // ignore malformed marker
+  }
+  return undefined;
+}
+
 export function importDesignSystemFromMarkdown(markdownContent: string): ThemePreset {
   const validation = validateDesignSystemMarkdown(markdownContent);
   if (!validation.isValid) {
@@ -504,5 +525,6 @@ export function importDesignSystemFromMarkdown(markdownContent: string): ThemePr
     name,
     tokens,
     primarySeed,
+    ...(readTypographyComment(markdownContent) ? { typography: readTypographyComment(markdownContent) } : {}),
   };
 }
