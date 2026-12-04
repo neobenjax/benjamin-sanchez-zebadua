@@ -1,0 +1,789 @@
+<svg xmlns="http://www.w3.org/2000/svg" class="usm-svg" style="width: 100%; height: 100%; display: block; cursor: grab; background: transparent;" viewBox="0 0 4908 1974" width="4908" height="1974" overflow="visible"><defs>
+      <marker id="usm-arrow" markerWidth="10" markerHeight="10" refX="8" refY="3" orient="auto" markerUnits="strokeWidth">
+        <path d="M0,0 L0,6 L9,3 z" fill="#475569"/>
+      </marker>
+      <filter id="usm-shadow" x="-10%" y="-10%" width="120%" height="130%">
+        <feDropShadow dx="0" dy="2" stdDeviation="2.5" flood-color="#0f172a" flood-opacity="0.12"/>
+      </filter>
+    </defs><style>
+    .export-title-text {
+      font-family: 'IBM Plex Sans', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Arial, sans-serif;
+      font-weight: 700;
+      font-size: 20px;
+      fill: #f8fafc;
+    }
+    .export-badge-text {
+      font-family: 'IBM Plex Sans', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Arial, sans-serif;
+      font-weight: 700;
+      font-size: 11px;
+      letter-spacing: 0.06em;
+      fill: #ffffff;
+    }
+    .export-date-text {
+      font-family: 'IBM Plex Sans', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Arial, sans-serif;
+      font-weight: 500;
+      font-size: 11px;
+      fill: #f8fafc;
+      opacity: 0.8;
+    }
+    
+    
+    
+      .export-enhanced-content text,
+      .export-enhanced-content tspan {
+        font-family: 'IBM Plex Sans', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Arial, sans-serif !important;
+        paint-order: stroke fill;
+        stroke: #f8fafc;
+        stroke-width: 3px;
+        stroke-linejoin: round;
+      }
+      .export-enhanced-content svg,
+      .export-enhanced-content g {
+        overflow: visible;
+      }
+    
+  </style><rect x="0" y="0" width="4908" height="1974" fill="#f8fafc" rx="0"/><rect x="1" y="1" width="4906" height="1972" fill="none" stroke="#cbd5e1" stroke-width="2" rx="4"/><g class="export-header-banner"><rect x="0" y="0" width="4908" height="68" fill="#0f172a"/><rect x="0" y="65" width="4908" height="3" fill="#2563eb"/><rect x="24" y="20" width="132" height="26" rx="13" fill="#2563eb"/><text x="90" y="37" text-anchor="middle" class="export-badge-text">USER STORY MAP</text><text x="172" y="40" class="export-title-text">benjaminsz.com v2: User Story Map</text><text x="4884" y="38" text-anchor="end" class="export-date-text">2026-12-04</text></g><g class="export-enhanced-content" transform="translate(-16, 70)"><g class="usm-viewport" transform="translate(0,0) scale(1)"><g class="usm-activity-lane" data-lane-activity="A0">
+        <rect x="90" y="126" width="400" height="1730" rx="8" fill="#bae6fd" fill-opacity="0.11" pointer-events="none"/>
+        <line x1="90" y1="126" x2="90" y2="1856" stroke="#0284c7" stroke-opacity="0.55" stroke-width="1.5" stroke-dasharray="6,5" pointer-events="none"/>
+        <line x1="490" y1="126" x2="490" y2="1856" stroke="#0284c7" stroke-opacity="0.55" stroke-width="1.5" stroke-dasharray="6,5" pointer-events="none"/>
+      </g><g class="usm-activity-lane" data-lane-activity="A1">
+        <rect x="510" y="126" width="600" height="1730" rx="8" fill="#bae6fd" fill-opacity="0.11" pointer-events="none"/>
+        <line x1="510" y1="126" x2="510" y2="1856" stroke="#0284c7" stroke-opacity="0.55" stroke-width="1.5" stroke-dasharray="6,5" pointer-events="none"/>
+        <line x1="1110" y1="126" x2="1110" y2="1856" stroke="#0284c7" stroke-opacity="0.55" stroke-width="1.5" stroke-dasharray="6,5" pointer-events="none"/>
+      </g><g class="usm-activity-lane" data-lane-activity="A2">
+        <rect x="1130" y="126" width="600" height="1730" rx="8" fill="#bae6fd" fill-opacity="0.11" pointer-events="none"/>
+        <line x1="1130" y1="126" x2="1130" y2="1856" stroke="#0284c7" stroke-opacity="0.55" stroke-width="1.5" stroke-dasharray="6,5" pointer-events="none"/>
+        <line x1="1730" y1="126" x2="1730" y2="1856" stroke="#0284c7" stroke-opacity="0.55" stroke-width="1.5" stroke-dasharray="6,5" pointer-events="none"/>
+      </g><g class="usm-activity-lane" data-lane-activity="A3">
+        <rect x="1750" y="126" width="600" height="1730" rx="8" fill="#bae6fd" fill-opacity="0.11" pointer-events="none"/>
+        <line x1="1750" y1="126" x2="1750" y2="1856" stroke="#0284c7" stroke-opacity="0.55" stroke-width="1.5" stroke-dasharray="6,5" pointer-events="none"/>
+        <line x1="2350" y1="126" x2="2350" y2="1856" stroke="#0284c7" stroke-opacity="0.55" stroke-width="1.5" stroke-dasharray="6,5" pointer-events="none"/>
+      </g><g class="usm-activity-lane" data-lane-activity="A4">
+        <rect x="2370" y="126" width="600" height="1730" rx="8" fill="#bae6fd" fill-opacity="0.11" pointer-events="none"/>
+        <line x1="2370" y1="126" x2="2370" y2="1856" stroke="#0284c7" stroke-opacity="0.55" stroke-width="1.5" stroke-dasharray="6,5" pointer-events="none"/>
+        <line x1="2970" y1="126" x2="2970" y2="1856" stroke="#0284c7" stroke-opacity="0.55" stroke-width="1.5" stroke-dasharray="6,5" pointer-events="none"/>
+      </g><g class="usm-activity-lane" data-lane-activity="A5">
+        <rect x="2990" y="126" width="600" height="1730" rx="8" fill="#bae6fd" fill-opacity="0.11" pointer-events="none"/>
+        <line x1="2990" y1="126" x2="2990" y2="1856" stroke="#0284c7" stroke-opacity="0.55" stroke-width="1.5" stroke-dasharray="6,5" pointer-events="none"/>
+        <line x1="3590" y1="126" x2="3590" y2="1856" stroke="#0284c7" stroke-opacity="0.55" stroke-width="1.5" stroke-dasharray="6,5" pointer-events="none"/>
+      </g><g class="usm-activity-lane" data-lane-activity="A6">
+        <rect x="3610" y="126" width="400" height="1730" rx="8" fill="#bae6fd" fill-opacity="0.11" pointer-events="none"/>
+        <line x1="3610" y1="126" x2="3610" y2="1856" stroke="#0284c7" stroke-opacity="0.55" stroke-width="1.5" stroke-dasharray="6,5" pointer-events="none"/>
+        <line x1="4010" y1="126" x2="4010" y2="1856" stroke="#0284c7" stroke-opacity="0.55" stroke-width="1.5" stroke-dasharray="6,5" pointer-events="none"/>
+      </g><g class="usm-activity-lane" data-lane-activity="A7">
+        <rect x="4030" y="126" width="400" height="1730" rx="8" fill="#bae6fd" fill-opacity="0.11" pointer-events="none"/>
+        <line x1="4030" y1="126" x2="4030" y2="1856" stroke="#0284c7" stroke-opacity="0.55" stroke-width="1.5" stroke-dasharray="6,5" pointer-events="none"/>
+        <line x1="4430" y1="126" x2="4430" y2="1856" stroke="#0284c7" stroke-opacity="0.55" stroke-width="1.5" stroke-dasharray="6,5" pointer-events="none"/>
+      </g><g class="usm-activity-lane" data-lane-activity="A8">
+        <rect x="4450" y="126" width="400" height="1730" rx="8" fill="#bae6fd" fill-opacity="0.11" pointer-events="none"/>
+        <line x1="4450" y1="126" x2="4450" y2="1856" stroke="#0284c7" stroke-opacity="0.55" stroke-width="1.5" stroke-dasharray="6,5" pointer-events="none"/>
+        <line x1="4850" y1="126" x2="4850" y2="1856" stroke="#0284c7" stroke-opacity="0.55" stroke-width="1.5" stroke-dasharray="6,5" pointer-events="none"/>
+      </g><g data-id="rel_M0" style="cursor: ns-resize;">
+        <line x1="40" y1="500" x2="4920" y2="500" stroke="#64748b" stroke-width="2" stroke-dasharray="8,6"/>
+        <rect x="40" y="486" width="226.5" height="26" rx="13" fill="#64748b"/>
+        <text x="52" y="504" font-size="12" font-weight="600" fill="#ffffff" font-family="sans-serif">M0 Foundations &amp; guardrails</text>
+      </g><g data-id="rel_M1" style="cursor: ns-resize;">
+        <line x1="40" y1="860" x2="4920" y2="860" stroke="#2563eb" stroke-width="2" stroke-dasharray="8,6"/>
+        <rect x="40" y="846" width="170" height="26" rx="13" fill="#2563eb"/>
+        <text x="52" y="864" font-size="12" font-weight="600" fill="#ffffff" font-family="sans-serif">M1 Front page</text>
+      </g><g data-id="rel_M2" style="cursor: ns-resize;">
+        <line x1="40" y1="1020" x2="4920" y2="1020" stroke="#0d9488" stroke-width="2" stroke-dasharray="8,6"/>
+        <rect x="40" y="1006" width="189" height="26" rx="13" fill="#0d9488"/>
+        <text x="52" y="1024" font-size="12" font-weight="600" fill="#ffffff" font-family="sans-serif">M2 Projects &amp; Articles</text>
+      </g><g data-id="rel_M3" style="cursor: ns-resize;">
+        <line x1="40" y1="1180" x2="4920" y2="1180" stroke="#ca8a04" stroke-width="2" stroke-dasharray="8,6"/>
+        <rect x="40" y="1166" width="181.5" height="26" rx="13" fill="#ca8a04"/>
+        <text x="52" y="1184" font-size="12" font-weight="600" fill="#ffffff" font-family="sans-serif">M3 Experience &amp; About</text>
+      </g><g data-id="rel_M4" style="cursor: ns-resize;">
+        <line x1="40" y1="1340" x2="4920" y2="1340" stroke="#db2777" stroke-width="2" stroke-dasharray="8,6"/>
+        <rect x="40" y="1326" width="256.5" height="26" rx="13" fill="#db2777"/>
+        <text x="52" y="1344" font-size="12" font-weight="600" fill="#ffffff" font-family="sans-serif">M4 Automations &amp; profile README</text>
+      </g><g data-id="rel_M5" style="cursor: ns-resize;">
+        <line x1="40" y1="1600" x2="4920" y2="1600" stroke="#7c3aed" stroke-width="2" stroke-dasharray="8,6"/>
+        <rect x="40" y="1586" width="170" height="26" rx="13" fill="#7c3aed"/>
+        <text x="52" y="1604" font-size="12" font-weight="600" fill="#ffffff" font-family="sans-serif">M5 SEO/OG &amp; launch</text>
+      </g><g data-id="lbl_title" style="cursor: move;">
+        <text x="100" y="100" font-size="18" font-weight="700" fill="#1e293b" font-family="sans-serif">benjaminsz.com v2: user story map (backbone = visitor and owner journey, slices = milestones)</text>
+      </g><g data-id="A0" data-level="activity" style="cursor: move;">
+        <rect x="100" y="140" width="380" height="80" rx="6" fill="#bae6fd" stroke="#0284c7" stroke-width="1.5" filter="url(#usm-shadow)"/>
+        <text x="110" y="155" font-size="9" font-weight="700" letter-spacing="0.06em" fill="#0284c7" font-family="sans-serif">ACTIVITY</text>
+        
+        <text x="112" y="174" font-size="12.5" font-weight="600" fill="#0c4a6e" font-family="sans-serif">Build it right (agents &amp; owner)</text>
+      
+        
+        <rect data-resize-activity="A0" x="472" y="158" width="6" height="44" rx="3" fill="#0284c7" fill-opacity="0.55" style="cursor:ew-resize"/>
+      </g><g data-id="S0.1" data-level="step" style="cursor: move;">
+        <rect x="100" y="260" width="180" height="80" rx="6" fill="#ddd6fe" stroke="#7c3aed" stroke-width="1.5" filter="url(#usm-shadow)"/>
+        <text x="110" y="275" font-size="9" font-weight="700" letter-spacing="0.06em" fill="#7c3aed" font-family="sans-serif">STEP</text>
+        
+        <text x="112" y="294" font-size="12.5" font-weight="600" fill="#4c1d95" font-family="sans-serif">Guardrails &amp; CI</text>
+      
+        
+        
+      </g><g data-id="S0.2" data-level="step" style="cursor: move;">
+        <rect x="300" y="260" width="180" height="80" rx="6" fill="#ddd6fe" stroke="#7c3aed" stroke-width="1.5" filter="url(#usm-shadow)"/>
+        <text x="310" y="275" font-size="9" font-weight="700" letter-spacing="0.06em" fill="#7c3aed" font-family="sans-serif">STEP</text>
+        
+        <text x="312" y="294" font-size="12.5" font-weight="600" fill="#4c1d95" font-family="sans-serif">Spec-driven process</text>
+      
+        
+        
+      </g><g data-id="A1" data-level="activity" style="cursor: move;">
+        <rect x="520" y="140" width="580" height="80" rx="6" fill="#bae6fd" stroke="#0284c7" stroke-width="1.5" filter="url(#usm-shadow)"/>
+        <text x="530" y="155" font-size="9" font-weight="700" letter-spacing="0.06em" fill="#0284c7" font-family="sans-serif">ACTIVITY</text>
+        
+        <text x="532" y="174" font-size="12.5" font-weight="600" fill="#0c4a6e" font-family="sans-serif">Land &amp; understand</text>
+      
+        
+        <rect data-resize-activity="A1" x="1092" y="158" width="6" height="44" rx="3" fill="#0284c7" fill-opacity="0.55" style="cursor:ew-resize"/>
+      </g><g data-id="S1.1" data-level="step" style="cursor: move;">
+        <rect x="520" y="260" width="180" height="80" rx="6" fill="#ddd6fe" stroke="#7c3aed" stroke-width="1.5" filter="url(#usm-shadow)"/>
+        <text x="530" y="275" font-size="9" font-weight="700" letter-spacing="0.06em" fill="#7c3aed" font-family="sans-serif">STEP</text>
+        
+        <text x="532" y="294" font-size="12.5" font-weight="600" fill="#4c1d95" font-family="sans-serif">Navigate</text>
+      
+        
+        
+      </g><g data-id="S1.2" data-level="step" style="cursor: move;">
+        <rect x="720" y="260" width="180" height="80" rx="6" fill="#ddd6fe" stroke="#7c3aed" stroke-width="1.5" filter="url(#usm-shadow)"/>
+        <text x="730" y="275" font-size="9" font-weight="700" letter-spacing="0.06em" fill="#7c3aed" font-family="sans-serif">STEP</text>
+        
+        <text x="732" y="294" font-size="12.5" font-weight="600" fill="#4c1d95" font-family="sans-serif">Read the hero</text>
+      
+        
+        
+      </g><g data-id="S1.3" data-level="step" style="cursor: move;">
+        <rect x="920" y="260" width="180" height="80" rx="6" fill="#ddd6fe" stroke="#7c3aed" stroke-width="1.5" filter="url(#usm-shadow)"/>
+        <text x="930" y="275" font-size="9" font-weight="700" letter-spacing="0.06em" fill="#7c3aed" font-family="sans-serif">STEP</text>
+        
+        <text x="932" y="294" font-size="12.5" font-weight="600" fill="#4c1d95" font-family="sans-serif">Watch the console</text>
+      
+        
+        
+      </g><g data-id="A2" data-level="activity" style="cursor: move;">
+        <rect x="1140" y="140" width="580" height="80" rx="6" fill="#bae6fd" stroke="#0284c7" stroke-width="1.5" filter="url(#usm-shadow)"/>
+        <text x="1150" y="155" font-size="9" font-weight="700" letter-spacing="0.06em" fill="#0284c7" font-family="sans-serif">ACTIVITY</text>
+        
+        <text x="1152" y="174" font-size="12.5" font-weight="600" fill="#0c4a6e" font-family="sans-serif">Play with the look</text>
+      
+        
+        <rect data-resize-activity="A2" x="1712" y="158" width="6" height="44" rx="3" fill="#0284c7" fill-opacity="0.55" style="cursor:ew-resize"/>
+      </g><g data-id="S2.1" data-level="step" style="cursor: move;">
+        <rect x="1140" y="260" width="180" height="80" rx="6" fill="#ddd6fe" stroke="#7c3aed" stroke-width="1.5" filter="url(#usm-shadow)"/>
+        <text x="1150" y="275" font-size="9" font-weight="700" letter-spacing="0.06em" fill="#7c3aed" font-family="sans-serif">STEP</text>
+        
+        <text x="1152" y="294" font-size="12.5" font-weight="600" fill="#4c1d95" font-family="sans-serif">Design tokens</text>
+      
+        
+        
+      </g><g data-id="S2.2" data-level="step" style="cursor: move;">
+        <rect x="1340" y="260" width="180" height="80" rx="6" fill="#ddd6fe" stroke="#7c3aed" stroke-width="1.5" filter="url(#usm-shadow)"/>
+        <text x="1350" y="275" font-size="9" font-weight="700" letter-spacing="0.06em" fill="#7c3aed" font-family="sans-serif">STEP</text>
+        
+        <text x="1352" y="294" font-size="12.5" font-weight="600" fill="#4c1d95" font-family="sans-serif">Personalize theme</text>
+      
+        
+        
+      </g><g data-id="S2.3" data-level="step" style="cursor: move;">
+        <rect x="1540" y="260" width="180" height="80" rx="6" fill="#ddd6fe" stroke="#7c3aed" stroke-width="1.5" filter="url(#usm-shadow)"/>
+        <text x="1550" y="275" font-size="9" font-weight="700" letter-spacing="0.06em" fill="#7c3aed" font-family="sans-serif">STEP</text>
+        
+        <text x="1552" y="294" font-size="12.5" font-weight="600" fill="#4c1d95" font-family="sans-serif">Feeling Lucky</text>
+      
+        
+        
+      </g><g data-id="A3" data-level="activity" style="cursor: move;">
+        <rect x="1760" y="140" width="580" height="80" rx="6" fill="#bae6fd" stroke="#0284c7" stroke-width="1.5" filter="url(#usm-shadow)"/>
+        <text x="1770" y="155" font-size="9" font-weight="700" letter-spacing="0.06em" fill="#0284c7" font-family="sans-serif">ACTIVITY</text>
+        
+        <text x="1772" y="174" font-size="12.5" font-weight="600" fill="#0c4a6e" font-family="sans-serif">See the work</text>
+      
+        
+        <rect data-resize-activity="A3" x="2332" y="158" width="6" height="44" rx="3" fill="#0284c7" fill-opacity="0.55" style="cursor:ew-resize"/>
+      </g><g data-id="S3.1" data-level="step" style="cursor: move;">
+        <rect x="1760" y="260" width="180" height="80" rx="6" fill="#ddd6fe" stroke="#7c3aed" stroke-width="1.5" filter="url(#usm-shadow)"/>
+        <text x="1770" y="275" font-size="9" font-weight="700" letter-spacing="0.06em" fill="#7c3aed" font-family="sans-serif">STEP</text>
+        
+        <text x="1772" y="294" font-size="12.5" font-weight="600" fill="#4c1d95" font-family="sans-serif">Top projects</text>
+      
+        
+        
+      </g><g data-id="S3.2" data-level="step" style="cursor: move;">
+        <rect x="1960" y="260" width="180" height="80" rx="6" fill="#ddd6fe" stroke="#7c3aed" stroke-width="1.5" filter="url(#usm-shadow)"/>
+        <text x="1970" y="275" font-size="9" font-weight="700" letter-spacing="0.06em" fill="#7c3aed" font-family="sans-serif">STEP</text>
+        
+        <text x="1972" y="294" font-size="12.5" font-weight="600" fill="#4c1d95" font-family="sans-serif">Projects index</text>
+      
+        
+        
+      </g><g data-id="S3.3" data-level="step" style="cursor: move;">
+        <rect x="2160" y="260" width="180" height="80" rx="6" fill="#ddd6fe" stroke="#7c3aed" stroke-width="1.5" filter="url(#usm-shadow)"/>
+        <text x="2170" y="275" font-size="9" font-weight="700" letter-spacing="0.06em" fill="#7c3aed" font-family="sans-serif">STEP</text>
+        
+        <text x="2172" y="294" font-size="12.5" font-weight="600" fill="#4c1d95" font-family="sans-serif">Project page</text>
+      
+        
+        
+      </g><g data-id="A4" data-level="activity" style="cursor: move;">
+        <rect x="2380" y="140" width="580" height="80" rx="6" fill="#bae6fd" stroke="#0284c7" stroke-width="1.5" filter="url(#usm-shadow)"/>
+        <text x="2390" y="155" font-size="9" font-weight="700" letter-spacing="0.06em" fill="#0284c7" font-family="sans-serif">ACTIVITY</text>
+        
+        <text x="2392" y="174" font-size="12.5" font-weight="600" fill="#0c4a6e" font-family="sans-serif">Read the thinking</text>
+      
+        
+        <rect data-resize-activity="A4" x="2952" y="158" width="6" height="44" rx="3" fill="#0284c7" fill-opacity="0.55" style="cursor:ew-resize"/>
+      </g><g data-id="S4.1" data-level="step" style="cursor: move;">
+        <rect x="2380" y="260" width="180" height="80" rx="6" fill="#ddd6fe" stroke="#7c3aed" stroke-width="1.5" filter="url(#usm-shadow)"/>
+        <text x="2390" y="275" font-size="9" font-weight="700" letter-spacing="0.06em" fill="#7c3aed" font-family="sans-serif">STEP</text>
+        
+        <text x="2392" y="294" font-size="12.5" font-weight="600" fill="#4c1d95" font-family="sans-serif">Latest posts</text>
+      
+        
+        
+      </g><g data-id="S4.2" data-level="step" style="cursor: move;">
+        <rect x="2580" y="260" width="180" height="80" rx="6" fill="#ddd6fe" stroke="#7c3aed" stroke-width="1.5" filter="url(#usm-shadow)"/>
+        <text x="2590" y="275" font-size="9" font-weight="700" letter-spacing="0.06em" fill="#7c3aed" font-family="sans-serif">STEP</text>
+        
+        <text x="2592" y="294" font-size="12.5" font-weight="600" fill="#4c1d95" font-family="sans-serif">Articles index</text>
+      
+        
+        
+      </g><g data-id="S4.3" data-level="step" style="cursor: move;">
+        <rect x="2780" y="260" width="180" height="80" rx="6" fill="#ddd6fe" stroke="#7c3aed" stroke-width="1.5" filter="url(#usm-shadow)"/>
+        <text x="2790" y="275" font-size="9" font-weight="700" letter-spacing="0.06em" fill="#7c3aed" font-family="sans-serif">STEP</text>
+        
+        <text x="2792" y="294" font-size="12.5" font-weight="600" fill="#4c1d95" font-family="sans-serif">Article page</text>
+      
+        
+        
+      </g><g data-id="A5" data-level="activity" style="cursor: move;">
+        <rect x="3000" y="140" width="580" height="80" rx="6" fill="#bae6fd" stroke="#0284c7" stroke-width="1.5" filter="url(#usm-shadow)"/>
+        <text x="3010" y="155" font-size="9" font-weight="700" letter-spacing="0.06em" fill="#0284c7" font-family="sans-serif">ACTIVITY</text>
+        
+        <text x="3012" y="174" font-size="12.5" font-weight="600" fill="#0c4a6e" font-family="sans-serif">Check the path</text>
+      
+        
+        <rect data-resize-activity="A5" x="3572" y="158" width="6" height="44" rx="3" fill="#0284c7" fill-opacity="0.55" style="cursor:ew-resize"/>
+      </g><g data-id="S5.1" data-level="step" style="cursor: move;">
+        <rect x="3000" y="260" width="180" height="80" rx="6" fill="#ddd6fe" stroke="#7c3aed" stroke-width="1.5" filter="url(#usm-shadow)"/>
+        <text x="3010" y="275" font-size="9" font-weight="700" letter-spacing="0.06em" fill="#7c3aed" font-family="sans-serif">STEP</text>
+        
+        <text x="3012" y="294" font-size="12.5" font-weight="600" fill="#4c1d95" font-family="sans-serif">Experience timeline</text>
+      
+        
+        
+      </g><g data-id="S5.2" data-level="step" style="cursor: move;">
+        <rect x="3200" y="260" width="180" height="80" rx="6" fill="#ddd6fe" stroke="#7c3aed" stroke-width="1.5" filter="url(#usm-shadow)"/>
+        <text x="3210" y="275" font-size="9" font-weight="700" letter-spacing="0.06em" fill="#7c3aed" font-family="sans-serif">STEP</text>
+        
+        <text x="3212" y="294" font-size="12.5" font-weight="600" fill="#4c1d95" font-family="sans-serif">About</text>
+      
+        
+        
+      </g><g data-id="S5.3" data-level="step" style="cursor: move;">
+        <rect x="3400" y="260" width="180" height="80" rx="6" fill="#ddd6fe" stroke="#7c3aed" stroke-width="1.5" filter="url(#usm-shadow)"/>
+        <text x="3410" y="275" font-size="9" font-weight="700" letter-spacing="0.06em" fill="#7c3aed" font-family="sans-serif">STEP</text>
+        
+        <text x="3412" y="294" font-size="12.5" font-weight="600" fill="#4c1d95" font-family="sans-serif">CV</text>
+      
+        
+        
+      </g><g data-id="A6" data-level="activity" style="cursor: move;">
+        <rect x="3620" y="140" width="380" height="80" rx="6" fill="#bae6fd" stroke="#0284c7" stroke-width="1.5" filter="url(#usm-shadow)"/>
+        <text x="3630" y="155" font-size="9" font-weight="700" letter-spacing="0.06em" fill="#0284c7" font-family="sans-serif">ACTIVITY</text>
+        
+        <text x="3632" y="174" font-size="12.5" font-weight="600" fill="#0c4a6e" font-family="sans-serif">Reach out</text>
+      
+        
+        <rect data-resize-activity="A6" x="3992" y="158" width="6" height="44" rx="3" fill="#0284c7" fill-opacity="0.55" style="cursor:ew-resize"/>
+      </g><g data-id="S6.1" data-level="step" style="cursor: move;">
+        <rect x="3620" y="260" width="180" height="80" rx="6" fill="#ddd6fe" stroke="#7c3aed" stroke-width="1.5" filter="url(#usm-shadow)"/>
+        <text x="3630" y="275" font-size="9" font-weight="700" letter-spacing="0.06em" fill="#7c3aed" font-family="sans-serif">STEP</text>
+        
+        <text x="3632" y="294" font-size="12.5" font-weight="600" fill="#4c1d95" font-family="sans-serif">Contact</text>
+      
+        
+        
+      </g><g data-id="S6.2" data-level="step" style="cursor: move;">
+        <rect x="3820" y="260" width="180" height="80" rx="6" fill="#ddd6fe" stroke="#7c3aed" stroke-width="1.5" filter="url(#usm-shadow)"/>
+        <text x="3830" y="275" font-size="9" font-weight="700" letter-spacing="0.06em" fill="#7c3aed" font-family="sans-serif">STEP</text>
+        
+        <text x="3832" y="294" font-size="12.5" font-weight="600" fill="#4c1d95" font-family="sans-serif">Footer</text>
+      
+        
+        
+      </g><g data-id="A7" data-level="activity" style="cursor: move;">
+        <rect x="4040" y="140" width="380" height="80" rx="6" fill="#bae6fd" stroke="#0284c7" stroke-width="1.5" filter="url(#usm-shadow)"/>
+        <text x="4050" y="155" font-size="9" font-weight="700" letter-spacing="0.06em" fill="#0284c7" font-family="sans-serif">ACTIVITY</text>
+        
+        <text x="4052" y="174" font-size="12.5" font-weight="600" fill="#0c4a6e" font-family="sans-serif">Keep it alive (owner)</text>
+      
+        
+        <rect data-resize-activity="A7" x="4412" y="158" width="6" height="44" rx="3" fill="#0284c7" fill-opacity="0.55" style="cursor:ew-resize"/>
+      </g><g data-id="S7.1" data-level="step" style="cursor: move;">
+        <rect x="4040" y="260" width="180" height="80" rx="6" fill="#ddd6fe" stroke="#7c3aed" stroke-width="1.5" filter="url(#usm-shadow)"/>
+        <text x="4050" y="275" font-size="9" font-weight="700" letter-spacing="0.06em" fill="#7c3aed" font-family="sans-serif">STEP</text>
+        
+        <text x="4052" y="294" font-size="12.5" font-weight="600" fill="#4c1d95" font-family="sans-serif">Content sync</text>
+      
+        
+        
+      </g><g data-id="S7.2" data-level="step" style="cursor: move;">
+        <rect x="4240" y="260" width="180" height="80" rx="6" fill="#ddd6fe" stroke="#7c3aed" stroke-width="1.5" filter="url(#usm-shadow)"/>
+        <text x="4250" y="275" font-size="9" font-weight="700" letter-spacing="0.06em" fill="#7c3aed" font-family="sans-serif">STEP</text>
+        
+        <text x="4252" y="294" font-size="12.5" font-weight="600" fill="#4c1d95" font-family="sans-serif">GitHub profile</text>
+      
+        
+        
+      </g><g data-id="A8" data-level="activity" style="cursor: move;">
+        <rect x="4460" y="140" width="380" height="80" rx="6" fill="#bae6fd" stroke="#0284c7" stroke-width="1.5" filter="url(#usm-shadow)"/>
+        <text x="4470" y="155" font-size="9" font-weight="700" letter-spacing="0.06em" fill="#0284c7" font-family="sans-serif">ACTIVITY</text>
+        
+        <text x="4472" y="174" font-size="12.5" font-weight="600" fill="#0c4a6e" font-family="sans-serif">Be found &amp; launch</text>
+      
+        
+        <rect data-resize-activity="A8" x="4832" y="158" width="6" height="44" rx="3" fill="#0284c7" fill-opacity="0.55" style="cursor:ew-resize"/>
+      </g><g data-id="S8.1" data-level="step" style="cursor: move;">
+        <rect x="4460" y="260" width="180" height="80" rx="6" fill="#ddd6fe" stroke="#7c3aed" stroke-width="1.5" filter="url(#usm-shadow)"/>
+        <text x="4470" y="275" font-size="9" font-weight="700" letter-spacing="0.06em" fill="#7c3aed" font-family="sans-serif">STEP</text>
+        
+        <text x="4472" y="294" font-size="12.5" font-weight="600" fill="#4c1d95" font-family="sans-serif">SEO &amp; OG</text>
+      
+        
+        
+      </g><g data-id="S8.2" data-level="step" style="cursor: move;">
+        <rect x="4660" y="260" width="180" height="80" rx="6" fill="#ddd6fe" stroke="#7c3aed" stroke-width="1.5" filter="url(#usm-shadow)"/>
+        <text x="4670" y="275" font-size="9" font-weight="700" letter-spacing="0.06em" fill="#7c3aed" font-family="sans-serif">STEP</text>
+        
+        <text x="4672" y="294" font-size="12.5" font-weight="600" fill="#4c1d95" font-family="sans-serif">Launch</text>
+      
+        
+        
+      </g><g data-id="US-001" data-level="detail" style="cursor: move;">
+        <rect x="100" y="540" width="180" height="80" rx="6" fill="#fef08a" stroke="#ca8a04" stroke-width="1.5" filter="url(#usm-shadow)"/>
+        <text x="110" y="555" font-size="9" font-weight="700" letter-spacing="0.06em" fill="#ca8a04" font-family="sans-serif">STORY</text>
+        
+        <text x="112" y="574" font-size="12.5" font-weight="600" fill="#713f12" font-family="sans-serif">US-001 CI quality</text>
+      
+        <text x="112" y="590" font-size="12.5" font-weight="600" fill="#713f12" font-family="sans-serif">gates on every PR to</text>
+      
+        <text x="112" y="606" font-size="12.5" font-weight="600" fill="#713f12" font-family="sans-serif">version2</text>
+      
+        
+          <rect x="246" y="598" width="26" height="16" rx="4" fill="#ffffff" fill-opacity="0.85" stroke="#ca8a04" stroke-width="1"/>
+          <text x="259" y="610" text-anchor="middle" font-size="10" font-weight="700" fill="#713f12" font-family="sans-serif">3</text>
+        
+        
+      </g><g data-id="US-002" data-level="detail" style="cursor: move;">
+        <rect x="100" y="640" width="180" height="80" rx="6" fill="#fef08a" stroke="#ca8a04" stroke-width="1.5" filter="url(#usm-shadow)"/>
+        <text x="110" y="655" font-size="9" font-weight="700" letter-spacing="0.06em" fill="#ca8a04" font-family="sans-serif">STORY</text>
+        
+        <text x="112" y="674" font-size="12.5" font-weight="600" fill="#713f12" font-family="sans-serif">US-002 Lint baseline</text>
+      
+        <text x="112" y="690" font-size="12.5" font-weight="600" fill="#713f12" font-family="sans-serif">at zero errors</text>
+      
+        
+          <rect x="246" y="698" width="26" height="16" rx="4" fill="#ffffff" fill-opacity="0.85" stroke="#ca8a04" stroke-width="1"/>
+          <text x="259" y="710" text-anchor="middle" font-size="10" font-weight="700" fill="#713f12" font-family="sans-serif">2</text>
+        
+        
+      </g><g data-id="US-003" data-level="detail" style="cursor: move;">
+        <rect x="300" y="540" width="180" height="80" rx="6" fill="#fef08a" stroke="#ca8a04" stroke-width="1.5" filter="url(#usm-shadow)"/>
+        <text x="310" y="555" font-size="9" font-weight="700" letter-spacing="0.06em" fill="#ca8a04" font-family="sans-serif">STORY</text>
+        
+        <text x="312" y="574" font-size="12.5" font-weight="600" fill="#713f12" font-family="sans-serif">US-003 Spec Kit</text>
+      
+        <text x="312" y="590" font-size="12.5" font-weight="600" fill="#713f12" font-family="sans-serif">constitution, specs</text>
+      
+        <text x="312" y="606" font-size="12.5" font-weight="600" fill="#713f12" font-family="sans-serif">and docs layout</text>
+      
+        
+          <rect x="446" y="598" width="26" height="16" rx="4" fill="#ffffff" fill-opacity="0.85" stroke="#ca8a04" stroke-width="1"/>
+          <text x="459" y="610" text-anchor="middle" font-size="10" font-weight="700" fill="#713f12" font-family="sans-serif">3</text>
+        
+        
+      </g><g data-id="US-004" data-level="detail" style="cursor: move;">
+        <rect x="100" y="740" width="180" height="80" rx="6" fill="#fef08a" stroke="#ca8a04" stroke-width="1.5" filter="url(#usm-shadow)"/>
+        <text x="110" y="755" font-size="9" font-weight="700" letter-spacing="0.06em" fill="#ca8a04" font-family="sans-serif">STORY</text>
+        
+        <text x="112" y="774" font-size="12.5" font-weight="600" fill="#713f12" font-family="sans-serif">US-004 Deterministic</text>
+      
+        <text x="112" y="790" font-size="12.5" font-weight="600" fill="#713f12" font-family="sans-serif">pixel-gate mode and</text>
+      
+        <text x="112" y="806" font-size="12.5" font-weight="600" fill="#713f12" font-family="sans-serif">first references</text>
+      
+        
+          <rect x="246" y="798" width="26" height="16" rx="4" fill="#ffffff" fill-opacity="0.85" stroke="#ca8a04" stroke-width="1"/>
+          <text x="259" y="810" text-anchor="middle" font-size="10" font-weight="700" fill="#713f12" font-family="sans-serif">3</text>
+        
+          <rect x="108" y="798" width="48" height="16" rx="4" fill="#fee2e2" stroke="#dc2626" stroke-width="1"/>
+          <text x="132" y="810" text-anchor="middle" font-size="9.5" font-weight="700" fill="#991b1b" font-family="sans-serif">⚠ RISKY</text>
+        
+        
+      </g><g data-id="US-005" data-level="detail" style="cursor: move;">
+        <rect x="1140" y="540" width="180" height="80" rx="6" fill="#fef08a" stroke="#ca8a04" stroke-width="1.5" filter="url(#usm-shadow)"/>
+        <text x="1150" y="555" font-size="9" font-weight="700" letter-spacing="0.06em" fill="#ca8a04" font-family="sans-serif">STORY</text>
+        
+        <text x="1152" y="574" font-size="12.5" font-weight="600" fill="#713f12" font-family="sans-serif">US-005 Design tokens</text>
+      
+        <text x="1152" y="590" font-size="12.5" font-weight="600" fill="#713f12" font-family="sans-serif">v2: OKLCH colour +</text>
+      
+        <text x="1152" y="606" font-size="12.5" font-weight="600" fill="#713f12" font-family="sans-serif">typography tokens</text>
+      
+        
+          <rect x="1286" y="598" width="26" height="16" rx="4" fill="#ffffff" fill-opacity="0.85" stroke="#ca8a04" stroke-width="1"/>
+          <text x="1299" y="610" text-anchor="middle" font-size="10" font-weight="700" fill="#713f12" font-family="sans-serif">5</text>
+        
+        
+      </g><g data-id="US-006" data-level="detail" style="cursor: move;">
+        <rect x="1340" y="900" width="180" height="80" rx="6" fill="#fef08a" stroke="#ca8a04" stroke-width="1.5" filter="url(#usm-shadow)"/>
+        <text x="1350" y="915" font-size="9" font-weight="700" letter-spacing="0.06em" fill="#ca8a04" font-family="sans-serif">STORY</text>
+        
+        <text x="1352" y="934" font-size="12.5" font-weight="600" fill="#713f12" font-family="sans-serif">US-006 Personalizer</text>
+      
+        <text x="1352" y="950" font-size="12.5" font-weight="600" fill="#713f12" font-family="sans-serif">controls typography</text>
+      
+        <text x="1352" y="966" font-size="12.5" font-weight="600" fill="#713f12" font-family="sans-serif">as well as colour</text>
+      
+        
+          <rect x="1486" y="958" width="26" height="16" rx="4" fill="#ffffff" fill-opacity="0.85" stroke="#ca8a04" stroke-width="1"/>
+          <text x="1499" y="970" text-anchor="middle" font-size="10" font-weight="700" fill="#713f12" font-family="sans-serif">5</text>
+        
+        
+      </g><g data-id="US-007" data-level="detail" style="cursor: move;">
+        <rect x="1540" y="900" width="180" height="80" rx="6" fill="#fef08a" stroke="#ca8a04" stroke-width="1.5" filter="url(#usm-shadow)"/>
+        <text x="1550" y="915" font-size="9" font-weight="700" letter-spacing="0.06em" fill="#ca8a04" font-family="sans-serif">STORY</text>
+        
+        <text x="1552" y="934" font-size="12.5" font-weight="600" fill="#713f12" font-family="sans-serif">US-007 Feeling Lucky</text>
+      
+        <text x="1552" y="950" font-size="12.5" font-weight="600" fill="#713f12" font-family="sans-serif">re-rolls palette and</text>
+      
+        <text x="1552" y="966" font-size="12.5" font-weight="600" fill="#713f12" font-family="sans-serif">type</text>
+      
+        
+          <rect x="1686" y="958" width="26" height="16" rx="4" fill="#ffffff" fill-opacity="0.85" stroke="#ca8a04" stroke-width="1"/>
+          <text x="1699" y="970" text-anchor="middle" font-size="10" font-weight="700" fill="#713f12" font-family="sans-serif">3</text>
+        
+        
+      </g><g data-id="US-008" data-level="detail" style="cursor: move;">
+        <rect x="520" y="900" width="180" height="80" rx="6" fill="#fef08a" stroke="#ca8a04" stroke-width="1.5" filter="url(#usm-shadow)"/>
+        <text x="530" y="915" font-size="9" font-weight="700" letter-spacing="0.06em" fill="#ca8a04" font-family="sans-serif">STORY</text>
+        
+        <text x="532" y="934" font-size="12.5" font-weight="600" fill="#713f12" font-family="sans-serif">US-008 Name-only</text>
+      
+        <text x="532" y="950" font-size="12.5" font-weight="600" fill="#713f12" font-family="sans-serif">navigation with real</text>
+      
+        <text x="532" y="966" font-size="12.5" font-weight="600" fill="#713f12" font-family="sans-serif">page links</text>
+      
+        
+          <rect x="666" y="958" width="26" height="16" rx="4" fill="#ffffff" fill-opacity="0.85" stroke="#ca8a04" stroke-width="1"/>
+          <text x="679" y="970" text-anchor="middle" font-size="10" font-weight="700" fill="#713f12" font-family="sans-serif">3</text>
+        
+        
+      </g><g data-id="US-009" data-level="detail" style="cursor: move;">
+        <rect x="720" y="900" width="180" height="80" rx="6" fill="#fef08a" stroke="#ca8a04" stroke-width="1.5" filter="url(#usm-shadow)"/>
+        <text x="730" y="915" font-size="9" font-weight="700" letter-spacing="0.06em" fill="#ca8a04" font-family="sans-serif">STORY</text>
+        
+        <text x="732" y="934" font-size="12.5" font-weight="600" fill="#713f12" font-family="sans-serif">US-009 Hero that</text>
+      
+        <text x="732" y="950" font-size="12.5" font-weight="600" fill="#713f12" font-family="sans-serif">says what I do, in</text>
+      
+        <text x="732" y="966" font-size="12.5" font-weight="600" fill="#713f12" font-family="sans-serif">my words</text>
+      
+        
+          <rect x="866" y="958" width="26" height="16" rx="4" fill="#ffffff" fill-opacity="0.85" stroke="#ca8a04" stroke-width="1"/>
+          <text x="879" y="970" text-anchor="middle" font-size="10" font-weight="700" fill="#713f12" font-family="sans-serif">5</text>
+        
+        
+      </g><g data-id="US-010" data-level="detail" style="cursor: move;">
+        <rect x="920" y="900" width="180" height="80" rx="6" fill="#fef08a" stroke="#ca8a04" stroke-width="1.5" filter="url(#usm-shadow)"/>
+        <text x="930" y="915" font-size="9" font-weight="700" letter-spacing="0.06em" fill="#ca8a04" font-family="sans-serif">STORY</text>
+        
+        <text x="932" y="934" font-size="12.5" font-weight="600" fill="#713f12" font-family="sans-serif">US-010 Console v2: a</text>
+      
+        <text x="932" y="950" font-size="12.5" font-weight="600" fill="#713f12" font-family="sans-serif">build log that shows</text>
+      
+        <text x="932" y="966" font-size="12.5" font-weight="600" fill="#713f12" font-family="sans-serif">I like coding</text>
+      
+        
+          <rect x="1066" y="958" width="26" height="16" rx="4" fill="#ffffff" fill-opacity="0.85" stroke="#ca8a04" stroke-width="1"/>
+          <text x="1079" y="970" text-anchor="middle" font-size="10" font-weight="700" fill="#713f12" font-family="sans-serif">5</text>
+        
+          <rect x="928" y="958" width="48" height="16" rx="4" fill="#fee2e2" stroke="#dc2626" stroke-width="1"/>
+          <text x="952" y="970" text-anchor="middle" font-size="9.5" font-weight="700" fill="#991b1b" font-family="sans-serif">⚠ RISKY</text>
+        
+        
+      </g><g data-id="US-011" data-level="detail" style="cursor: move;">
+        <rect x="1760" y="900" width="180" height="80" rx="6" fill="#fef08a" stroke="#ca8a04" stroke-width="1.5" filter="url(#usm-shadow)"/>
+        <text x="1770" y="915" font-size="9" font-weight="700" letter-spacing="0.06em" fill="#ca8a04" font-family="sans-serif">STORY</text>
+        
+        <text x="1772" y="934" font-size="12.5" font-weight="600" fill="#713f12" font-family="sans-serif">US-011 Live top-6</text>
+      
+        <text x="1772" y="950" font-size="12.5" font-weight="600" fill="#713f12" font-family="sans-serif">projects told as why</text>
+      
+        <text x="1772" y="966" font-size="12.5" font-weight="600" fill="#713f12" font-family="sans-serif">I built them</text>
+      
+        
+          <rect x="1906" y="958" width="26" height="16" rx="4" fill="#ffffff" fill-opacity="0.85" stroke="#ca8a04" stroke-width="1"/>
+          <text x="1919" y="970" text-anchor="middle" font-size="10" font-weight="700" fill="#713f12" font-family="sans-serif">5</text>
+        
+        
+      </g><g data-id="US-012" data-level="detail" style="cursor: move;">
+        <rect x="2380" y="900" width="180" height="80" rx="6" fill="#fef08a" stroke="#ca8a04" stroke-width="1.5" filter="url(#usm-shadow)"/>
+        <text x="2390" y="915" font-size="9" font-weight="700" letter-spacing="0.06em" fill="#ca8a04" font-family="sans-serif">STORY</text>
+        
+        <text x="2392" y="934" font-size="12.5" font-weight="600" fill="#713f12" font-family="sans-serif">US-012 Latest 3</text>
+      
+        <text x="2392" y="950" font-size="12.5" font-weight="600" fill="#713f12" font-family="sans-serif">posts, no dates</text>
+      
+        
+          <rect x="2526" y="958" width="26" height="16" rx="4" fill="#ffffff" fill-opacity="0.85" stroke="#ca8a04" stroke-width="1"/>
+          <text x="2539" y="970" text-anchor="middle" font-size="10" font-weight="700" fill="#713f12" font-family="sans-serif">3</text>
+        
+        
+      </g><g data-id="US-013" data-level="detail" style="cursor: move;">
+        <rect x="3820" y="900" width="180" height="80" rx="6" fill="#fef08a" stroke="#ca8a04" stroke-width="1.5" filter="url(#usm-shadow)"/>
+        <text x="3830" y="915" font-size="9" font-weight="700" letter-spacing="0.06em" fill="#ca8a04" font-family="sans-serif">STORY</text>
+        
+        <text x="3832" y="934" font-size="12.5" font-weight="600" fill="#713f12" font-family="sans-serif">US-013 Simple footer</text>
+      
+        <text x="3832" y="950" font-size="12.5" font-weight="600" fill="#713f12" font-family="sans-serif">with contact and the</text>
+      
+        <text x="3832" y="966" font-size="12.5" font-weight="600" fill="#713f12" font-family="sans-serif">year</text>
+      
+        
+          <rect x="3966" y="958" width="26" height="16" rx="4" fill="#ffffff" fill-opacity="0.85" stroke="#ca8a04" stroke-width="1"/>
+          <text x="3979" y="970" text-anchor="middle" font-size="10" font-weight="700" fill="#713f12" font-family="sans-serif">2</text>
+        
+        
+      </g><g data-id="US-014" data-level="detail" style="cursor: move;">
+        <rect x="1960" y="1060" width="180" height="80" rx="6" fill="#fef08a" stroke="#ca8a04" stroke-width="1.5" filter="url(#usm-shadow)"/>
+        <text x="1970" y="1075" font-size="9" font-weight="700" letter-spacing="0.06em" fill="#ca8a04" font-family="sans-serif">STORY</text>
+        
+        <text x="1972" y="1094" font-size="12.5" font-weight="600" fill="#713f12" font-family="sans-serif">US-014 Projects</text>
+      
+        <text x="1972" y="1110" font-size="12.5" font-weight="600" fill="#713f12" font-family="sans-serif">index page</text>
+      
+        
+          <rect x="2106" y="1118" width="26" height="16" rx="4" fill="#ffffff" fill-opacity="0.85" stroke="#ca8a04" stroke-width="1"/>
+          <text x="2119" y="1130" text-anchor="middle" font-size="10" font-weight="700" fill="#713f12" font-family="sans-serif">3</text>
+        
+        
+      </g><g data-id="US-015" data-level="detail" style="cursor: move;">
+        <rect x="2160" y="1060" width="180" height="80" rx="6" fill="#fef08a" stroke="#ca8a04" stroke-width="1.5" filter="url(#usm-shadow)"/>
+        <text x="2170" y="1075" font-size="9" font-weight="700" letter-spacing="0.06em" fill="#ca8a04" font-family="sans-serif">STORY</text>
+        
+        <text x="2172" y="1094" font-size="12.5" font-weight="600" fill="#713f12" font-family="sans-serif">US-015 Project page</text>
+      
+        <text x="2172" y="1110" font-size="12.5" font-weight="600" fill="#713f12" font-family="sans-serif">from the repo README</text>
+      
+        <text x="2172" y="1126" font-size="12.5" font-weight="600" fill="#713f12" font-family="sans-serif">via the transpiler</text>
+      
+        
+          <rect x="2306" y="1118" width="26" height="16" rx="4" fill="#ffffff" fill-opacity="0.85" stroke="#ca8a04" stroke-width="1"/>
+          <text x="2319" y="1130" text-anchor="middle" font-size="10" font-weight="700" fill="#713f12" font-family="sans-serif">5</text>
+        
+          <rect x="2168" y="1118" width="48" height="16" rx="4" fill="#fee2e2" stroke="#dc2626" stroke-width="1"/>
+          <text x="2192" y="1130" text-anchor="middle" font-size="9.5" font-weight="700" fill="#991b1b" font-family="sans-serif">⚠ RISKY</text>
+        
+        
+      </g><g data-id="US-016" data-level="detail" style="cursor: move;">
+        <rect x="2580" y="1060" width="180" height="80" rx="6" fill="#fef08a" stroke="#ca8a04" stroke-width="1.5" filter="url(#usm-shadow)"/>
+        <text x="2590" y="1075" font-size="9" font-weight="700" letter-spacing="0.06em" fill="#ca8a04" font-family="sans-serif">STORY</text>
+        
+        <text x="2592" y="1094" font-size="12.5" font-weight="600" fill="#713f12" font-family="sans-serif">US-016 Articles</text>
+      
+        <text x="2592" y="1110" font-size="12.5" font-weight="600" fill="#713f12" font-family="sans-serif">index with revamped</text>
+      
+        <text x="2592" y="1126" font-size="12.5" font-weight="600" fill="#713f12" font-family="sans-serif">older posts</text>
+      
+        
+          <rect x="2726" y="1118" width="26" height="16" rx="4" fill="#ffffff" fill-opacity="0.85" stroke="#ca8a04" stroke-width="1"/>
+          <text x="2739" y="1130" text-anchor="middle" font-size="10" font-weight="700" fill="#713f12" font-family="sans-serif">3</text>
+        
+        
+      </g><g data-id="US-017" data-level="detail" style="cursor: move;">
+        <rect x="2780" y="1060" width="180" height="80" rx="6" fill="#fef08a" stroke="#ca8a04" stroke-width="1.5" filter="url(#usm-shadow)"/>
+        <text x="2790" y="1075" font-size="9" font-weight="700" letter-spacing="0.06em" fill="#ca8a04" font-family="sans-serif">STORY</text>
+        
+        <text x="2792" y="1094" font-size="12.5" font-weight="600" fill="#713f12" font-family="sans-serif">US-017 Article page</text>
+      
+        <text x="2792" y="1110" font-size="12.5" font-weight="600" fill="#713f12" font-family="sans-serif">with local media and</text>
+      
+        <text x="2792" y="1126" font-size="12.5" font-weight="600" fill="#713f12" font-family="sans-serif">canonical link</text>
+      
+        
+          <rect x="2926" y="1118" width="26" height="16" rx="4" fill="#ffffff" fill-opacity="0.85" stroke="#ca8a04" stroke-width="1"/>
+          <text x="2939" y="1130" text-anchor="middle" font-size="10" font-weight="700" fill="#713f12" font-family="sans-serif">3</text>
+        
+        
+      </g><g data-id="US-018" data-level="detail" style="cursor: move;">
+        <rect x="4040" y="1060" width="180" height="80" rx="6" fill="#fef08a" stroke="#ca8a04" stroke-width="1.5" filter="url(#usm-shadow)"/>
+        <text x="4050" y="1075" font-size="9" font-weight="700" letter-spacing="0.06em" fill="#ca8a04" font-family="sans-serif">STORY</text>
+        
+        <text x="4052" y="1094" font-size="12.5" font-weight="600" fill="#713f12" font-family="sans-serif">US-018 Site-first</text>
+      
+        <text x="4052" y="1110" font-size="12.5" font-weight="600" fill="#713f12" font-family="sans-serif">publishing: article</text>
+      
+        <text x="4052" y="1126" font-size="12.5" font-weight="600" fill="#713f12" font-family="sans-serif">URL to LinkedIn</text>
+      
+        <text x="4052" y="1142" font-size="12.5" font-weight="600" fill="#713f12" font-family="sans-serif">teaser draft</text>
+      
+        
+          <rect x="4186" y="1118" width="26" height="16" rx="4" fill="#ffffff" fill-opacity="0.85" stroke="#ca8a04" stroke-width="1"/>
+          <text x="4199" y="1130" text-anchor="middle" font-size="10" font-weight="700" fill="#713f12" font-family="sans-serif">3</text>
+        
+          <rect x="4048" y="1118" width="48" height="16" rx="4" fill="#fee2e2" stroke="#dc2626" stroke-width="1"/>
+          <text x="4072" y="1130" text-anchor="middle" font-size="9.5" font-weight="700" fill="#991b1b" font-family="sans-serif">⚠ RISKY</text>
+        
+        
+      </g><g data-id="US-019" data-level="detail" style="cursor: move;">
+        <rect x="3000" y="1220" width="180" height="80" rx="6" fill="#fef08a" stroke="#ca8a04" stroke-width="1.5" filter="url(#usm-shadow)"/>
+        <text x="3010" y="1235" font-size="9" font-weight="700" letter-spacing="0.06em" fill="#ca8a04" font-family="sans-serif">STORY</text>
+        
+        <text x="3012" y="1254" font-size="12.5" font-weight="600" fill="#713f12" font-family="sans-serif">US-019 Results-first</text>
+      
+        <text x="3012" y="1270" font-size="12.5" font-weight="600" fill="#713f12" font-family="sans-serif">experience timeline</text>
+      
+        <text x="3012" y="1286" font-size="12.5" font-weight="600" fill="#713f12" font-family="sans-serif">from a data file</text>
+      
+        
+          <rect x="3146" y="1278" width="26" height="16" rx="4" fill="#ffffff" fill-opacity="0.85" stroke="#ca8a04" stroke-width="1"/>
+          <text x="3159" y="1290" text-anchor="middle" font-size="10" font-weight="700" fill="#713f12" font-family="sans-serif">5</text>
+        
+        
+      </g><g data-id="US-020" data-level="detail" style="cursor: move;">
+        <rect x="3200" y="1220" width="180" height="80" rx="6" fill="#fef08a" stroke="#ca8a04" stroke-width="1.5" filter="url(#usm-shadow)"/>
+        <text x="3210" y="1235" font-size="9" font-weight="700" letter-spacing="0.06em" fill="#ca8a04" font-family="sans-serif">STORY</text>
+        
+        <text x="3212" y="1254" font-size="12.5" font-weight="600" fill="#713f12" font-family="sans-serif">US-020 About page in</text>
+      
+        <text x="3212" y="1270" font-size="12.5" font-weight="600" fill="#713f12" font-family="sans-serif">my own voice</text>
+      
+        
+          <rect x="3346" y="1278" width="26" height="16" rx="4" fill="#ffffff" fill-opacity="0.85" stroke="#ca8a04" stroke-width="1"/>
+          <text x="3359" y="1290" text-anchor="middle" font-size="10" font-weight="700" fill="#713f12" font-family="sans-serif">3</text>
+        
+        
+      </g><g data-id="US-021" data-level="detail" style="cursor: move;">
+        <rect x="3400" y="1220" width="180" height="80" rx="6" fill="#fef08a" stroke="#ca8a04" stroke-width="1.5" filter="url(#usm-shadow)"/>
+        <text x="3410" y="1235" font-size="9" font-weight="700" letter-spacing="0.06em" fill="#ca8a04" font-family="sans-serif">STORY</text>
+        
+        <text x="3412" y="1254" font-size="12.5" font-weight="600" fill="#713f12" font-family="sans-serif">US-021 CV button as</text>
+      
+        <text x="3412" y="1270" font-size="12.5" font-weight="600" fill="#713f12" font-family="sans-serif">a pluggable asset</text>
+      
+        
+          <rect x="3546" y="1278" width="26" height="16" rx="4" fill="#ffffff" fill-opacity="0.85" stroke="#ca8a04" stroke-width="1"/>
+          <text x="3559" y="1290" text-anchor="middle" font-size="10" font-weight="700" fill="#713f12" font-family="sans-serif">2</text>
+        
+        
+      </g><g data-id="US-022" data-level="detail" style="cursor: move;">
+        <rect x="4040" y="1380" width="180" height="80" rx="6" fill="#fef08a" stroke="#ca8a04" stroke-width="1.5" filter="url(#usm-shadow)"/>
+        <text x="4050" y="1395" font-size="9" font-weight="700" letter-spacing="0.06em" fill="#ca8a04" font-family="sans-serif">STORY</text>
+        
+        <text x="4052" y="1414" font-size="12.5" font-weight="600" fill="#713f12" font-family="sans-serif">US-022 Scheduled</text>
+      
+        <text x="4052" y="1430" font-size="12.5" font-weight="600" fill="#713f12" font-family="sans-serif">GitHub projects sync</text>
+      
+        <text x="4052" y="1446" font-size="12.5" font-weight="600" fill="#713f12" font-family="sans-serif">opens a PR</text>
+      
+        
+          <rect x="4186" y="1438" width="26" height="16" rx="4" fill="#ffffff" fill-opacity="0.85" stroke="#ca8a04" stroke-width="1"/>
+          <text x="4199" y="1450" text-anchor="middle" font-size="10" font-weight="700" fill="#713f12" font-family="sans-serif">5</text>
+        
+        
+      </g><g data-id="US-023" data-level="detail" style="cursor: move;">
+        <rect x="4040" y="1480" width="180" height="80" rx="6" fill="#fef08a" stroke="#ca8a04" stroke-width="1.5" filter="url(#usm-shadow)"/>
+        <text x="4050" y="1495" font-size="9" font-weight="700" letter-spacing="0.06em" fill="#ca8a04" font-family="sans-serif">STORY</text>
+        
+        <text x="4052" y="1514" font-size="12.5" font-weight="600" fill="#713f12" font-family="sans-serif">US-023 Experience</text>
+      
+        <text x="4052" y="1530" font-size="12.5" font-weight="600" fill="#713f12" font-family="sans-serif">and posts land</text>
+      
+        <text x="4052" y="1546" font-size="12.5" font-weight="600" fill="#713f12" font-family="sans-serif">through PRs from</text>
+      
+        <text x="4052" y="1562" font-size="12.5" font-weight="600" fill="#713f12" font-family="sans-serif">Jobber and pos-t-er</text>
+      
+        
+          <rect x="4186" y="1538" width="26" height="16" rx="4" fill="#ffffff" fill-opacity="0.85" stroke="#ca8a04" stroke-width="1"/>
+          <text x="4199" y="1550" text-anchor="middle" font-size="10" font-weight="700" fill="#713f12" font-family="sans-serif">3</text>
+        
+        
+      </g><g data-id="US-024" data-level="detail" style="cursor: move;">
+        <rect x="300" y="1380" width="180" height="80" rx="6" fill="#fef08a" stroke="#ca8a04" stroke-width="1.5" filter="url(#usm-shadow)"/>
+        <text x="310" y="1395" font-size="9" font-weight="700" letter-spacing="0.06em" fill="#ca8a04" font-family="sans-serif">STORY</text>
+        
+        <text x="312" y="1414" font-size="12.5" font-weight="600" fill="#713f12" font-family="sans-serif">US-024 Linear sync</text>
+      
+        <text x="312" y="1430" font-size="12.5" font-weight="600" fill="#713f12" font-family="sans-serif">from PR keys</text>
+      
+        
+          <rect x="446" y="1438" width="26" height="16" rx="4" fill="#ffffff" fill-opacity="0.85" stroke="#ca8a04" stroke-width="1"/>
+          <text x="459" y="1450" text-anchor="middle" font-size="10" font-weight="700" fill="#713f12" font-family="sans-serif">2</text>
+        
+        
+      </g><g data-id="US-025" data-level="detail" style="cursor: move;">
+        <rect x="4240" y="1380" width="180" height="80" rx="6" fill="#fef08a" stroke="#ca8a04" stroke-width="1.5" filter="url(#usm-shadow)"/>
+        <text x="4250" y="1395" font-size="9" font-weight="700" letter-spacing="0.06em" fill="#ca8a04" font-family="sans-serif">STORY</text>
+        
+        <text x="4252" y="1414" font-size="12.5" font-weight="600" fill="#713f12" font-family="sans-serif">US-025 GitHub</text>
+      
+        <text x="4252" y="1430" font-size="12.5" font-weight="600" fill="#713f12" font-family="sans-serif">profile README</text>
+      
+        <text x="4252" y="1446" font-size="12.5" font-weight="600" fill="#713f12" font-family="sans-serif">generated from site</text>
+      
+        <text x="4252" y="1462" font-size="12.5" font-weight="600" fill="#713f12" font-family="sans-serif">data</text>
+      
+        
+          <rect x="4386" y="1438" width="26" height="16" rx="4" fill="#ffffff" fill-opacity="0.85" stroke="#ca8a04" stroke-width="1"/>
+          <text x="4399" y="1450" text-anchor="middle" font-size="10" font-weight="700" fill="#713f12" font-family="sans-serif">3</text>
+        
+        
+      </g><g data-id="US-026" data-level="detail" style="cursor: move;">
+        <rect x="4460" y="1640" width="180" height="80" rx="6" fill="#fef08a" stroke="#ca8a04" stroke-width="1.5" filter="url(#usm-shadow)"/>
+        <text x="4470" y="1655" font-size="9" font-weight="700" letter-spacing="0.06em" fill="#ca8a04" font-family="sans-serif">STORY</text>
+        
+        <text x="4472" y="1674" font-size="12.5" font-weight="600" fill="#713f12" font-family="sans-serif">US-026 Metadata and</text>
+      
+        <text x="4472" y="1690" font-size="12.5" font-weight="600" fill="#713f12" font-family="sans-serif">OG images for every</text>
+      
+        <text x="4472" y="1706" font-size="12.5" font-weight="600" fill="#713f12" font-family="sans-serif">page</text>
+      
+        
+          <rect x="4606" y="1698" width="26" height="16" rx="4" fill="#ffffff" fill-opacity="0.85" stroke="#ca8a04" stroke-width="1"/>
+          <text x="4619" y="1710" text-anchor="middle" font-size="10" font-weight="700" fill="#713f12" font-family="sans-serif">3</text>
+        
+        
+      </g><g data-id="US-027" data-level="detail" style="cursor: move;">
+        <rect x="4660" y="1640" width="180" height="80" rx="6" fill="#fef08a" stroke="#ca8a04" stroke-width="1.5" filter="url(#usm-shadow)"/>
+        <text x="4670" y="1655" font-size="9" font-weight="700" letter-spacing="0.06em" fill="#ca8a04" font-family="sans-serif">STORY</text>
+        
+        <text x="4672" y="1674" font-size="12.5" font-weight="600" fill="#713f12" font-family="sans-serif">US-027 Performance</text>
+      
+        <text x="4672" y="1690" font-size="12.5" font-weight="600" fill="#713f12" font-family="sans-serif">and a11y budgets</text>
+      
+        <text x="4672" y="1706" font-size="12.5" font-weight="600" fill="#713f12" font-family="sans-serif">enforced</text>
+      
+        
+          <rect x="4806" y="1698" width="26" height="16" rx="4" fill="#ffffff" fill-opacity="0.85" stroke="#ca8a04" stroke-width="1"/>
+          <text x="4819" y="1710" text-anchor="middle" font-size="10" font-weight="700" fill="#713f12" font-family="sans-serif">3</text>
+        
+        
+      </g><g data-id="US-028" data-level="detail" style="cursor: move;">
+        <rect x="4660" y="1740" width="180" height="80" rx="6" fill="#fef08a" stroke="#ca8a04" stroke-width="1.5" filter="url(#usm-shadow)"/>
+        <text x="4670" y="1755" font-size="9" font-weight="700" letter-spacing="0.06em" fill="#ca8a04" font-family="sans-serif">STORY</text>
+        
+        <text x="4672" y="1774" font-size="12.5" font-weight="600" fill="#713f12" font-family="sans-serif">US-028 Launch:</text>
+      
+        <text x="4672" y="1790" font-size="12.5" font-weight="600" fill="#713f12" font-family="sans-serif">version2 to main</text>
+      
+        <text x="4672" y="1806" font-size="12.5" font-weight="600" fill="#713f12" font-family="sans-serif">with Benjamin's OK</text>
+      
+        
+          <rect x="4806" y="1798" width="26" height="16" rx="4" fill="#ffffff" fill-opacity="0.85" stroke="#ca8a04" stroke-width="1"/>
+          <text x="4819" y="1810" text-anchor="middle" font-size="10" font-weight="700" fill="#713f12" font-family="sans-serif">2</text>
+        
+        
+      </g></g></g></svg>
