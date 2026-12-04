@@ -2,6 +2,8 @@
 import { describe, it, expect } from 'vitest';
 import fs from 'node:fs';
 import path from 'node:path';
+import { readPixelGatePin } from './pin.mjs';
+import { stories } from '../../docs/product/backlog.mjs';
 
 const root = path.resolve(import.meta.dirname, '../..');
 const ci = fs.readFileSync(path.join(root, '.github/workflows/ci.yml'), 'utf8');
@@ -11,9 +13,6 @@ const runScript = fs.readFileSync(path.join(root, 'scripts/pixel-gate/run.mjs'),
 
 const EXPECTED_PIXEL_GATE_REPO = 'neobenjax/eval-tools-for-agents';
 const EXPECTED_PIXEL_GATE_SHA = '2ce8c75febb20b3e9182ef07d64b3dc39429869b';
-const EXPECTED_PIXEL_GATE_SHORT = EXPECTED_PIXEL_GATE_SHA.slice(0, 7);
-const OLD_PIXEL_GATE_SHA = '8ccb3e13ba038e085b826081332a78c4177ed739';
-const OLD_PIXEL_GATE_SHORT = OLD_PIXEL_GATE_SHA.slice(0, 7);
 
 function getJobBlocks(workflow) {
   const jobsSection = workflow.split(/^jobs:\s*$/m)[1] ?? '';
@@ -123,7 +122,7 @@ describe('.github/workflows/ci.yml supply-chain pins', () => {
     const repo = /^\s*PIXEL_GATE_REPO:\s*'?([^\s'#]+)'?/m.exec(ci)?.[1];
     expect(repo).toBe(EXPECTED_PIXEL_GATE_REPO);
 
-    const sha = /^\s*PIXEL_GATE_SHA:\s*'?([^\s'#]+)'?/m.exec(ci)?.[1];
+    const { sha, short } = readPixelGatePin();
     expect(sha).toMatch(/^[0-9a-f]{40}$/);
     expect(sha).toBe(EXPECTED_PIXEL_GATE_SHA);
 
@@ -137,20 +136,37 @@ describe('.github/workflows/ci.yml supply-chain pins', () => {
       commentLines.unshift(lines[i]);
       i--;
     }
-    expect(commentLines.join('\n')).toContain(EXPECTED_PIXEL_GATE_SHORT);
+    expect(commentLines.join('\n')).toContain(short);
   });
 
-  it('does not leave the previous eval-tools pin in active CI, spec, or docs', () => {
-    const activePinFiles = [
-      '.github/workflows/ci.yml',
+  it('names the current CI pixel-gate pin in active spec, docs, and US-001 backlog', () => {
+    const { sha, short } = readPixelGatePin();
+    expect(sha).toMatch(/^[0-9a-f]{40}$/);
+
+    const activePinDocs = [
       'specs/001-foundations-guardrails/spec.md',
       'docs/architecture/adr/0005-pixel-gate-linux-pinned.md',
       'docs/devops/ci-cd.md',
     ];
-    const stale = activePinFiles.filter((relPath) => {
+    for (const relPath of activePinDocs) {
       const content = fs.readFileSync(path.join(root, relPath), 'utf8');
-      return content.includes(OLD_PIXEL_GATE_SHA) || content.includes(OLD_PIXEL_GATE_SHORT);
-    });
-    expect(stale).toEqual([]);
+      expect(content, `${relPath} should name current pin ${short}`).toContain(short);
+    }
+
+    const us001 = stories.find((s) => s.id === 'US-001');
+    expect(us001, 'US-001 not found in docs/product/backlog.mjs').toBeDefined();
+    expect(us001.desc, 'US-001 desc should name current pin').toContain(short);
+    const gateAc = us001.ac.find(([given]) => /pixel-gate/i.test(given));
+    expect(gateAc, 'US-001 pixel-gate AC not found').toBeDefined();
+    expect(gateAc.join(' '), 'US-001 pixel-gate AC should name current pin').toContain(short);
+  });
+
+  it('records D-040 as re-verified on CI run 47442741626 rather than retaken', () => {
+    const log = fs.readFileSync(path.join(root, 'docs/decision-log.md'), 'utf8');
+    const d040Row = /^\|[ \t]*D-040[ \t]*\|[^\n]*$/m.exec(log)?.[0];
+    expect(d040Row, 'missing D-040 row in docs/decision-log.md').toBeDefined();
+    expect(d040Row).toMatch(/re-verified/i);
+    expect(d040Row).toContain('47442741626');
+    expect(d040Row).not.toMatch(/retaken/i);
   });
 });
