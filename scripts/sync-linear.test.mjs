@@ -152,3 +152,250 @@ describe('scripts/sync-linear.mjs API helpers', () => {
     );
   });
 });
+
+describe('attachPullRequest', () => {
+  const validPrUrl = 'https://github.com/benjamin/site/pull/60';
+
+  it('sends a single attachmentCreate GraphQL mutation with variables and no string interpolation', async () => {
+    const { attachPullRequest } = await import(syncScriptPath);
+    const issueKey = key(60);
+    const prTitle = 'feat: attach merged PR to Linear issue';
+    const calls = [];
+    const fakeFetch = vi.fn().mockImplementation(async (_url, init) => {
+      calls.push(JSON.parse(init.body));
+      return {
+        ok: true,
+        status: 200,
+        json: async () => ({
+          data: {
+            attachmentCreate: {
+              success: true,
+              attachment: { id: 'att-1', url: validPrUrl, title: prTitle },
+            },
+          },
+        }),
+      };
+    });
+
+    await attachPullRequest(issueKey, { url: validPrUrl, title: prTitle }, { fetch: fakeFetch, apiKey: 'test-key' });
+
+    expect(calls).toHaveLength(1);
+    expect(calls[0].query).toMatch(/attachmentCreate/);
+    expect(calls[0].query).not.toContain(issueKey);
+    expect(calls[0].query).not.toContain(validPrUrl);
+    expect(calls[0].variables).toEqual({
+      input: {
+        issueId: issueKey,
+        url: validPrUrl,
+        title: prTitle,
+      },
+    });
+  });
+
+  it('falls back to the PR url as title when title is missing or empty', async () => {
+    const { attachPullRequest } = await import(syncScriptPath);
+    const issueKey = key(61);
+    const calls = [];
+    const fakeFetch = vi.fn().mockImplementation(async (_url, init) => {
+      calls.push(JSON.parse(init.body));
+      return {
+        ok: true,
+        status: 200,
+        json: async () => ({
+          data: {
+            attachmentCreate: {
+              success: true,
+              attachment: { id: 'att-2', url: validPrUrl, title: validPrUrl },
+            },
+          },
+        }),
+      };
+    });
+
+    await attachPullRequest(issueKey, { url: validPrUrl }, { fetch: fakeFetch, apiKey: 'test-key' });
+    await attachPullRequest(issueKey, { url: validPrUrl, title: '' }, { fetch: fakeFetch, apiKey: 'test-key' });
+    await attachPullRequest(issueKey, { url: validPrUrl, title: '   ' }, { fetch: fakeFetch, apiKey: 'test-key' });
+
+    expect(calls).toHaveLength(3);
+    for (const call of calls) {
+      expect(call.variables).toEqual({
+        input: {
+          issueId: issueKey,
+          url: validPrUrl,
+          title: validPrUrl,
+        },
+      });
+    }
+  });
+
+  it('throws an error mentioning the identifier when attachmentCreate.success is false', async () => {
+    const { attachPullRequest } = await import(syncScriptPath);
+    const issueKey = key(62);
+    const fakeFetch = vi.fn().mockResolvedValue({
+      ok: true,
+      status: 200,
+      json: async () => ({
+        data: {
+          attachmentCreate: {
+            success: false,
+            attachment: null,
+          },
+        },
+      }),
+    });
+
+    await expect(
+      attachPullRequest(issueKey, { url: validPrUrl, title: 'PR title' }, { fetch: fakeFetch, apiKey: 'test-key' })
+    ).rejects.toThrow(issueKey);
+  });
+
+  it('throws on HTTP error without leaking the API key', async () => {
+    const { attachPullRequest } = await import(syncScriptPath);
+    const issueKey = key(63);
+    const fakeSecret = 'lin_api_attach_secret_do_not_leak';
+    const fakeFetch = vi.fn().mockResolvedValue({
+      ok: false,
+      status: 503,
+      statusText: 'Service Unavailable',
+      text: async () => 'Service Unavailable',
+      json: async () => {
+        throw new SyntaxError('Unexpected token S in JSON');
+      },
+    });
+
+    let caught;
+    try {
+      await attachPullRequest(
+        issueKey,
+        { url: validPrUrl, title: 'PR title' },
+        { fetch: fakeFetch, apiKey: fakeSecret }
+      );
+    } catch (err) {
+      caught = err;
+    }
+
+    expect(caught).toBeInstanceOf(Error);
+    expect(caught.message).toMatch(/503/);
+    expect(caught.message).not.toContain(fakeSecret);
+    expect(caught.message).not.toMatch(/Authorization/i);
+  });
+
+  it('rejects invalid PR URLs before calling fetch', async () => {
+    const { attachPullRequest } = await import(syncScriptPath);
+    const issueKey = key(64);
+    const fakeFetch = vi.fn();
+
+    const invalidUrls = [
+      '',
+      undefined,
+      'http://github.com/benjamin/site/pull/60',
+      'https://gitlab.com/benjamin/site/pull/60',
+      'https://github.com/benjamin/site/issues/60',
+      'https://github.com/benjamin/site/pull/60/files',
+      'https://github.com/benjamin/site/pull/60?w=1',
+      'https://github.com/benjamin/site/pull/60/',
+    ];
+
+    for (const url of invalidUrls) {
+      await expect(
+        attachPullRequest(issueKey, { url, title: 'PR title' }, { fetch: fakeFetch, apiKey: 'test-key' }),
+        `expected rejection for url: ${String(url)}`
+      ).rejects.toThrow();
+    }
+    expect(fakeFetch).not.toHaveBeenCalled();
+  });
+
+  it('sends identical requests when called twice with the same arguments (idempotent by construction)', async () => {
+    const { attachPullRequest } = await import(syncScriptPath);
+    const issueKey = key(65);
+    const prTitle = 'feat: idempotent attach';
+    const calls = [];
+    const fakeFetch = vi.fn().mockImplementation(async (url, init) => {
+      calls.push({ url, method: init.method, body: JSON.parse(init.body) });
+      return {
+        ok: true,
+        status: 200,
+        json: async () => ({
+          data: {
+            attachmentCreate: {
+              success: true,
+              attachment: { id: 'att-3', url: validPrUrl, title: prTitle },
+            },
+          },
+        }),
+      };
+    });
+
+    await attachPullRequest(issueKey, { url: validPrUrl, title: prTitle }, { fetch: fakeFetch, apiKey: 'test-key' });
+    await attachPullRequest(issueKey, { url: validPrUrl, title: prTitle }, { fetch: fakeFetch, apiKey: 'test-key' });
+
+    expect(calls).toHaveLength(2);
+    expect(calls[1]).toEqual(calls[0]);
+  });
+});
+
+describe('parseCommand', () => {
+  const validPrUrl = 'https://github.com/benjamin/site/pull/60';
+
+  it('parses each of the four supported subcommands from args[0]', async () => {
+    const { parseCommand } = await import(syncScriptPath);
+    const issueKey = key(66);
+
+    expect(parseCommand(['--status'])).toEqual({ cmd: 'status' });
+    expect(parseCommand(['--sync-spec'])).toEqual({ cmd: 'sync-spec' });
+    expect(parseCommand(['--move', issueKey, 'In Review'])).toEqual({
+      cmd: 'move',
+      id: issueKey,
+      state: 'In Review',
+    });
+    expect(parseCommand(['--attach', issueKey, validPrUrl, 'feat: attach PR'])).toEqual({
+      cmd: 'attach',
+      id: issueKey,
+      url: validPrUrl,
+      title: 'feat: attach PR',
+    });
+    expect(parseCommand(['--attach', issueKey, validPrUrl])).toEqual({
+      cmd: 'attach',
+      id: issueKey,
+      url: validPrUrl,
+      title: undefined,
+    });
+  });
+
+  it('does not hijack dispatch when an attach title matches another subcommand flag', async () => {
+    const { parseCommand } = await import(syncScriptPath);
+    const issueKey = key(67);
+
+    for (const flagTitle of ['--status', '--sync-spec', '--move']) {
+      expect(parseCommand(['--attach', issueKey, validPrUrl, flagTitle])).toEqual({
+        cmd: 'attach',
+        id: issueKey,
+        url: validPrUrl,
+        title: flagTitle,
+      });
+    }
+  });
+
+  it('returns non-error usage when args is empty or args[0] is unknown', async () => {
+    const { parseCommand } = await import(syncScriptPath);
+
+    for (const args of [[], ['--unknown'], ['foo', '--status'], ['--help']]) {
+      const parsed = parseCommand(args);
+      expect(parsed.cmd).toBe('usage');
+      expect(parsed.error).toBe(false);
+      expect(parsed.message).toMatch(/Usage:/);
+    }
+  });
+
+  it('returns usage-error result when --move or --attach is missing required params', async () => {
+    const { parseCommand } = await import(syncScriptPath);
+    const issueKey = key(68);
+
+    for (const args of [['--move'], ['--move', issueKey], ['--attach'], ['--attach', issueKey]]) {
+      const parsed = parseCommand(args);
+      expect(parsed.cmd).toBe('usage');
+      expect(parsed.error).toBe(true);
+      expect(parsed.message).toMatch(/Usage:/);
+    }
+  });
+});

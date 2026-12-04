@@ -156,6 +156,14 @@ describe('.github/workflows/linear-sync.yml', () => {
     expect(badRuns).toEqual([]);
   });
 
+  it('passes PR_URL via the same step env block as the other PR_* vars', () => {
+    const yml = fs.readFileSync(workflowPath, 'utf8');
+    const envBlock = readBlock(yml, /^\s{8,}env:\s*$/);
+    expect(envBlock).toBeTruthy();
+    expect(envBlock).toMatch(/^\s{10,}PR_TITLE:/m);
+    expect(envBlock).toMatch(/^\s{10,}PR_URL:\s*\$\{\{\s*github\.event\.pull_request\.html_url\s*\}\}\s*$/m);
+  });
+
   it('skips cleanly (exit 0 with message) in the run step when scripts/linear-sync-pr.mjs is absent at the base commit', () => {
     const yml = fs.readFileSync(workflowPath, 'utf8');
     const lines = yml.split(/\r?\n/);
@@ -465,6 +473,191 @@ describe('runMoves', () => {
   });
 });
 
+describe('planAttachments', () => {
+  const validPrUrl = 'https://github.com/benjamin/site/pull/42';
+
+  it('returns attachment plan on merged close with deduplicated, uppercased keys from title, branch, and linked body', async () => {
+    const { planAttachments } = await import(scriptPath);
+
+    expect(
+      planAttachments({
+        title: `feat: ${key(60).toLowerCase()} attach PR`,
+        branch: `feat/${key(60)}-${key(61).toLowerCase()}`,
+        body: `Closes ${key(62).toLowerCase()}, follow-up to ${key(99)} (dup ${key(60)})`,
+        eventName: 'pull_request',
+        action: 'closed',
+        merged: 'true',
+        url: validPrUrl,
+      })
+    ).toEqual({
+      url: validPrUrl,
+      title: `feat: ${key(60).toLowerCase()} attach PR`,
+      keys: [key(60), key(61), key(62)],
+    });
+  });
+
+  it('returns null for unmerged close, opened, review events, or when no keys match', async () => {
+    const { planAttachments } = await import(scriptPath);
+
+    expect(
+      planAttachments({
+        title: `feat: ${key(60)}`,
+        branch: 'feat/x',
+        body: '',
+        eventName: 'pull_request',
+        action: 'closed',
+        merged: 'false',
+        url: validPrUrl,
+      })
+    ).toBeNull();
+
+    expect(
+      planAttachments({
+        title: `feat: ${key(60)}`,
+        branch: 'feat/x',
+        body: '',
+        eventName: 'pull_request',
+        action: 'opened',
+        merged: 'false',
+        url: validPrUrl,
+      })
+    ).toBeNull();
+
+    expect(
+      planAttachments({
+        title: `feat: ${key(60)}`,
+        branch: 'feat/x',
+        body: '',
+        eventName: 'pull_request_review',
+        action: 'submitted',
+        merged: 'true',
+        url: validPrUrl,
+      })
+    ).toBeNull();
+
+    expect(
+      planAttachments({
+        title: 'docs: update readme',
+        branch: 'docs/readme',
+        body: `Related to ${key(60)} without linking word`,
+        eventName: 'pull_request',
+        action: 'closed',
+        merged: 'true',
+        url: validPrUrl,
+      })
+    ).toBeNull();
+  });
+
+  it('returns null for missing, non-GitHub, non-PR, http, trailing-path, or query-string URLs', async () => {
+    const { planAttachments } = await import(scriptPath);
+
+    const invalidUrls = [
+      undefined,
+      '',
+      'not-a-url',
+      'http://github.com/benjamin/site/pull/42',
+      'https://gitlab.com/benjamin/site/pull/42',
+      'https://github.com/benjamin/site/issues/42',
+      'https://github.com/benjamin/site',
+      'https://github.com/benjamin/site/pull/42/files',
+      'https://github.com/benjamin/site/pull/42/',
+      'https://github.com/benjamin/site/pull/42?w=1',
+      'https://github.com/benjamin/site/pull/42#discussion',
+      'https://github.com/benjamin/site/pull/abc',
+    ];
+
+    for (const url of invalidUrls) {
+      expect(
+        planAttachments({
+          title: `feat: ${key(60)}`,
+          branch: 'feat/x',
+          body: '',
+          eventName: 'pull_request',
+          action: 'closed',
+          merged: 'true',
+          url,
+        }),
+        `expected null for url: ${String(url)}`
+      ).toBeNull();
+    }
+  });
+});
+
+describe('runAttachments', () => {
+  const plan = {
+    url: 'https://github.com/benjamin/site/pull/42',
+    title: 'feat: attach PR',
+    keys: [key(71), key(72), key(73)],
+  };
+
+  it('attaches all keys when every call succeeds', async () => {
+    const { runAttachments } = await import(scriptPath);
+    const warnSpy = vi.spyOn(console, 'warn').mockImplementation(() => {});
+    const calls = [];
+
+    try {
+      const result = runAttachments(plan, (k, meta) => {
+        calls.push([k, meta]);
+      });
+
+      expect(calls).toEqual([
+        [key(71), { url: plan.url, title: plan.title }],
+        [key(72), { url: plan.url, title: plan.title }],
+        [key(73), { url: plan.url, title: plan.title }],
+      ]);
+      expect(result.attached).toEqual([key(71), key(72), key(73)]);
+      expect(result.failed).toEqual([]);
+      expect(warnSpy).not.toHaveBeenCalled();
+    } finally {
+      warnSpy.mockRestore();
+    }
+  });
+
+  it('continues attaching remaining keys when one fails, warns, and reports attached and failed', async () => {
+    const { runAttachments } = await import(scriptPath);
+    const warnSpy = vi.spyOn(console, 'warn').mockImplementation(() => {});
+    const attempted = [];
+
+    try {
+      const result = runAttachments(plan, (k, meta) => {
+        attempted.push([k, meta]);
+        if (k === key(72)) throw new Error('attach boom');
+      });
+
+      expect(attempted).toEqual([
+        [key(71), { url: plan.url, title: plan.title }],
+        [key(72), { url: plan.url, title: plan.title }],
+        [key(73), { url: plan.url, title: plan.title }],
+      ]);
+      expect(result.attached).toEqual([key(71), key(73)]);
+      expect(result.failed).toHaveLength(1);
+      expect(warnSpy).toHaveBeenCalledWith(expect.stringContaining(`Warning: failed to attach ${key(72)}:`));
+    } finally {
+      warnSpy.mockRestore();
+    }
+  });
+
+  it('records all failures when every key fails to attach', async () => {
+    const { runAttachments } = await import(scriptPath);
+    const warnSpy = vi.spyOn(console, 'warn').mockImplementation(() => {});
+
+    try {
+      const result = runAttachments(
+        { url: plan.url, title: plan.title, keys: [key(74), key(75)] },
+        () => {
+          throw new Error('attach fail');
+        }
+      );
+
+      expect(result.attached).toEqual([]);
+      expect(result.failed).toHaveLength(2);
+      expect(warnSpy).toHaveBeenCalledTimes(2);
+    } finally {
+      warnSpy.mockRestore();
+    }
+  });
+});
+
 describe('scripts/linear-sync-pr.mjs CLI', () => {
   it('prints planned moves and exits 0 with --dry-run and no LINEAR_API_KEY', () => {
     const res = spawnSync(process.execPath, [scriptPath, '--dry-run'], {
@@ -542,5 +735,154 @@ describe('scripts/linear-sync-pr.mjs CLI', () => {
     expect(res.stdout).toContain(`${key(60)} -> In Review`);
     expect(res.stdout).not.toContain(key(41));
     expect(res.stdout).not.toContain(key(99));
+  });
+
+  it('prints both Done moves and ATTACH lines for every key on merged close in --dry-run without LINEAR_API_KEY', () => {
+    const prUrl = 'https://github.com/benjamin/site/pull/99';
+    const res = spawnSync(process.execPath, [scriptPath, '--dry-run'], {
+      cwd: root,
+      env: makeEnv({
+        PR_TITLE: `feat: ${key(60)} attach PR`,
+        PR_BRANCH: `feat/${key(61).toLowerCase()}`,
+        PR_BODY: `Closes ${key(62)}`,
+        PR_EVENT: 'pull_request',
+        PR_ACTION: 'closed',
+        PR_MERGED: 'true',
+        PR_URL: prUrl,
+      }),
+      encoding: 'utf8',
+    });
+
+    expect(res.status).toBe(0);
+    const lines = res.stdout.trim().split(/\r?\n/);
+    for (const k of [key(60), key(61), key(62)]) {
+      expect(lines).toContain(`${k} -> Done`);
+      expect(lines).toContain(`${k} <- ATTACH ${prUrl}`);
+    }
+  });
+
+  it('prints neither moves nor ATTACH lines on unmerged close in --dry-run', () => {
+    const prUrl = 'https://github.com/benjamin/site/pull/100';
+    const res = spawnSync(process.execPath, [scriptPath, '--dry-run'], {
+      cwd: root,
+      env: makeEnv({
+        PR_TITLE: `feat: ${key(63)}`,
+        PR_BRANCH: 'feat/unmerged',
+        PR_BODY: '',
+        PR_EVENT: 'pull_request',
+        PR_ACTION: 'closed',
+        PR_MERGED: 'false',
+        PR_URL: prUrl,
+      }),
+      encoding: 'utf8',
+    });
+
+    expect(res.status).toBe(0);
+    expect(res.stdout).not.toContain(`${key(63)} ->`);
+    expect(res.stdout).not.toContain('<- ATTACH');
+  });
+
+  it('prints moves but no ATTACH lines on opened in --dry-run', () => {
+    const prUrl = 'https://github.com/benjamin/site/pull/101';
+    const res = spawnSync(process.execPath, [scriptPath, '--dry-run'], {
+      cwd: root,
+      env: makeEnv({
+        PR_TITLE: `feat: ${key(64)}`,
+        PR_BRANCH: 'feat/opened',
+        PR_BODY: '',
+        PR_EVENT: 'pull_request',
+        PR_ACTION: 'opened',
+        PR_MERGED: 'false',
+        PR_URL: prUrl,
+      }),
+      encoding: 'utf8',
+    });
+
+    expect(res.status).toBe(0);
+    expect(res.stdout).toContain(`${key(64)} -> In Review`);
+    expect(res.stdout).not.toContain('<- ATTACH');
+  });
+
+  it('never leaks LINEAR_API_KEY in --dry-run output when set to a fake value', () => {
+    const fakeKey = 'lin_api_fake_secret_never_print';
+    const prUrl = 'https://github.com/benjamin/site/pull/102';
+    const res = spawnSync(process.execPath, [scriptPath, '--dry-run'], {
+      cwd: root,
+      env: makeEnv({
+        LINEAR_API_KEY: fakeKey,
+        PR_TITLE: `feat: ${key(65)}`,
+        PR_BRANCH: 'feat/secret-check',
+        PR_BODY: '',
+        PR_EVENT: 'pull_request',
+        PR_ACTION: 'closed',
+        PR_MERGED: 'true',
+        PR_URL: prUrl,
+      }),
+      encoding: 'utf8',
+    });
+
+    expect(res.status).toBe(0);
+    expect(res.stdout).toContain(`${key(65)} <- ATTACH ${prUrl}`);
+    expect(res.stdout).not.toContain(fakeKey);
+    expect(res.stderr).not.toContain(fakeKey);
+  });
+
+  it('warns on stderr and still prints Done moves on merged close when PR_URL is missing in --dry-run', () => {
+    const res = spawnSync(process.execPath, [scriptPath, '--dry-run'], {
+      cwd: root,
+      env: makeEnv({
+        PR_TITLE: `feat: ${key(66)}`,
+        PR_BRANCH: 'feat/missing-url',
+        PR_BODY: '',
+        PR_EVENT: 'pull_request',
+        PR_ACTION: 'closed',
+        PR_MERGED: 'true',
+        PR_URL: '',
+      }),
+      encoding: 'utf8',
+    });
+
+    expect(res.status).toBe(0);
+    expect(res.stdout).toContain(`${key(66)} -> Done`);
+    expect(res.stdout).not.toContain('<- ATTACH');
+    expect(res.stderr).toContain(
+      'Warning: skipping PR link attachments: PR_URL is missing or not a GitHub pull request URL.'
+    );
+  });
+
+  it('prints no PR_URL warning on unmerged close or merged close with no keys', () => {
+    const unmerged = spawnSync(process.execPath, [scriptPath, '--dry-run'], {
+      cwd: root,
+      env: makeEnv({
+        PR_TITLE: `feat: ${key(67)}`,
+        PR_BRANCH: 'feat/unmerged-no-url',
+        PR_BODY: '',
+        PR_EVENT: 'pull_request',
+        PR_ACTION: 'closed',
+        PR_MERGED: 'false',
+        PR_URL: '',
+      }),
+      encoding: 'utf8',
+    });
+
+    expect(unmerged.status).toBe(0);
+    expect(unmerged.stderr).not.toContain('skipping PR link attachments');
+
+    const noKeys = spawnSync(process.execPath, [scriptPath, '--dry-run'], {
+      cwd: root,
+      env: makeEnv({
+        PR_TITLE: 'chore: docs tweak',
+        PR_BRANCH: 'chore/docs',
+        PR_BODY: '',
+        PR_EVENT: 'pull_request',
+        PR_ACTION: 'closed',
+        PR_MERGED: 'true',
+        PR_URL: '',
+      }),
+      encoding: 'utf8',
+    });
+
+    expect(noKeys.status).toBe(0);
+    expect(noKeys.stderr).not.toContain('skipping PR link attachments');
   });
 });
