@@ -44,7 +44,9 @@ function getFragmentFilePath(fileName: string): string | null {
   if (typeof window !== "undefined") return null;
   try {
     // Dynamic node require to prevent client bundle resolution errors in Next.js Turbopack
+    // eslint-disable-next-line @typescript-eslint/no-require-imports -- server-only runtime require keeps fs/path out of the client bundle (Turbopack)
     const fs = require("fs");
+    // eslint-disable-next-line @typescript-eslint/no-require-imports -- server-only runtime require keeps fs/path out of the client bundle (Turbopack)
     const path = require("path");
     const FRAGMENTS_DIR = path.join(process.cwd(), "content", "fragments");
     const TEMP_FRAGMENTS_DIR = path.join(process.cwd(), "temp_fragments");
@@ -371,6 +373,7 @@ export function getParsedHeaderFragment(): HeaderAST {
     if (!filePath) {
       return fallbackHeaderAST();
     }
+    // eslint-disable-next-line @typescript-eslint/no-require-imports -- server-only runtime require keeps fs/path out of the client bundle (Turbopack)
     const fs = require("fs");
     const fileContents = fs.readFileSync(filePath, "utf8");
     return parseHeaderMarkdown(fileContents);
@@ -392,6 +395,7 @@ export function getParsedFooterFragment(): FooterAST {
     if (!filePath) {
       return fallbackFooterAST();
     }
+    // eslint-disable-next-line @typescript-eslint/no-require-imports -- server-only runtime require keeps fs/path out of the client bundle (Turbopack)
     const fs = require("fs");
     const fileContents = fs.readFileSync(filePath, "utf8");
     return parseFooterMarkdown(fileContents);
@@ -413,6 +417,7 @@ export function getParsedComingSoonFragment(): ComingSoonAST {
     if (!filePath) {
       return fallbackComingSoonAST();
     }
+    // eslint-disable-next-line @typescript-eslint/no-require-imports -- server-only runtime require keeps fs/path out of the client bundle (Turbopack)
     const fs = require("fs");
     const fileContents = fs.readFileSync(filePath, "utf8");
     return parseComingSoonMarkdown(fileContents);

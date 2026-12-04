@@ -75,7 +75,7 @@ function parseFrontmatterYaml(markdownContent: string): {
     const topLevelMatch = line.match(/^([a-z0-9_-]+):\s*(.*)/i);
     if (topLevelMatch) {
       const key = topLevelMatch[1].toLowerCase();
-      let val = topLevelMatch[2].trim().replace(/^["']|["']$/g, '');
+      const val = topLevelMatch[2].trim().replace(/^["']|["']$/g, '');
       if (key === 'colors') {
         inColorsBlock = true;
         continue;
@@ -411,7 +411,7 @@ export function importDesignSystemFromMarkdown(markdownContent: string): ThemePr
     primarySeed = frontmatter.colors.primary || frontmatter.colors.accent;
   }
 
-  let tokens: ThemeTokens = primarySeed
+  const tokens: ThemeTokens = primarySeed
     ? generateThemeFromPrimary(primarySeed)
     : {
         primary_bg: '#0A192F',

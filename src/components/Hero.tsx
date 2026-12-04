@@ -62,7 +62,7 @@ export default function Hero() {
               className="group flex items-center justify-center px-8 py-4 bg-[#0077B5] text-white font-bold rounded-sm text-lg hover:saturate-50 hover:scale-[0.98] transition-all w-full lg:w-auto"
             >
               <LinkedinIcon className="mr-3 w-5 h-5" />
-              Let's Connect
+              Let&apos;s Connect
             </a>
             <Link
               href="/#synergy"
