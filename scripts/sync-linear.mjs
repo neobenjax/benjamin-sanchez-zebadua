@@ -200,35 +200,62 @@ async function syncSpec() {
   console.log(`Synced ${updated} issues into SPEC.md`);
 }
 
-async function main() {
-  const args = process.argv.slice(2);
-  if (args.includes('--status')) {
-    await printStatus();
-  } else if (args.includes('--move')) {
-    const idx = args.indexOf('--move');
-    const id = args[idx + 1];
-    const stateName = args[idx + 2];
-    if (!id || !stateName) {
-      console.error('Usage: node scripts/sync-linear.mjs --move SIDE-XX "In Review"');
-      process.exit(1);
+export function parseCommand(args = []) {
+  const flag = args[0];
+  if (flag === '--status') {
+    return { cmd: 'status' };
+  }
+  if (flag === '--move') {
+    const id = args[1];
+    const state = args[2];
+    if (!id || !state) {
+      return {
+        cmd: 'usage',
+        error: true,
+        message: 'Usage: node scripts/sync-linear.mjs --move SIDE-XX "In Review"',
+      };
     }
-    await moveIssue(id, stateName);
-  } else if (args.includes('--attach')) {
-    const idx = args.indexOf('--attach');
-    const id = args[idx + 1];
-    const url = args[idx + 2];
-    const title = args[idx + 3];
+    return { cmd: 'move', id, state };
+  }
+  if (flag === '--attach') {
+    const id = args[1];
+    const url = args[2];
+    const title = args[3];
     if (!id || !url) {
-      console.error('Usage: node scripts/sync-linear.mjs --attach SIDE-XX "<PR_URL>" ["<TITLE>"]');
-      process.exit(1);
+      return {
+        cmd: 'usage',
+        error: true,
+        message: 'Usage: node scripts/sync-linear.mjs --attach SIDE-XX "<PR_URL>" ["<TITLE>"]',
+      };
     }
-    await attachPullRequest(id, { url, title });
-  } else if (args.includes('--sync-spec')) {
+    return { cmd: 'attach', id, url, title };
+  }
+  if (flag === '--sync-spec') {
+    return { cmd: 'sync-spec' };
+  }
+  return {
+    cmd: 'usage',
+    error: false,
+    message:
+      'Usage: node scripts/sync-linear.mjs [--status | --move SIDE-XX "<State>" | --attach SIDE-XX "<PR_URL>" ["<TITLE>"] | --sync-spec]',
+  };
+}
+
+async function main() {
+  const parsed = parseCommand(process.argv.slice(2));
+  if (parsed.cmd === 'status') {
+    await printStatus();
+  } else if (parsed.cmd === 'move') {
+    await moveIssue(parsed.id, parsed.state);
+  } else if (parsed.cmd === 'attach') {
+    await attachPullRequest(parsed.id, { url: parsed.url, title: parsed.title });
+  } else if (parsed.cmd === 'sync-spec') {
     await syncSpec();
+  } else if (parsed.error) {
+    console.error(parsed.message);
+    process.exit(1);
   } else {
-    console.log(
-      'Usage: node scripts/sync-linear.mjs [--status | --move SIDE-XX "<State>" | --attach SIDE-XX "<PR_URL>" ["<TITLE>"] | --sync-spec]'
-    );
+    console.log(parsed.message);
   }
 }
 

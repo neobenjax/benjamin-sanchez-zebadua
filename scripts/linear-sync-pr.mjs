@@ -138,6 +138,12 @@ function main() {
 
   const plan = planMoves(context);
   const attachPlan = planAttachments(context);
+  const isMergedClose =
+    (!context.eventName || context.eventName === 'pull_request') &&
+    context.action === 'closed' &&
+    String(context.merged) === 'true';
+  const warnMissingPrUrl =
+    isMergedClose && Boolean(plan) && !attachPlan && !isValidGitHubPrUrl(context.url);
 
   if (dryRun) {
     if (!plan && !attachPlan) {
@@ -153,6 +159,10 @@ function main() {
       for (const key of attachPlan.keys) {
         console.log(`${key} <- ATTACH ${attachPlan.url}`);
       }
+    } else if (warnMissingPrUrl) {
+      console.warn(
+        'Warning: skipping PR link attachments: PR_URL is missing or not a GitHub pull request URL.'
+      );
     }
     return;
   }
@@ -189,6 +199,10 @@ function main() {
     if (attached.length === 0 && failed.length > 0) {
       process.exitCode = 1;
     }
+  } else if (warnMissingPrUrl) {
+    console.warn(
+      'Warning: skipping PR link attachments: PR_URL is missing or not a GitHub pull request URL.'
+    );
   }
 }
 

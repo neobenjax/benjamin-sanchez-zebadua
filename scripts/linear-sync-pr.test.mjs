@@ -826,4 +826,63 @@ describe('scripts/linear-sync-pr.mjs CLI', () => {
     expect(res.stdout).not.toContain(fakeKey);
     expect(res.stderr).not.toContain(fakeKey);
   });
+
+  it('warns on stderr and still prints Done moves on merged close when PR_URL is missing in --dry-run', () => {
+    const res = spawnSync(process.execPath, [scriptPath, '--dry-run'], {
+      cwd: root,
+      env: makeEnv({
+        PR_TITLE: `feat: ${key(66)}`,
+        PR_BRANCH: 'feat/missing-url',
+        PR_BODY: '',
+        PR_EVENT: 'pull_request',
+        PR_ACTION: 'closed',
+        PR_MERGED: 'true',
+        PR_URL: '',
+      }),
+      encoding: 'utf8',
+    });
+
+    expect(res.status).toBe(0);
+    expect(res.stdout).toContain(`${key(66)} -> Done`);
+    expect(res.stdout).not.toContain('<- ATTACH');
+    expect(res.stderr).toContain(
+      'Warning: skipping PR link attachments: PR_URL is missing or not a GitHub pull request URL.'
+    );
+  });
+
+  it('prints no PR_URL warning on unmerged close or merged close with no keys', () => {
+    const unmerged = spawnSync(process.execPath, [scriptPath, '--dry-run'], {
+      cwd: root,
+      env: makeEnv({
+        PR_TITLE: `feat: ${key(67)}`,
+        PR_BRANCH: 'feat/unmerged-no-url',
+        PR_BODY: '',
+        PR_EVENT: 'pull_request',
+        PR_ACTION: 'closed',
+        PR_MERGED: 'false',
+        PR_URL: '',
+      }),
+      encoding: 'utf8',
+    });
+
+    expect(unmerged.status).toBe(0);
+    expect(unmerged.stderr).not.toContain('skipping PR link attachments');
+
+    const noKeys = spawnSync(process.execPath, [scriptPath, '--dry-run'], {
+      cwd: root,
+      env: makeEnv({
+        PR_TITLE: 'chore: docs tweak',
+        PR_BRANCH: 'chore/docs',
+        PR_BODY: '',
+        PR_EVENT: 'pull_request',
+        PR_ACTION: 'closed',
+        PR_MERGED: 'true',
+        PR_URL: '',
+      }),
+      encoding: 'utf8',
+    });
+
+    expect(noKeys.status).toBe(0);
+    expect(noKeys.stderr).not.toContain('skipping PR link attachments');
+  });
 });

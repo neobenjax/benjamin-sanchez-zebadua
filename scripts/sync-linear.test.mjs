@@ -333,3 +333,69 @@ describe('attachPullRequest', () => {
     expect(calls[1]).toEqual(calls[0]);
   });
 });
+
+describe('parseCommand', () => {
+  const validPrUrl = 'https://github.com/benjamin/site/pull/60';
+
+  it('parses each of the four supported subcommands from args[0]', async () => {
+    const { parseCommand } = await import(syncScriptPath);
+    const issueKey = key(66);
+
+    expect(parseCommand(['--status'])).toEqual({ cmd: 'status' });
+    expect(parseCommand(['--sync-spec'])).toEqual({ cmd: 'sync-spec' });
+    expect(parseCommand(['--move', issueKey, 'In Review'])).toEqual({
+      cmd: 'move',
+      id: issueKey,
+      state: 'In Review',
+    });
+    expect(parseCommand(['--attach', issueKey, validPrUrl, 'feat: attach PR'])).toEqual({
+      cmd: 'attach',
+      id: issueKey,
+      url: validPrUrl,
+      title: 'feat: attach PR',
+    });
+    expect(parseCommand(['--attach', issueKey, validPrUrl])).toEqual({
+      cmd: 'attach',
+      id: issueKey,
+      url: validPrUrl,
+      title: undefined,
+    });
+  });
+
+  it('does not hijack dispatch when an attach title matches another subcommand flag', async () => {
+    const { parseCommand } = await import(syncScriptPath);
+    const issueKey = key(67);
+
+    for (const flagTitle of ['--status', '--sync-spec', '--move']) {
+      expect(parseCommand(['--attach', issueKey, validPrUrl, flagTitle])).toEqual({
+        cmd: 'attach',
+        id: issueKey,
+        url: validPrUrl,
+        title: flagTitle,
+      });
+    }
+  });
+
+  it('returns non-error usage when args is empty or args[0] is unknown', async () => {
+    const { parseCommand } = await import(syncScriptPath);
+
+    for (const args of [[], ['--unknown'], ['foo', '--status'], ['--help']]) {
+      const parsed = parseCommand(args);
+      expect(parsed.cmd).toBe('usage');
+      expect(parsed.error).toBe(false);
+      expect(parsed.message).toMatch(/Usage:/);
+    }
+  });
+
+  it('returns usage-error result when --move or --attach is missing required params', async () => {
+    const { parseCommand } = await import(syncScriptPath);
+    const issueKey = key(68);
+
+    for (const args of [['--move'], ['--move', issueKey], ['--attach'], ['--attach', issueKey]]) {
+      const parsed = parseCommand(args);
+      expect(parsed.cmd).toBe('usage');
+      expect(parsed.error).toBe(true);
+      expect(parsed.message).toMatch(/Usage:/);
+    }
+  });
+});
