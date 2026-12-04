@@ -9,7 +9,25 @@ Workflow: [.github/workflows/ci.yml](../../.github/workflows/ci.yml). Triggers: 
 | e2e | yes | Playwright on `next start` at 1440x900 and 390x844 + axe ratchet |
 | pixel-gate | report-only in M0 (D-011) | pinned eval-tools `8ccb3e1`, Chromium 1.65.1, every route x viewport: Gate 1 + Gate 3 static, Gate 2 when a reference exists; summary in the job summary, reports as artifact |
 
-Planned: Lighthouse CI (M5, blocking), content schema/copy lint (M1), Linear sync (M4, needs `LINEAR_API_KEY`), GitHub projects sync (M4, scheduled), profile README (M4).
+Planned: Lighthouse CI (M5, blocking), content schema/copy lint (M1), GitHub projects sync (M4, scheduled), profile README (M4).
+
+## Linear stage sync
+
+Workflow: [.github/workflows/linear-sync.yml](../../.github/workflows/linear-sync.yml). Triggers on `pull_request` (`opened`, `reopened`, `closed`) and `pull_request_review` (`submitted`) for `version2` and `main`.
+
+Issue keys (`SIDE-<n>`) are extracted from the PR title, head branch name, and PR body (case-insensitive, deduplicated). Transitions:
+
+- PR opened or reopened -> `In Review`
+- Review submitted with state `approved` -> `Approved`
+- PR closed and merged -> `Done`
+
+If `LINEAR_API_KEY` is not set (for example on fork PRs), the script exits 0 and skips syncing. To preview planned transitions locally without an API key, run:
+
+```bash
+PR_EVENT=pull_request PR_ACTION=opened PR_TITLE="feat: SIDE-60" node scripts/linear-sync-pr.mjs --dry-run
+```
+
+(Setting `LINEAR_DRY_RUN=1` enables the same dry-run mode.)
 
 ## Branch protection (recommended, needs repo admin)
 

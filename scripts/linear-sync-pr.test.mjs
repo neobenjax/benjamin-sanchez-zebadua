@@ -70,7 +70,8 @@ describe('.github/workflows/linear-sync.yml', () => {
     expect(prBlock).toMatch(/branches:\s*\[[^\]]*\bversion2\b[^\]]*\bmain\b[^\]]*\]/);
 
     expect(reviewBlock).toMatch(/types:\s*\[[^\]]*\bsubmitted\b[^\]]*\]/);
-    expect(reviewBlock).toMatch(/branches:\s*\[[^\]]*\bversion2\b[^\]]*\bmain\b[^\]]*\]/);
+    expect(yml).toMatch(/github\.event\.pull_request\.base\.ref\s*==\s*'version2'/);
+    expect(yml).toMatch(/github\.event\.pull_request\.base\.ref\s*==\s*'main'/);
   });
 
   it('sets top-level permissions to only contents: read', () => {

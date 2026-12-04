@@ -1,0 +1,36 @@
+name: Linear Stage Sync
+
+on:
+  pull_request:
+    types: [opened, reopened, closed]
+    branches: [version2, main]
+  pull_request_review:
+    types: [submitted]
+
+permissions:
+  contents: read
+
+jobs:
+  sync-linear:
+    # GitHub Actions disallows `branches:` on `pull_request_review` and disallows
+    # the `secrets` context in `if:` conditions. Base-branch filtering runs here,
+    # and LINEAR_API_KEY is passed through step `env` and checked in the script.
+    if: github.event.pull_request.base.ref == 'version2' || github.event.pull_request.base.ref == 'main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4.4.0
+        with:
+          node-version: '22'
+      - name: Transition Linear issues referenced in PR
+        env:
+          LINEAR_API_KEY: ${{ secrets.LINEAR_API_KEY }}
+          PR_TITLE: ${{ github.event.pull_request.title }}
+          PR_BRANCH: ${{ github.event.pull_request.head.ref }}
+          PR_BODY: ${{ github.event.pull_request.body }}
+          PR_EVENT: ${{ github.event_name }}
+          PR_ACTION: ${{ github.event.action }}
+          PR_MERGED: ${{ github.event.pull_request.merged }}
+          PR_REVIEW_STATE: ${{ github.event.review.state }}
+        run: node scripts/linear-sync-pr.mjs
