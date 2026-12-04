@@ -5,7 +5,7 @@
 | Level | Tool | What | Where |
 |---|---|---|---|
 | Unit / component | Vitest 4 + RTL + vitest-axe (jsdom) | Parsers, token math, loaders, schemas, components, a11y of components | `src/**/*.test.ts(x)`, `scripts/**/*.test.mjs` |
-| E2E | Playwright 1.62 + @axe-core/playwright on `next start` | Routes, navigation, theme flows, a11y ratchet | `e2e/` |
+| E2E | Playwright 1.65.1 + @axe-core/playwright on `next start` | Routes, navigation, theme flows, a11y ratchet | `e2e/` |
 | Visual / layout / interaction | pixel-perfect-gate v0.1.0 (Chromium 1.65.1, Linux) | Gate 1 layout/runtime, Gate 2 pixel diff vs references, Gate 3 static audit and scenarios | `pixel-gate/` |
 | Performance | Lighthouse CI (M5) | Budgets from the constitution | `.lighthouserc` (M5) |
 | Content | copy lint + schema tests (M1) | Banned words, em dashes, draft exclusion, Jobber/Atlas rules | `scripts/content/` (M1) |

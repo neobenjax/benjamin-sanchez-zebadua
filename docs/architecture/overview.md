@@ -26,4 +26,4 @@ Bots: Jobber (experience PRs), pos-t-er (articles PRs, LinkedIn drafts), Cody (r
 
 ## Stack (2026-12)
 
-Next.js 16.2, React 19.2, TypeScript 5, Tailwind CSS 4, pnpm 10, Vitest 4 + RTL + vitest-axe, Playwright 1.62 + @axe-core/playwright, pixel-perfect-gate 0.1.0, Spec Kit 1.4.7, GitHub Actions, Vercel.
+Next.js 16.2, React 19.2, TypeScript 5, Tailwind CSS 4, pnpm 10, Vitest 4 + RTL + vitest-axe, Playwright 1.65.1 + @axe-core/playwright, pixel-perfect-gate 0.1.0, Spec Kit 1.4.7, GitHub Actions, Vercel.
