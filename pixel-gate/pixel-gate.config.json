@@ -6,13 +6,15 @@
   ],
   "dpr": 1,
   "fullPage": true,
-  "maxDiff": 0.5,
+  "maxDiff": 0.08,
   "threshold": 0.1,
   "masks": [],
   "routes": [
-    { "id": "home", "path": "/?pg=1", "deterministic": true, "blocking": true },
-    { "id": "theme-personalize", "path": "/theme-personalize", "blocking": false },
-    { "id": "insights", "path": "/insights", "blocking": false }
+    { "id": "home", "path": "/?pg=1", "blocking": true },
+    { "id": "home-fold", "path": "/?pg=1", "fullPage": false, "blocking": true },
+    { "id": "home-footer", "path": "/?pg=1", "selector": "footer", "blocking": true },
+    { "id": "theme-personalize", "path": "/theme-personalize", "blocking": false, "maxDiff": 0.5 },
+    { "id": "insights", "path": "/insights", "blocking": false, "maxDiff": 0.5 }
   ],
   "references": "references",
   "allowNetwork": []

@@ -47,7 +47,7 @@ scripts/pixel-gate/run.mjs, scripts/product/{build-storymap,render-issue}.mjs + 
 
 ## Addendum: implementation plan: Deterministic pixel-gate mode and first references (SIDE-40)
 
-**Spec**: [spec.md](./spec.md) | **Tasks**: [tasks.md](./tasks.md) | **Date**: 2026-12-04 | **Author of code**: Cody (`benjaminszaiagent`)
+**Spec**: [spec.md](./spec.md) | **Tasks**: [tasks.md](./tasks.md) | **Date**: 2026-12-04 | **Author of code**: `neobenjax` (Benjamin), reviewed by `benjaminszaiagent` (Cody)
 
 **Stack**: Next.js 16 App Router, React 19, TypeScript 5, Tailwind v4 + `src/app/v2.css` (tokens only), Vitest 4 + RTL + vitest-axe, Playwright 1.65.1 (site e2e and pixel-perfect-gate v0.1.0 @ 8ccb3e1, Chromium 1.65.1, Linux CI).
 **Constitution gates**: I test-first, II pixel-gate on Linux, III tokens only, V anti-slop + plain voice, VI honest content, VII a11y/perf budgets.

@@ -113,7 +113,7 @@ jobs:
     name: pixel-perfect-gate (Linux, pinned; home blocking)
     needs: build
     runs-on: ubuntu-latest
-    timeout-minutes: 25
+    timeout-minutes: 30
     steps:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
@@ -147,9 +147,10 @@ jobs:
           pnpm start --port 3311 > next-start.log 2>&1 &
           npx --yes wait-on@8.0.5 -t 60000 http-get://127.0.0.1:3311/
       - name: Run gates for every route x viewport
-        timeout-minutes: 15
+        timeout-minutes: 20
         env:
           PIXEL_GATE_BASE_URL: http://127.0.0.1:3311
+          PIXEL_GATE_TIMEOUT_MS: '90000'
           PIXEL_GATE_RUN_ID: gh-${{ github.run_id }}-${{ github.run_attempt }}
         run: pnpm pixel-gate
       - if: always()

@@ -1,8 +1,10 @@
 #!/usr/bin/env node
 // Runs pixel-perfect-gate for every route x viewport in pixel-gate/pixel-gate.config.json.
 // - Always: Gate 1 (layout/runtime) + Gate 3 static audit via --url (route.path used verbatim, e.g. /?pg=1).
-// - When config has fullPage: true: passes --full-page.
-// - When references/<route>/<viewport>.png exists: Gate 2 visual diff via --ref.
+// - Per-route overrides: route.fullPage (overrides cfg.fullPage -> --full-page),
+//   route.selector (--selector <css>), route.maxDiff (overrides cfg.maxDiff -> --max-diff), route.masks.
+// - When references/<route>/<viewport>.png exists: Gate 2 visual diff via --ref
+//   (dimension mismatches render as "size changed WxH -> WxH", never "n/a%").
 // Writes reports to .visual-eval/ci/ and a markdown summary (GITHUB_STEP_SUMMARY when set).
 // Exit codes: 0 ok (page failures are only reported unless PIXEL_GATE_BLOCKING=1 and route.blocking !== false);
 //   1 page failures on a blocking route with PIXEL_GATE_BLOCKING=1;
@@ -47,6 +49,17 @@ function oneLine(text, max = 300) {
   return t.length > max ? `${t.slice(0, max)}...` : t;
 }
 
+function formatGate2Cell(hasRef, gate2) {
+  if (!hasRef) return 'no reference yet';
+  if (gate2?.mismatchPct != null) return `${gate2.mismatchPct}%`;
+  const err = errorMessage(gate2?.error);
+  if (/dimension mismatch/i.test(err)) {
+    const m = /Reference is (\d+x\d+),\s*Actual is (\d+x\d+)/i.exec(err);
+    return m ? `size changed ${m[1]} -> ${m[2]}` : 'size changed';
+  }
+  return 'n/a';
+}
+
 function runGate(args) {
   const r = spawnSync(bin, args, { encoding: 'utf8', shell: process.platform === 'win32', timeout: timeoutMs });
   if (r.error) {
@@ -85,14 +98,17 @@ function runGate(args) {
 
 for (const route of cfg.routes) {
   const routeBlocking = blocking && route.blocking !== false;
+  const fullPage = route.fullPage ?? cfg.fullPage;
+  const maxDiff = route.maxDiff ?? cfg.maxDiff ?? 0.5;
   for (const vp of cfg.viewports) {
     const ref = path.join(dir, cfg.references || 'references', route.id, `${vp.name}.png`);
     const hasRef = fs.existsSync(ref);
     const out = path.join('.visual-eval', 'ci', `${route.id}-${vp.name}`);
     const args = ['--url', `${base}${route.path}`, '--viewport', `${vp.width}x${vp.height}`, '--gate3-static',
-      '--iteration', iteration, '--run-id', runId, '--out', out, '--max-diff', String(cfg.maxDiff ?? 0.5),
+      '--iteration', iteration, '--run-id', runId, '--out', out, '--max-diff', String(maxDiff),
       '--threshold', String(cfg.threshold ?? 0.1), '--config', configArg, '--harness', 'cli'];
-    if (cfg.fullPage) args.push('--full-page');
+    if (fullPage) args.push('--full-page');
+    if (route.selector) args.push('--selector', route.selector);
     if (hasRef) args.push('--ref', ref, '--dpr', String(cfg.dpr ?? 1));
     const masks = route.masks || cfg.masks || [];
     if (masks.length) args.push('--mask', masks.join(','));
@@ -105,10 +121,10 @@ for (const route of cfg.routes) {
     }
     const byGate = {};
     for (const f of report.findings || []) if (f.severity === 'fail') byGate[f.gate] = (byGate[f.gate] || 0) + 1;
-    const mismatch = report.gates?.gate2?.mismatchPct;
+    const gate2Cell = formatGate2Cell(hasRef, report.gates?.gate2);
     if (!report.passed && routeBlocking) blockingFailed++;
     const resultLabel = report.passed ? 'pass' : (routeBlocking ? 'FAIL' : 'FAIL (report-only)');
-    rows.push(`| ${route.id} | ${vp.name} | ${resultLabel} | ${byGate.gate1 || 0} | ${hasRef ? (mismatch ?? 'n/a') + '%' : 'no reference yet'} | ${byGate.gate3 || 0} |  |`);
+    rows.push(`| ${route.id} | ${vp.name} | ${resultLabel} | ${byGate.gate1 || 0} | ${gate2Cell} | ${byGate.gate3 || 0} |  |`);
   }
 }
 

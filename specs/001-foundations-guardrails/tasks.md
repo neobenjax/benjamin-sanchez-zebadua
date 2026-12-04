@@ -39,4 +39,4 @@ Tests before implementation in each phase. [x] = done in the foundations PR.
 - [x] **T404** [impl] Commit references `pixel-gate/references/home/desktop.png` and `pixel-gate/references/home/mobile.png` captured on pinned Linux Chromium.
 - [x] **T405** [impl] `scripts/pixel-gate/run.mjs`: pass `--full-page`, use `route.path` verbatim, honour per-route `"blocking"`, treat `null` / missing `passed` as infra exit 2, and enforce `PIXEL_GATE_TIMEOUT_MS`.
 - [x] **T406** [ci] `.github/workflows/ci.yml`: set `PIXEL_GATE_BLOCKING: '1'`, label the job `pixel-perfect-gate (Linux, pinned; home blocking)`, and add `timeout-minutes` on every job and the Run gates step.
-- [ ] **T407** [verify] Run the gate twice in CI on the same commit: mismatchPct between the runs = 0 (us-004-ac1).
+- [x] **T407** [verify] Run the gate twice in CI on the same commit: mismatchPct between the runs = 0 (us-004-ac1). Verified by reviewer re-running CI on `db0f592`: identical numbers and pixel-identical `actual.png`.
