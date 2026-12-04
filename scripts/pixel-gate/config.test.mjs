@@ -6,6 +6,10 @@ import path from 'node:path';
 const root = path.resolve(import.meta.dirname, '../..');
 const cfg = JSON.parse(fs.readFileSync(path.join(root, 'pixel-gate/pixel-gate.config.json'), 'utf8'));
 
+const EXPECTED_PIXEL_GATE_SHA = '2ce8c75febb20b3e9182ef07d64b3dc39429869b';
+const OLD_PIXEL_GATE_SHA = '8ccb3e13ba038e085b826081332a78c4177ed739';
+const OLD_PIXEL_GATE_SHORT = OLD_PIXEL_GATE_SHA.slice(0, 7);
+
 describe('pixel-gate.config.json', () => {
   it('gates every route the e2e smoke test covers', () => {
     const spec = fs.readFileSync(path.join(root, 'e2e/smoke.spec.ts'), 'utf8');
@@ -90,7 +94,11 @@ describe('pixel-gate.config.json', () => {
     expect(doc).toMatch(/ubuntu|linux/i);
     expect(doc).toContain('159.0.8154.6');
     expect(doc).toContain('1.65.1');
-    expect(doc).toContain('8ccb3e13ba038e085b826081332a78c4177ed739');
+    const gateCommitRow = /^\|[ \t]*Gate commit[ \t]*\|[^\n]*$/im.exec(doc)?.[0];
+    expect(gateCommitRow, 'missing Gate commit table row in docs/qa/pixel-gate-references.md').toBeDefined();
+    expect(gateCommitRow).toContain(EXPECTED_PIXEL_GATE_SHA);
+    expect(gateCommitRow).not.toContain(OLD_PIXEL_GATE_SHA);
+    expect(gateCommitRow).not.toContain(OLD_PIXEL_GATE_SHORT);
     expect(doc).toMatch(/pixel-gate\b.*--url/i);
   });
 

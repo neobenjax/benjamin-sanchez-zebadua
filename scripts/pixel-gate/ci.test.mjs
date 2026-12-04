@@ -9,6 +9,12 @@ const pkg = JSON.parse(fs.readFileSync(path.join(root, 'package.json'), 'utf8'))
 const pgConfig = JSON.parse(fs.readFileSync(path.join(root, 'pixel-gate/pixel-gate.config.json'), 'utf8'));
 const runScript = fs.readFileSync(path.join(root, 'scripts/pixel-gate/run.mjs'), 'utf8');
 
+const EXPECTED_PIXEL_GATE_REPO = 'neobenjax/eval-tools-for-agents';
+const EXPECTED_PIXEL_GATE_SHA = '2ce8c75febb20b3e9182ef07d64b3dc39429869b';
+const EXPECTED_PIXEL_GATE_SHORT = EXPECTED_PIXEL_GATE_SHA.slice(0, 7);
+const OLD_PIXEL_GATE_SHA = '8ccb3e13ba038e085b826081332a78c4177ed739';
+const OLD_PIXEL_GATE_SHORT = OLD_PIXEL_GATE_SHA.slice(0, 7);
+
 function getJobBlocks(workflow) {
   const jobsSection = workflow.split(/^jobs:\s*$/m)[1] ?? '';
   return jobsSection.split(/^  (?=[a-z0-9-]+:\s*$)/m).filter((b) => /^[a-z0-9-]+:/m.test(b));
@@ -111,5 +117,40 @@ describe('.github/workflows/ci.yml supply-chain pins', () => {
 
   it('has no secrets in a job-level if', () => {
     expect(ci).not.toMatch(/^    if:.*secrets\./m);
+  });
+
+  it('pins pixel-perfect-gate to the expected eval-tools-for-agents commit SHA', () => {
+    const repo = /^\s*PIXEL_GATE_REPO:\s*'?([^\s'#]+)'?/m.exec(ci)?.[1];
+    expect(repo).toBe(EXPECTED_PIXEL_GATE_REPO);
+
+    const sha = /^\s*PIXEL_GATE_SHA:\s*'?([^\s'#]+)'?/m.exec(ci)?.[1];
+    expect(sha).toMatch(/^[0-9a-f]{40}$/);
+    expect(sha).toBe(EXPECTED_PIXEL_GATE_SHA);
+
+    const lines = ci.split(/\r?\n/);
+    const shaIdx = lines.findIndex((l) => /^\s*PIXEL_GATE_SHA:/.test(l));
+    expect(shaIdx).toBeGreaterThan(0);
+    let i = shaIdx - 1;
+    while (i >= 0 && /^\s*PIXEL_GATE_/.test(lines[i])) i--;
+    const commentLines = [];
+    while (i >= 0 && /^\s*#/.test(lines[i])) {
+      commentLines.unshift(lines[i]);
+      i--;
+    }
+    expect(commentLines.join('\n')).toContain(EXPECTED_PIXEL_GATE_SHORT);
+  });
+
+  it('does not leave the previous eval-tools pin in active CI, spec, or docs', () => {
+    const activePinFiles = [
+      '.github/workflows/ci.yml',
+      'specs/001-foundations-guardrails/spec.md',
+      'docs/architecture/adr/0005-pixel-gate-linux-pinned.md',
+      'docs/devops/ci-cd.md',
+    ];
+    const stale = activePinFiles.filter((relPath) => {
+      const content = fs.readFileSync(path.join(root, relPath), 'utf8');
+      return content.includes(OLD_PIXEL_GATE_SHA) || content.includes(OLD_PIXEL_GATE_SHORT);
+    });
+    expect(stale).toEqual([]);
   });
 });
