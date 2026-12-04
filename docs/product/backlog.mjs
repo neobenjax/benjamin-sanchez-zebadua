@@ -44,11 +44,11 @@ export const stories = [
   { id: 'US-001', step: 'S0.1', m: 'M0', spec: '001-foundations-guardrails', pts: 3, prio: 1,
     title: 'CI quality gates on every PR to version2',
     asA: AG, iWant: 'every PR into version2 to run lint, typecheck, unit tests, build, e2e, a11y and pixel-perfect-gate', soThat: 'I can loop until everything passes and reviewers only see green, honest work',
-    desc: 'GitHub Actions workflow on pull_request -> version2 with jobs: quality (lint, lint:css, typecheck, vitest), build, e2e (Playwright + axe on next start), pixel-gate (pinned eval-tools@2ce8c75, bumped by D-040, Chromium 1.65.1, Linux). Optional Lighthouse CI.',
+    desc: 'GitHub Actions workflow on pull_request -> version2 with jobs: quality (lint, lint:css, typecheck, vitest), build, e2e (Playwright + axe on next start), pixel-gate (pinned eval-tools@2ce8c75, bumped by D-041, Chromium 1.65.1, Linux). Optional Lighthouse CI.',
     ac: [
       ['a PR targets version2', 'the CI workflow runs', 'lint, typecheck, unit, build, e2e and pixel-gate jobs all report a status check'],
       ['ESLint has any error', 'the quality job runs', 'the job fails and the PR cannot be marked green'],
-      ['pixel-gate is installed in CI', 'the job checks out eval-tools-for-agents', 'it uses the pinned SHA 2ce8c75 (D-040) and Playwright 1.65.1'],
+      ['pixel-gate is installed in CI', 'the job checks out eval-tools-for-agents', 'it uses the pinned SHA 2ce8c75 (D-041) and Playwright 1.65.1'],
     ], tests: 'CI itself is the test: a deliberately failing commit on a scratch branch must turn the check red (see docs/qa/qa-plan.md).' },
   { id: 'US-002', step: 'S0.1', m: 'M0', spec: '001-foundations-guardrails', pts: 2, prio: 1,
     title: 'Lint baseline at zero errors',

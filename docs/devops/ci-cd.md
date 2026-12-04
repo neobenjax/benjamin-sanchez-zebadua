@@ -7,7 +7,7 @@ Workflow: [.github/workflows/ci.yml](../../.github/workflows/ci.yml). Triggers: 
 | quality | yes (15m timeout) | `pnpm lint` (0 errors), `pnpm lint:css`, `pnpm lint:docs`, `pnpm typecheck`, `pnpm test` |
 | build | yes (15m timeout) | `pnpm build` (theme transpile, tags, `next build`); uploads `.next` for the next jobs |
 | e2e | yes (20m timeout) | Playwright on `next start` at 1440x900 and 390x844 + axe ratchet |
-| pixel-gate | 3 home captures blocking (`home`, `home-fold`, `home-footer`, `maxDiff: 0.08`); other routes report-only (D-036; 90s per call, 20m run step / 30m job timeout) | pinned eval-tools `2ce8c75` (D-040), Chromium 1.65.1, every route x viewport (`/?pg=1` for home): Gate 1 + Gate 3 static, Gate 2 when a reference exists; summary in the job summary, reports as artifact |
+| pixel-gate | 3 home captures blocking (`home`, `home-fold`, `home-footer`, `maxDiff: 0.08`); other routes report-only (D-036; 90s per call, 20m run step / 30m job timeout) | pinned eval-tools `2ce8c75` (D-041), Chromium 1.65.1, every route x viewport (`/?pg=1` for home): Gate 1 + Gate 3 static, Gate 2 when a reference exists; summary in the job summary, reports as artifact |
 
 Planned: Lighthouse CI (M5, blocking), content schema/copy lint (M1), GitHub projects sync (M4, scheduled), profile README (M4).
 

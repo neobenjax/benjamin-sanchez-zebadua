@@ -161,12 +161,12 @@ describe('.github/workflows/ci.yml supply-chain pins', () => {
     expect(gateAc.join(' '), 'US-001 pixel-gate AC should name current pin').toContain(short);
   });
 
-  it('records D-040 as re-verified on CI run 47442741626 rather than retaken', () => {
+  it('records D-041 as re-verified on CI run 47442741626 rather than retaken', () => {
     const log = fs.readFileSync(path.join(root, 'docs/decision-log.md'), 'utf8');
-    const d040Row = /^\|[ \t]*D-040[ \t]*\|[^\n]*$/m.exec(log)?.[0];
-    expect(d040Row, 'missing D-040 row in docs/decision-log.md').toBeDefined();
-    expect(d040Row).toMatch(/re-verified/i);
-    expect(d040Row).toContain('47442741626');
-    expect(d040Row).not.toMatch(/retaken/i);
+    const d041Row = /^\|[ \t]*D-041[ \t]*\|[^\n]*$/m.exec(log)?.[0];
+    expect(d041Row, 'missing D-041 row in docs/decision-log.md').toBeDefined();
+    expect(d041Row).toMatch(/re-verified/i);
+    expect(d041Row).toContain('47442741626');
+    expect(d041Row).not.toMatch(/retaken/i);
   });
 });
