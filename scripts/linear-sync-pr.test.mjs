@@ -5,8 +5,9 @@
  * - Pure move planning across PR title, head branch, and body
  * - Dry-run CLI (--dry-run and LINEAR_DRY_RUN=1) and missing-key skip behavior
  */
-import { describe, it, expect } from 'vitest';
+import { describe, it, expect, vi } from 'vitest';
 import fs from 'node:fs';
+import os from 'node:os';
 import path from 'node:path';
 import { spawnSync } from 'node:child_process';
 
@@ -61,17 +62,26 @@ describe('GitHub Actions workflow hygiene', () => {
 });
 
 describe('.github/workflows/linear-sync.yml', () => {
-  it('triggers on pull_request (opened, reopened, closed) and pull_request_review (submitted) for version2 and main', () => {
+  it('triggers on pull_request (opened, reopened, ready_for_review, closed) and pull_request_review (submitted) for version2 and main', () => {
     const yml = fs.readFileSync(workflowPath, 'utf8');
     const prBlock = readBlock(yml, /^  pull_request:\s*$/);
     const reviewBlock = readBlock(yml, /^  pull_request_review:\s*$/);
 
-    expect(prBlock).toMatch(/types:\s*\[[^\]]*\bopened\b[^\]]*\breopened\b[^\]]*\bclosed\b[^\]]*\]/);
+    expect(prBlock).toMatch(/types:\s*\[[^\]]*\bopened\b[^\]]*\breopened\b[^\]]*\bready_for_review\b[^\]]*\bclosed\b[^\]]*\]/);
     expect(prBlock).toMatch(/branches:\s*\[[^\]]*\bversion2\b[^\]]*\bmain\b[^\]]*\]/);
 
     expect(reviewBlock).toMatch(/types:\s*\[[^\]]*\bsubmitted\b[^\]]*\]/);
     expect(yml).toMatch(/github\.event\.pull_request\.base\.ref\s*==\s*'version2'/);
     expect(yml).toMatch(/github\.event\.pull_request\.base\.ref\s*==\s*'main'/);
+  });
+
+  it('checks out only the PR base commit with persist-credentials: false and never head or merge refs', () => {
+    const yml = fs.readFileSync(workflowPath, 'utf8');
+    const checkoutBlock = readBlock(yml, /^\s*-\s*uses:\s*actions\/checkout@/);
+    expect(checkoutBlock).toMatch(/ref:\s*\$\{\{\s*github\.event\.pull_request\.base\.sha\s*\}\}/);
+    expect(checkoutBlock).toMatch(/persist-credentials:\s*false\b/);
+
+    expect(yml).not.toMatch(/ref:\s*[^\n]*(?:pull_request\.head|github\.head_ref|refs\/pull\/|github\.sha)/);
   });
 
   it('sets top-level permissions to only contents: read', () => {
@@ -114,11 +124,12 @@ describe('.github/workflows/linear-sync.yml', () => {
     expect(yml).toMatch(/^\s+timeout-minutes:\s*5\s*$/m);
   });
 
-  it('passes LINEAR_API_KEY via step env, runs the script file, and never interpolates github.event inside run:', () => {
+  it('passes LINEAR_API_KEY and PR_DRAFT via step env, runs the script file, and never interpolates ${{ }} inside run:', () => {
     const yml = fs.readFileSync(workflowPath, 'utf8');
     expect(yml).toMatch(/^\s{8,}env:\s*$/m);
     expect(yml).toMatch(/^\s{10,}LINEAR_API_KEY:\s*\$\{\{\s*secrets\.LINEAR_API_KEY\s*\}\}\s*$/m);
-    expect(yml).toMatch(/^\s*(?:-\s*)?run:\s*node scripts\/linear-sync-pr\.mjs\s*$/m);
+    expect(yml).toMatch(/^\s{10,}PR_DRAFT:\s*\$\{\{\s*github\.event\.pull_request\.draft\s*\}\}\s*$/m);
+    expect(yml).toMatch(/^\s*(?:(?:-\s*)?run:\s*)?node scripts\/linear-sync-pr\.mjs\s*$/m);
     expect(yml).not.toMatch(/node -e/);
 
     const lines = yml.split(/\r?\n/);
@@ -128,7 +139,7 @@ describe('.github/workflows/linear-sync.yml', () => {
       if (!m) continue;
       const runIndent = m[1].length;
       const rest = m[2].trim();
-      if (/\$\{\{\s*github\.event\b/.test(rest)) {
+      if (/\$\{\{/.test(rest)) {
         badRuns.push(i + 1);
       }
       if (/^[|>]/.test(rest)) {
@@ -136,13 +147,55 @@ describe('.github/workflows/linear-sync.yml', () => {
           if (lines[j].trim() === '') continue;
           const indent = lines[j].match(/^(\s*)/)[1].length;
           if (indent <= runIndent) break;
-          if (/\$\{\{\s*github\.event\b/.test(lines[j])) {
+          if (/\$\{\{/.test(lines[j])) {
             badRuns.push(j + 1);
           }
         }
       }
     }
     expect(badRuns).toEqual([]);
+  });
+
+  it('skips cleanly (exit 0 with message) in the run step when scripts/linear-sync-pr.mjs is absent at the base commit', () => {
+    const yml = fs.readFileSync(workflowPath, 'utf8');
+    const lines = yml.split(/\r?\n/);
+    const runLines = [];
+    for (let i = 0; i < lines.length; i++) {
+      const m = lines[i].match(/^(\s*)(?:-\s*)?run:\s*(.*)$/);
+      if (!m) continue;
+      const runIndent = m[1].length;
+      const rest = m[2].trim();
+      if (/^[|>]/.test(rest)) {
+        for (let j = i + 1; j < lines.length; j++) {
+          if (lines[j].trim() === '') {
+            runLines.push('');
+            continue;
+          }
+          const indent = lines[j].match(/^(\s*)/)[1].length;
+          if (indent <= runIndent) break;
+          runLines.push(lines[j]);
+        }
+      } else {
+        runLines.push(rest);
+      }
+      break;
+    }
+
+    const scriptBody = runLines.join('\n').trim();
+    expect(scriptBody).toBeTruthy();
+
+    const emptyDir = fs.mkdtempSync(path.join(os.tmpdir(), 'linear-sync-base-'));
+    try {
+      const res = spawnSync('bash', ['-e', '-c', scriptBody], {
+        cwd: emptyDir,
+        env: makeEnv(),
+        encoding: 'utf8',
+      });
+      expect(res.status).toBe(0);
+      expect(res.stdout).toMatch(/skip|not found|missing/i);
+    } finally {
+      fs.rmSync(emptyDir, { recursive: true, force: true });
+    }
   });
 });
 
@@ -193,7 +246,7 @@ describe('planMoves', () => {
       planMoves({
         title: `fix: ${key(7).toLowerCase()} edge case`,
         branch: `fix/${key(7)}-${key(10).toLowerCase()}`,
-        body: `Closes ${key(10)} and ${key(11).toLowerCase()} (dup ${key(7)})`,
+        body: `Closes ${key(10)}, fixes: ${key(11).toLowerCase()} (dup ${key(7)})`,
         eventName: 'pull_request',
         action: 'opened',
         merged: 'false',
@@ -286,6 +339,130 @@ describe('planMoves', () => {
       })
     ).toBeNull();
   });
+
+  it('extracts body keys only after linking words (close/fix/resolve variants) and ignores bare body mentions', async () => {
+    const { planMoves } = await import(scriptPath);
+
+    expect(
+      planMoves({
+        title: `chore(${key(60)}): x`,
+        branch: 'chore/sync',
+        body: `Follow-up to ${key(41)}, not part of ${key(99)}`,
+        eventName: 'pull_request',
+        action: 'opened',
+        merged: 'false',
+      })
+    ).toEqual({ state: 'In Review', keys: [key(60)] });
+
+    expect(
+      planMoves({
+        title: 'chore: batch fixes',
+        branch: 'chore/batch',
+        body: `Closes ${key(12)}, fixes ${key(13)}, resolves: ${key(14).toLowerCase()}, fixed: ${key(16)}, close ${key(17)}, closed ${key(18)}, fix ${key(19)}, resolve ${key(20)}, resolved: ${key(25)}`,
+        eventName: 'pull_request',
+        action: 'opened',
+        merged: 'false',
+      })
+    ).toEqual({
+      state: 'In Review',
+      keys: [key(12), key(13), key(14), key(16), key(17), key(18), key(19), key(20), key(25)],
+    });
+
+    expect(
+      planMoves({
+        title: 'chore: docs note',
+        branch: 'chore/docs',
+        body: `Follow-up to ${key(41)} and related to ${key(99)}`,
+        eventName: 'pull_request',
+        action: 'opened',
+        merged: 'false',
+      })
+    ).toBeNull();
+  });
+
+  it('ignores draft PRs on opened/reopened, moves to In Review on ready_for_review, and moves to Done on merged close even if draft is stale', async () => {
+    const { planMoves } = await import(scriptPath);
+
+    for (const action of ['opened', 'reopened']) {
+      expect(
+        planMoves({
+          title: `feat: ${key(50)}`,
+          branch: 'feat/draft',
+          body: '',
+          eventName: 'pull_request',
+          action,
+          merged: 'false',
+          draft: 'true',
+        })
+      ).toBeNull();
+    }
+
+    expect(
+      planMoves({
+        title: `feat: ${key(50)}`,
+        branch: 'feat/draft',
+        body: '',
+        eventName: 'pull_request',
+        action: 'ready_for_review',
+        merged: 'false',
+        draft: 'false',
+      })
+    ).toEqual({ state: 'In Review', keys: [key(50)] });
+
+    expect(
+      planMoves({
+        title: `feat: ${key(50)}`,
+        branch: 'feat/draft',
+        body: '',
+        eventName: 'pull_request',
+        action: 'closed',
+        merged: 'true',
+        draft: 'true',
+      })
+    ).toEqual({ state: 'Done', keys: [key(50)] });
+  });
+});
+
+describe('runMoves', () => {
+  it('continues moving remaining keys when one key fails and reports moved and failed', async () => {
+    const { runMoves } = await import(scriptPath);
+    const warnSpy = vi.spyOn(console, 'warn').mockImplementation(() => {});
+    const attempted = [];
+
+    try {
+      const result = runMoves({ state: 'In Review', keys: [key(31), key(32), key(33)] }, (k, state) => {
+        attempted.push([k, state]);
+        if (k === key(32)) throw new Error('boom');
+      });
+
+      expect(attempted).toEqual([
+        [key(31), 'In Review'],
+        [key(32), 'In Review'],
+        [key(33), 'In Review'],
+      ]);
+      expect(result.moved).toEqual([key(31), key(33)]);
+      expect(result.failed).toHaveLength(1);
+      expect(warnSpy).toHaveBeenCalled();
+    } finally {
+      warnSpy.mockRestore();
+    }
+  });
+
+  it('records all failures when every key fails', async () => {
+    const { runMoves } = await import(scriptPath);
+    const warnSpy = vi.spyOn(console, 'warn').mockImplementation(() => {});
+
+    try {
+      const result = runMoves({ state: 'Done', keys: [key(34), key(35)] }, () => {
+        throw new Error('fail');
+      });
+
+      expect(result.moved).toEqual([]);
+      expect(result.failed).toHaveLength(2);
+    } finally {
+      warnSpy.mockRestore();
+    }
+  });
 });
 
 describe('scripts/linear-sync-pr.mjs CLI', () => {
@@ -315,7 +492,7 @@ describe('scripts/linear-sync-pr.mjs CLI', () => {
         LINEAR_DRY_RUN: '1',
         PR_TITLE: '',
         PR_BRANCH: 'feat/misc',
-        PR_BODY: `Refs ${key(23)}`,
+        PR_BODY: `Closes ${key(23)}`,
         PR_EVENT: 'pull_request',
         PR_ACTION: 'reopened',
         PR_MERGED: 'false',
@@ -344,5 +521,26 @@ describe('scripts/linear-sync-pr.mjs CLI', () => {
     expect(res.status).toBe(0);
     expect(res.stdout).toMatch(/skip/i);
     expect(res.stdout).not.toContain(`${key(24)} ->`);
+  });
+
+  it('does not include unlinked body mentions in --dry-run output', () => {
+    const res = spawnSync(process.execPath, [scriptPath, '--dry-run'], {
+      cwd: root,
+      env: makeEnv({
+        PR_TITLE: `chore(${key(60)}): x`,
+        PR_BRANCH: 'chore/sync',
+        PR_BODY: `Follow-up to ${key(41)}, not part of ${key(99)}`,
+        PR_EVENT: 'pull_request',
+        PR_ACTION: 'opened',
+        PR_MERGED: 'false',
+        PR_DRAFT: 'false',
+      }),
+      encoding: 'utf8',
+    });
+
+    expect(res.status).toBe(0);
+    expect(res.stdout).toContain(`${key(60)} -> In Review`);
+    expect(res.stdout).not.toContain(key(41));
+    expect(res.stdout).not.toContain(key(99));
   });
 });
