@@ -1,6 +1,6 @@
 # Feature Specification: Front page hero and contact
 **Feature Branch**: `feat/004-front-page-hero`
-**Milestone**: M1
+**Milestone**: M1/M3
 **Created**: 2026-12-04
 **Status**: Draft (foundations PR)
 **Input**: 'Something very powerful, characteristic ... my value proposition ... short, sellable, using my language and tone ... reach out right away through LinkedIn, email mainly, the Download CV ... a button here.' Tone update (t5u): not 'hire me'; 'this guy put a lot of effort and knows what he is doing'.
