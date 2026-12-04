@@ -38,12 +38,12 @@ The CI `build` job is shared with the `e2e` job, which asserts the draft "why" l
 
 ## Regression proof
 
-These are local runs with `PIXEL_GATE_BLOCKING=1` and `node scripts/pixel-gate/run.mjs`, each against a rebuilt site. They were measured against references captured on the same machine, before the references moved to CI. The CI references differ from those by under 0.7% on the fold and 0% on the footer, so the failing numbers below still sit well above `maxDiff: 0.08` (the CI noise floor is 0.03% to 0.06% on the full page):
+Measured on CI against the references above (run `47434160666`). A throwaway branch off `c3b7da6` reverted the footer quote to "Built step-by-step, in public." and removed the headline accent (`.v2-h1-b` uses `--ink`), both in one commit. CI was dispatched on it (run `47434751690`, 2026-12-04), and the branch and run were deleted afterwards. Desktop / mobile:
 
-| Change | home (full page) | home-fold | home-footer | Exit |
-|---|---|---|---|---|
-| none (baseline) | 0% / 0% pass | 0% / 0% pass | 0% / 0% pass | 0 |
-| footer quote reverted to "Built step-by-step, in public." | 0.012% / 0.028% pass | 0% / 0% pass | **0.515% / 1.142% FAIL** | **1** |
-| headline accent lost (`.v2-h1-b` uses `--ink`) | **0.164% / 0.106% FAIL** | **0.683% / 0.737% FAIL** | 0% / 0% pass | **1** |
+| Capture | Mismatch | Result |
+|---|---|---|
+| `home` (full page) | 0.176% / 0.132% | FAIL |
+| `home-fold` (headline accent) | 0.683% / 0.737% | FAIL |
+| `home-footer` (footer quote) | 0.515% / 0.868% | FAIL |
 
-The full-page capture alone misses the footer change. The fold and footer crops make each of these regressions a large share of its image.
+The gate step exited 1, and Gate 1 and Gate 3 stayed clean. Every capture is well above `maxDiff: 0.08`. The baseline is the green run on `c3b7da6` (run `47434725752`). Each crop catches its own regression: the fold crop sees the headline and the footer crop sees the quote, while the full-page share of a footer-only change stays small (0.012% / 0.028% in the earlier local measurement).
