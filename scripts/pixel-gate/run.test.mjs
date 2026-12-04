@@ -74,6 +74,12 @@ describe.skipIf(process.platform === 'win32')('scripts/pixel-gate/run.mjs', () =
     fs.writeFileSync(path.join(tmp, 'pixel-gate', 'pixel-gate.config.json'), JSON.stringify(cfg));
   }
 
+  function createRef(routeId, viewportName = 'desktop') {
+    const refDir = path.join(tmp, 'pixel-gate', 'references', routeId);
+    fs.mkdirSync(refDir, { recursive: true });
+    fs.writeFileSync(path.join(refDir, `${viewportName}.png`), 'stub');
+  }
+
   beforeEach(() => {
     tmp = fs.mkdtempSync(path.join(os.tmpdir(), 'pg-run-'));
     fs.mkdirSync(path.join(tmp, 'pixel-gate'));
@@ -129,6 +135,8 @@ describe.skipIf(process.platform === 'win32')('scripts/pixel-gate/run.mjs', () =
   });
 
   it('page failures fail the job when PIXEL_GATE_BLOCKING=1', () => {
+    createRef('home');
+    createRef('other');
     expect(run({ FAKE_MODE: 'page-fail', PIXEL_GATE_BLOCKING: '1' }).code).toBe(1);
   });
 
@@ -223,6 +231,7 @@ describe.skipIf(process.platform === 'win32')('scripts/pixel-gate/run.mjs', () =
         { id: 'other', path: '/other', blocking: false },
       ],
     });
+    createRef('home');
     const r = run({ FAKE_MODE: 'fail-match', FAKE_MATCH: '/?pg=1', PIXEL_GATE_BLOCKING: '1' });
     expect(r.code).toBe(1);
     expect(r.summary).toMatch(/\| home \| desktop \| FAIL/);
@@ -235,6 +244,7 @@ describe.skipIf(process.platform === 'win32')('scripts/pixel-gate/run.mjs', () =
         { id: 'other', path: '/other', blocking: false },
       ],
     });
+    createRef('home');
     const r = run({ FAKE_MODE: 'fail-match', FAKE_MATCH: '/other', PIXEL_GATE_BLOCKING: '1' });
     expect(r.code).toBe(0);
     expect(r.summary).toMatch(/\| home \| desktop \| pass/);
@@ -342,12 +352,81 @@ describe.skipIf(process.platform === 'win32')('scripts/pixel-gate/run.mjs', () =
     writeConfig({
       routes: [{ id: 'home', path: '/?pg=1', blocking: true }],
     });
-    const refDir = path.join(tmp, 'pixel-gate', 'references', 'home');
-    fs.mkdirSync(refDir, { recursive: true });
-    fs.writeFileSync(path.join(refDir, 'desktop.png'), 'stub');
+    createRef('home');
     const r = run({ FAKE_MODE: 'dim-mismatch', PIXEL_GATE_BLOCKING: '1' });
     expect(r.code).toBe(1);
     expect(r.summary).toContain('size changed 1440x3690 -> 1440x3698');
     expect(r.summary).not.toContain('n/a%');
+  });
+
+  it('treats a missing reference on a blocking route as INFRA ERROR exit 2 naming the missing path', () => {
+    writeConfig({
+      routes: [
+        { id: 'home', path: '/?pg=1', blocking: true },
+        { id: 'home-fold', path: '/?pg=1', fullPage: false, blocking: true },
+      ],
+    });
+    createRef('home');
+    const r = run({ FAKE_MODE: 'pass', PIXEL_GATE_BLOCKING: '1' });
+    expect(r.code).toBe(2);
+    expect(r.summary).toMatch(/\| home \| desktop \| pass/);
+    expect(r.summary).toMatch(/\| home-fold \| desktop \| INFRA ERROR/);
+    expect(r.summary).toContain(path.join('references', 'home-fold', 'desktop.png'));
+  });
+
+  it('exits 2 (infra wins over exit 1) when one blocking route fails and another is missing its reference', () => {
+    writeConfig({
+      routes: [
+        { id: 'home', path: '/?pg=1', blocking: true },
+        { id: 'home-fold', path: '/?pg=1', fullPage: false, blocking: true },
+      ],
+    });
+    createRef('home');
+    const r = run({ FAKE_MODE: 'page-fail', PIXEL_GATE_BLOCKING: '1' });
+    expect(r.code).toBe(2);
+    expect(r.summary).toMatch(/\| home \| desktop \| FAIL/);
+    expect(r.summary).toMatch(/\| home-fold \| desktop \| INFRA ERROR/);
+  });
+
+  it('allows a missing reference on a non-blocking route when PIXEL_GATE_BLOCKING=1', () => {
+    writeConfig({
+      routes: [
+        { id: 'home', path: '/?pg=1', blocking: true },
+        { id: 'other', path: '/other', blocking: false },
+      ],
+    });
+    createRef('home');
+    const r = run({ FAKE_MODE: 'pass', PIXEL_GATE_BLOCKING: '1' });
+    expect(r.code).toBe(0);
+    expect(r.summary).toMatch(/\| home \| desktop \| pass/);
+    expect(r.summary).toMatch(/\| other \| desktop \| pass \| 0 \| no reference yet \|/);
+  });
+
+  it('allows a missing reference in report-only mode with "no reference yet" and exit 0', () => {
+    writeConfig({
+      routes: [{ id: 'home', path: '/?pg=1', blocking: true }],
+    });
+    const rUnset = run({ FAKE_MODE: 'pass' });
+    expect(rUnset.code).toBe(0);
+    expect(rUnset.summary).toMatch(/\| home \| desktop \| pass \| 0 \| no reference yet \|/);
+
+    const rZero = run({ FAKE_MODE: 'pass', PIXEL_GATE_BLOCKING: '0' });
+    expect(rZero.code).toBe(0);
+    expect(rZero.summary).toMatch(/\| home \| desktop \| pass \| 0 \| no reference yet \|/);
+  });
+
+  it('passes and fails as before when PIXEL_GATE_BLOCKING=1 and all blocking references exist', () => {
+    writeConfig({
+      routes: [{ id: 'home', path: '/?pg=1', blocking: true }],
+    });
+    createRef('home');
+
+    const rPass = run({ FAKE_MODE: 'pass', PIXEL_GATE_BLOCKING: '1' });
+    expect(rPass.code).toBe(0);
+    expect(rPass.summary).toMatch(/\| home \| desktop \| pass/);
+
+    const rFail = run({ FAKE_MODE: 'page-fail', PIXEL_GATE_BLOCKING: '1' });
+    expect(rFail.code).toBe(1);
+    expect(rFail.summary).toMatch(/\| home \| desktop \| FAIL/);
   });
 });
