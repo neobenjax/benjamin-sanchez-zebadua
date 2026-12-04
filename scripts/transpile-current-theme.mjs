@@ -14,16 +14,16 @@ const configThemesDir = path.join(rootDir, 'config', 'themes');
 const preInstalledOutputDir = path.join(rootDir, 'src', 'app', 'pre-installed-themes');
 
 const DEFAULT_TOKENS = {
-  primary_bg: '#0A192F',
-  secondary_bg: '#081426',
-  surface_card: '#0C1E38',
-  text_primary: '#F8FAFC',
-  text_secondary: '#CBD5E1',
-  text_muted: '#94A3B8',
-  accent: '#10B981',
-  slate_steel: '#334155',
-  border_subtle: 'rgba(255, 255, 255, 0.10)',
-  border_accent: 'rgba(16, 185, 129, 0.20)',
+  primary_bg: '#F6F7F5',
+  secondary_bg: '#ECEFF2',
+  surface_card: '#FBFCFB',
+  text_primary: '#111318',
+  text_secondary: '#525866',
+  text_muted: '#646A78',
+  accent: '#2446C8',
+  slate_steel: '#BCC2CC',
+  border_subtle: 'rgba(17, 19, 24, 0.13)',
+  border_accent: 'rgba(36, 70, 200, 0.35)',
 };
 
 const CSS_PROP_MAP = {
@@ -39,8 +39,97 @@ const CSS_PROP_MAP = {
   '--border-accent': 'border_accent',
 };
 
+const FONT_PAIRINGS = {
+  signal: { display: 'bricolage', body: 'public-sans', mono: 'jetbrains', displayWeight: 700 },
+  editorial: { display: 'fraunces', body: 'source-sans', mono: 'jetbrains', displayWeight: 600 },
+  technical: { display: 'plex-sans', body: 'plex-sans', mono: 'plex-mono', displayWeight: 600 },
+  humanist: { display: 'instrument-serif', body: 'figtree', mono: 'jetbrains', displayWeight: 400 },
+};
+
+const FALLBACK = {
+  bricolage: 'ui-sans-serif, system-ui, sans-serif',
+  'public-sans': 'ui-sans-serif, system-ui, sans-serif',
+  fraunces: 'ui-serif, Georgia, serif',
+  'source-sans': 'ui-sans-serif, system-ui, sans-serif',
+  'plex-sans': 'ui-sans-serif, system-ui, sans-serif',
+  'plex-mono': 'ui-monospace, SFMono-Regular, monospace',
+  'instrument-serif': 'ui-serif, Georgia, serif',
+  figtree: 'ui-sans-serif, system-ui, sans-serif',
+  jetbrains: 'ui-monospace, SFMono-Regular, monospace',
+};
+
+const VALID_RATIOS = [1.2, 1.25, 1.333];
+const DEFAULT_TYPOGRAPHY = { pairing: 'signal', ratio: 1.25, tracking: -0.025 };
+const TYPO_MARKER = /<!--\s*bsz:typography\s+(\{[^]*?\})\s*-->/;
+const STEPS = [-1, 0, 1, 2, 3, 4, 5];
+
+const round = (n, d) => Number(n.toFixed(d));
+
+function parseTypographyFromMarkdown(content) {
+  const markerMatch = content.match(TYPO_MARKER);
+  if (markerMatch) {
+    try {
+      const parsed = JSON.parse(markerMatch[1]);
+      const pairing = typeof parsed.pairing === 'string' && FONT_PAIRINGS[parsed.pairing]
+        ? parsed.pairing
+        : DEFAULT_TYPOGRAPHY.pairing;
+      const ratio = typeof parsed.ratio === 'number' && VALID_RATIOS.includes(parsed.ratio)
+        ? parsed.ratio
+        : DEFAULT_TYPOGRAPHY.ratio;
+      const tracking = typeof parsed.tracking === 'number' && Number.isFinite(parsed.tracking) && parsed.tracking >= -0.05 && parsed.tracking <= 0.02
+        ? parsed.tracking
+        : DEFAULT_TYPOGRAPHY.tracking;
+      return { pairing, ratio, tracking };
+    } catch {
+      // fall through to YAML/default
+    }
+  }
+
+  const yamlMatch = content.match(/^---\s*[\r\n]+([\s\S]*?)[\r\n]+---/);
+  if (yamlMatch) {
+    const yaml = yamlMatch[1];
+    if (/Fraunces/i.test(yaml)) return { ...DEFAULT_TYPOGRAPHY, pairing: 'editorial' };
+    if (/IBM Plex/i.test(yaml)) return { ...DEFAULT_TYPOGRAPHY, pairing: 'technical' };
+    if (/Instrument Serif/i.test(yaml)) return { ...DEFAULT_TYPOGRAPHY, pairing: 'humanist' };
+  }
+
+  return { ...DEFAULT_TYPOGRAPHY };
+}
+
+function buildTypeScaleVars(ratio) {
+  const minVw = 360;
+  const maxVw = 1280;
+  const minBase = 16;
+  const maxBase = 18;
+  const minRatio = Math.max(1.125, ratio - 0.07);
+  const out = {};
+  for (const s of STEPS) {
+    const min = minBase * minRatio ** s;
+    const max = maxBase * ratio ** s;
+    const slope = (max - min) / (maxVw - minVw);
+    const intercept = min - slope * minVw;
+    out[`--step-${s}`] = `clamp(${round(min / 16, 4)}rem, ${round(intercept / 16, 4)}rem + ${round(slope * 100, 4)}vw, ${round(max / 16, 4)}rem)`;
+  }
+  return out;
+}
+
+function buildTypographyVars(typography) {
+  const p = FONT_PAIRINGS[typography.pairing] || FONT_PAIRINGS.signal;
+  const fam = (k) => `var(--ff-${k}), ${FALLBACK[k]}`;
+  return {
+    '--font-display': fam(p.display),
+    '--font-body': fam(p.body),
+    '--font-mono': fam(p.mono),
+    '--weight-display': String(p.displayWeight),
+    '--tracking-display': `${typography.tracking}em`,
+    '--leading-body': '1.55',
+    '--measure': '68ch',
+    ...buildTypeScaleVars(typography.ratio),
+  };
+}
+
 function parseThemeFromMarkdownContent(content, fallbackName = 'Custom Theme') {
-  let tokens = { ...DEFAULT_TOKENS };
+  const tokens = { ...DEFAULT_TOKENS };
   let themeName = fallbackName;
 
   const nameMatch =
@@ -68,10 +157,16 @@ function parseThemeFromMarkdownContent(content, fallbackName = 'Custom Theme') {
     }
   }
 
-  return { themeName, tokens };
+  const typography = parseTypographyFromMarkdown(content);
+  return { themeName, tokens, typography };
 }
 
-function generateCssString(themeName, tokens, sourceFilename = 'currentdesigntheme.md') {
+function generateCssString(themeName, tokens, typography, sourceFilename = 'currentdesigntheme.md') {
+  const typoVars = buildTypographyVars(typography || DEFAULT_TYPOGRAPHY);
+  const typoLines = Object.entries(typoVars)
+    .map(([k, v]) => `  ${k}: ${v};`)
+    .join('\n');
+
   return `/* AUTO-GENERATED FROM ${sourceFilename} - DO NOT EDIT DIRECTLY */
 /* Theme: ${themeName} */
 :root {
@@ -85,26 +180,37 @@ function generateCssString(themeName, tokens, sourceFilename = 'currentdesignthe
   --color-secondary: ${tokens.slate_steel};
   --border-subtle: ${tokens.border_subtle};
   --border-accent: ${tokens.border_accent};
+${typoLines}
 }
 `;
 }
 
+/**
+ * Pure transpiler: converts a design.md markdown string into CSS custom properties
+ * for both legacy colour tokens and v2 typography variables (FR-005).
+ */
+export function transpile(markdown, options = {}) {
+  const fallbackName = options.fallbackName || 'Custom Theme';
+  const sourceFilename = options.sourceFilename || 'design.md';
+  const { themeName, tokens, typography } = parseThemeFromMarkdownContent(markdown, fallbackName);
+  return generateCssString(themeName, tokens, typography, sourceFilename);
+}
+
 export function transpileCurrentTheme() {
-  let tokens = { ...DEFAULT_TOKENS };
-  let themeName = 'FinTech Midnight';
+  let cssOutput = generateCssString('Signal Paper', DEFAULT_TOKENS, DEFAULT_TYPOGRAPHY, 'currentdesigntheme.md');
+  let themeName = 'Signal Paper';
 
   if (fs.existsSync(currentThemeMdPath)) {
     try {
       const content = fs.readFileSync(currentThemeMdPath, 'utf-8');
-      const parsed = parseThemeFromMarkdownContent(content, 'FinTech Midnight');
-      tokens = parsed.tokens;
+      const parsed = parseThemeFromMarkdownContent(content, 'Signal Paper');
       themeName = parsed.themeName;
+      cssOutput = generateCssString(parsed.themeName, parsed.tokens, parsed.typography, 'currentdesigntheme.md');
     } catch (err) {
       console.warn('Warning reading currentdesigntheme.md during build transpilation:', err.message);
     }
   }
 
-  const cssOutput = generateCssString(themeName, tokens, 'currentdesigntheme.md');
   fs.writeFileSync(currentThemeCssPath, cssOutput, 'utf-8');
   console.log(`✅ Transpiled currentdesigntheme.md into src/app/current-theme-tokens.css (${themeName})`);
 
@@ -133,10 +239,10 @@ export function transpilePreInstalledThemes() {
         const stem = file.replace(/\.md$/i, '');
         try {
           const content = fs.readFileSync(filePath, 'utf-8');
-          const { themeName, tokens } = parseThemeFromMarkdownContent(content, stem);
+          const { themeName, tokens, typography } = parseThemeFromMarkdownContent(content, stem);
           const cssFilename = `${stem}.css`;
           const cssPath = path.join(preInstalledOutputDir, cssFilename);
-          const cssContent = generateCssString(themeName, tokens, `config/themes/${file}`);
+          const cssContent = generateCssString(themeName, tokens, typography, `config/themes/${file}`);
           fs.writeFileSync(cssPath, cssContent, 'utf-8');
 
           manifestEntries.push({
@@ -185,7 +291,9 @@ export function transpileFragments() {
   console.log(`✅ Transpiled fragment markdown specs into src/lib/generated-fragments-cache.json`);
 }
 
-transpileCurrentTheme();
-transpilePreInstalledThemes();
-transpileFragments();
-
+const isDirectExecution = process.argv[1] && path.resolve(process.argv[1]) === __filename;
+if (isDirectExecution) {
+  transpileCurrentTheme();
+  transpilePreInstalledThemes();
+  transpileFragments();
+}

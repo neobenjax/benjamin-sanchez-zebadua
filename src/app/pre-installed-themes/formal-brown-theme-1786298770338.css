@@ -11,4 +11,18 @@
   --color-secondary: #503030;
   --border-subtle: rgba(255, 255, 255, 0.10);
   --border-accent: rgba(138, 138, 138, 0.25);
+  --font-display: var(--ff-bricolage), ui-sans-serif, system-ui, sans-serif;
+  --font-body: var(--ff-public-sans), ui-sans-serif, system-ui, sans-serif;
+  --font-mono: var(--ff-jetbrains), ui-monospace, SFMono-Regular, monospace;
+  --weight-display: 700;
+  --tracking-display: -0.025em;
+  --leading-body: 1.55;
+  --measure: 68ch;
+  --step--1: clamp(0.8475rem, 0.8269rem + 0.0914vw, 0.9rem);
+  --step-0: clamp(1rem, 0.9511rem + 0.2174vw, 1.125rem);
+  --step-1: clamp(1.18rem, 1.0915rem + 0.3935vw, 1.4063rem);
+  --step-2: clamp(1.3924rem, 1.2494rem + 0.6355vw, 1.7578rem);
+  --step-3: clamp(1.643rem, 1.4262rem + 0.9639vw, 2.1973rem);
+  --step-4: clamp(1.9388rem, 1.6227rem + 1.4049vw, 2.7466rem);
+  --step-5: clamp(2.2878rem, 1.8395rem + 1.9921vw, 3.4332rem);
 }

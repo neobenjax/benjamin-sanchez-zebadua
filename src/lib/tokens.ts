@@ -211,9 +211,29 @@ export function presetBaseId(id: string): string {
   return id.replace(/-\d{10,}$/, '').replace(/-default$/, '');
 }
 
-export function resolveTypography(presetId: string, override?: ThemeTypography | null): ThemeTypography {
-  if (override && FONT_PAIRINGS.some((p) => p.id === override.pairing)) return override;
-  return PRESET_TYPOGRAPHY[presetBaseId(presetId)] ?? DEFAULT_TYPOGRAPHY;
+export const TRACKING_MIN = -0.05;
+export const TRACKING_MAX = 0.02;
+
+export function isValidPairing(pairing: unknown): pairing is string {
+  return typeof pairing === 'string' && FONT_PAIRINGS.some((p) => p.id === pairing);
+}
+
+export function isValidScaleRatio(ratio: unknown): ratio is number {
+  return typeof ratio === 'number' && Number.isFinite(ratio) && SCALE_RATIOS.some((r) => r.value === ratio);
+}
+
+export function isValidTracking(tracking: unknown): tracking is number {
+  return typeof tracking === 'number' && Number.isFinite(tracking) && tracking >= TRACKING_MIN && tracking <= TRACKING_MAX;
+}
+
+export function resolveTypography(presetId: string, override?: Partial<ThemeTypography> | null): ThemeTypography {
+  const fallback = PRESET_TYPOGRAPHY[presetBaseId(presetId)] ?? DEFAULT_TYPOGRAPHY;
+  if (!override) return fallback;
+  return {
+    pairing: isValidPairing(override.pairing) ? override.pairing : fallback.pairing,
+    ratio: isValidScaleRatio(override.ratio) ? override.ratio : fallback.ratio,
+    tracking: isValidTracking(override.tracking) ? override.tracking : fallback.tracking,
+  };
 }
 
 const STEPS = [-1, 0, 1, 2, 3, 4, 5] as const;

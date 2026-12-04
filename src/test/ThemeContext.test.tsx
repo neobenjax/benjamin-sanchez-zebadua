@@ -15,8 +15,8 @@ describe('ThemeContext', () => {
 
   it('provides default theme tokens', () => {
     const { result } = renderHook(() => useTheme(), { wrapper });
-    expect(result.current.tokens.primary_bg).toBe('#0A192F');
-    expect(result.current.tokens.accent).toBe('#10B981');
+    expect(result.current.tokens.primary_bg).toBe('#F6F7F5');
+    expect(result.current.tokens.accent).toBe('#2446C8');
   });
 
   it('generates whole token system from a primary seed color', () => {

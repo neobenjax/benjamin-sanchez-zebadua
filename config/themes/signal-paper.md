@@ -29,26 +29,30 @@ colors:
 
 typography:
   display-lg:
-    fontFamily: "Playfair Display, Georgia, serif"
+    fontFamily: "Bricolage Grotesque, ui-sans-serif, system-ui, sans-serif"
     fontSize: "40px"
     fontWeight: "700"
     lineHeight: "1.15"
   display-md:
-    fontFamily: "Playfair Display, Georgia, serif"
+    fontFamily: "Bricolage Grotesque, ui-sans-serif, system-ui, sans-serif"
     fontSize: "32px"
     fontWeight: "700"
   title-lg:
-    fontFamily: "Inter, system-ui, sans-serif"
+    fontFamily: "Bricolage Grotesque, ui-sans-serif, system-ui, sans-serif"
     fontSize: "20px"
     fontWeight: "600"
   body:
-    fontFamily: "Inter, system-ui, sans-serif"
+    fontFamily: "Public Sans, ui-sans-serif, system-ui, sans-serif"
     fontSize: "16px"
     fontWeight: "400"
-    lineHeight: "1.5"
+    lineHeight: "1.55"
   caption:
-    fontFamily: "Inter, system-ui, sans-serif"
+    fontFamily: "Public Sans, ui-sans-serif, system-ui, sans-serif"
     fontSize: "12px"
+    fontWeight: "400"
+  mono:
+    fontFamily: "JetBrains Mono, ui-monospace, SFMono-Regular, monospace"
+    fontSize: "14px"
     fontWeight: "400"
 
 rounded:

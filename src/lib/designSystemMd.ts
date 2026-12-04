@@ -1,5 +1,33 @@
 import { ThemeTokens, ThemePreset } from '@/context/ThemeContext';
 import { generateThemeFromPrimary, hexToRgb, getLuminance, calculateContrast } from './colorEngine';
+import { isValidPairing, isValidScaleRatio, isValidTracking, resolveTypography } from './tokens';
+
+const PAIRING_FONT_FAMILIES: Record<string, { display: string; body: string; mono: string; displayWeight: number }> = {
+  signal: {
+    display: 'Bricolage Grotesque, ui-sans-serif, system-ui, sans-serif',
+    body: 'Public Sans, ui-sans-serif, system-ui, sans-serif',
+    mono: 'JetBrains Mono, ui-monospace, SFMono-Regular, monospace',
+    displayWeight: 700,
+  },
+  editorial: {
+    display: 'Fraunces, ui-serif, Georgia, serif',
+    body: 'Source Sans 3, ui-sans-serif, system-ui, sans-serif',
+    mono: 'JetBrains Mono, ui-monospace, SFMono-Regular, monospace',
+    displayWeight: 600,
+  },
+  technical: {
+    display: 'IBM Plex Sans, ui-sans-serif, system-ui, sans-serif',
+    body: 'IBM Plex Sans, ui-sans-serif, system-ui, sans-serif',
+    mono: 'IBM Plex Mono, ui-monospace, SFMono-Regular, monospace',
+    displayWeight: 600,
+  },
+  humanist: {
+    display: 'Instrument Serif, ui-serif, Georgia, serif',
+    body: 'Figtree, ui-sans-serif, system-ui, sans-serif',
+    mono: 'JetBrains Mono, ui-monospace, SFMono-Regular, monospace',
+    displayWeight: 400,
+  },
+};
 
 export interface DesignSystemMetadata {
   name: string;
@@ -182,6 +210,9 @@ export function exportDesignSystemToMarkdown(
   const dateStr = new Date().toISOString().split('T')[0];
   const t = preset.tokens;
 
+  const resolvedTypo = resolveTypography(preset.id, preset.typography);
+  const typoFonts = PAIRING_FONT_FAMILIES[resolvedTypo.pairing] ?? PAIRING_FONT_FAMILIES.signal;
+
   return `---
 version: "1.0.0"
 name: "${preset.name}"
@@ -213,26 +244,30 @@ colors:
 
 typography:
   display-lg:
-    fontFamily: "Playfair Display, Georgia, serif"
+    fontFamily: "${typoFonts.display}"
     fontSize: "40px"
-    fontWeight: "700"
+    fontWeight: "${typoFonts.displayWeight}"
     lineHeight: "1.15"
   display-md:
-    fontFamily: "Playfair Display, Georgia, serif"
+    fontFamily: "${typoFonts.display}"
     fontSize: "32px"
-    fontWeight: "700"
+    fontWeight: "${typoFonts.displayWeight}"
   title-lg:
-    fontFamily: "Inter, system-ui, sans-serif"
+    fontFamily: "${typoFonts.display}"
     fontSize: "20px"
     fontWeight: "600"
   body:
-    fontFamily: "Inter, system-ui, sans-serif"
+    fontFamily: "${typoFonts.body}"
     fontSize: "16px"
     fontWeight: "400"
-    lineHeight: "1.5"
+    lineHeight: "1.55"
   caption:
-    fontFamily: "Inter, system-ui, sans-serif"
+    fontFamily: "${typoFonts.body}"
     fontSize: "12px"
+    fontWeight: "400"
+  mono:
+    fontFamily: "${typoFonts.mono}"
+    fontSize: "14px"
     fontWeight: "400"
 
 rounded:
@@ -400,7 +435,7 @@ export function readTypographyComment(md: string): ThemePreset['typography'] | u
   if (!m) return undefined;
   try {
     const v = JSON.parse(m[1]);
-    if (typeof v.pairing === 'string' && typeof v.ratio === 'number' && typeof v.tracking === 'number') {
+    if (isValidPairing(v.pairing) && isValidScaleRatio(v.ratio) && isValidTracking(v.tracking)) {
       return { pairing: v.pairing, ratio: v.ratio, tracking: v.tracking };
     }
   } catch {
@@ -519,12 +554,13 @@ export function importDesignSystemFromMarkdown(markdownContent: string): ThemePr
   }
 
   const generatedId = nameToKebabSlug(name);
+  const typography = readTypographyComment(markdownContent);
 
   return {
     id: generatedId,
     name,
     tokens,
     primarySeed,
-    ...(readTypographyComment(markdownContent) ? { typography: readTypographyComment(markdownContent) } : {}),
+    ...(typography ? { typography } : {}),
   };
 }
