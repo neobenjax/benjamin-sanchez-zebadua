@@ -146,6 +146,7 @@ export function ThemeProvider({ children }: { children: React.ReactNode }) {
   const [isDraft, setIsDraft] = useState<boolean>(false);
   const [typography, setTypographyState] = useState<ThemeTypography>(DEFAULT_TYPOGRAPHY);
   const typographyRef = useRef<ThemeTypography>(DEFAULT_TYPOGRAPHY);
+  const luckyInFlightRef = useRef<boolean>(false);
   const [saveNotice, setSaveNotice] = useState<string | null>(null);
   const [hasSessionTheme, setHasSessionTheme] = useState<boolean>(false);
 
@@ -516,29 +517,35 @@ export function ThemeProvider({ children }: { children: React.ReactNode }) {
   };
 
   const feelingLucky = async () => {
-    const { preset, pairing } = pickLucky(savedPresets, activePresetId, typographyRef.current.pairing);
-    const nextTypography = { ...resolveTypography(preset.id, preset.typography), pairing };
-    const seedColor = preset.primarySeed || preset.tokens.accent;
-    await runWithWipe(() => {
-      applyTypographyToDOM(nextTypography);
-      setActivePresetId(preset.id);
-      setIsDraft(false);
-      setTokens(preset.tokens);
-      setPrimarySeedColorState(seedColor);
-      applyTokensToDOM(preset.tokens);
-      const payload = {
-        tokens: preset.tokens,
-        activePresetId: preset.id,
-        primarySeedColor: seedColor,
-        typography: nextTypography,
-      };
-      try {
-        window.sessionStorage.setItem(STORAGE_KEY, JSON.stringify(payload));
-      } catch {
-        // ignore private mode / quota errors
-      }
-      setHasSessionTheme(true);
-    });
+    if (luckyInFlightRef.current) return;
+    luckyInFlightRef.current = true;
+    try {
+      const { preset, pairing } = pickLucky(savedPresets, activePresetId, typographyRef.current.pairing);
+      const nextTypography = { ...resolveTypography(preset.id, preset.typography), pairing };
+      const seedColor = preset.primarySeed || preset.tokens.accent;
+      await runWithWipe(() => {
+        applyTypographyToDOM(nextTypography);
+        setActivePresetId(preset.id);
+        setIsDraft(false);
+        setTokens(preset.tokens);
+        setPrimarySeedColorState(seedColor);
+        applyTokensToDOM(preset.tokens);
+        const payload = {
+          tokens: preset.tokens,
+          activePresetId: preset.id,
+          primarySeedColor: seedColor,
+          typography: nextTypography,
+        };
+        try {
+          window.sessionStorage.setItem(STORAGE_KEY, JSON.stringify(payload));
+        } catch {
+          // ignore private mode / quota errors
+        }
+        setHasSessionTheme(true);
+      });
+    } finally {
+      luckyInFlightRef.current = false;
+    }
   };
 
   const resetToDefaultTheme = () => {

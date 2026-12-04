@@ -25,7 +25,7 @@ export const BOOT_LINES: BootLine[] = [
   { tag: 'ok', text: 'asking the questions first', beats: 2 },
   { tag: 'ok', text: 'found: the real problem', beats: 2 },
   { tag: 'run', text: 'building it', beats: 2 },
-  { text: SITE.headline, beats: 4 },
+  { text: SITE.headline, beats: 8 },
 ];
 
 export const bootTotalMs = () => BOOT_LINES.reduce((ms, l) => ms + l.beats * BEAT_MS, 0);
@@ -33,7 +33,7 @@ export const bootTotalMs = () => BOOT_LINES.reduce((ms, l) => ms + l.beats * BEA
 const INERT = 'body > header, main, body > footer';
 
 function storage(): Storage | null {
-  try { return window.localStorage; } catch { return null; }
+  try { return window.sessionStorage; } catch { return null; }
 }
 
 function canAnimate(): boolean {
@@ -108,8 +108,16 @@ export default function BootSequence() {
       if (!seen && canAnimate()) play();
       else delete document.documentElement.dataset.booting; // drop the pre-paint cover
     }, 0);
-    const list = timers.current;
-    return () => { window.clearTimeout(start); list.forEach((t) => window.clearTimeout(t)); };
+    return () => {
+      window.clearTimeout(start);
+      timers.current.forEach((t) => window.clearTimeout(t));
+      timers.current = [];
+      if (live.current) {
+        live.current = false;
+        delete document.documentElement.dataset.booting;
+        setInert(false);
+      }
+    };
   }, [play]);
 
   useEffect(() => {
@@ -129,7 +137,7 @@ export default function BootSequence() {
       )}
       {phase === 'booting' && createPortal(
         <div className="v2-boot" data-boot="1" role="dialog" aria-modal="true" aria-label="Intro" aria-describedby="v2-boot-desc">
-          <p id="v2-boot-desc" className="v2-vh">A two second intro. Press Escape or Skip intro to go to the page.</p>
+          <p id="v2-boot-desc" className="v2-vh">A 2.5 second intro. Press Escape or Skip intro to go to the page.</p>
           <ol className="v2-boot-log" aria-hidden="true">
             {BOOT_LINES.slice(0, shown).map((l, i) => {
               const last = i === BOOT_LINES.length - 1;

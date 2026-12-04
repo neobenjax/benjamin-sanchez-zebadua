@@ -126,4 +126,58 @@ describe('Feeling Lucky session-only storage (T604 / us-007-ac3)', () => {
       expect(screen.getByTestId('pairing').textContent).toBe(luckyPairing);
     });
   });
+
+  it('guards against concurrent in-flight Feeling Lucky transitions (only one View Transition starts)', async () => {
+    // Allow motion so runWithWipe uses document.startViewTransition
+    window.matchMedia = vi.fn().mockImplementation(() => ({
+      matches: false,
+      media: '',
+      addEventListener: vi.fn(),
+      removeEventListener: vi.fn(),
+    })) as never;
+
+    let resolveTransition!: () => void;
+    const finished = new Promise<void>((resolve) => {
+      resolveTransition = resolve;
+    });
+    const startViewTransition = vi.fn((cb: () => void) => {
+      cb();
+      return { finished };
+    });
+    const origSvt = (document as unknown as Record<string, unknown>).startViewTransition;
+    (document as unknown as Record<string, unknown>).startViewTransition = startViewTransition;
+
+    try {
+      const fnRef: { current: (() => Promise<void>) | undefined } = { current: undefined };
+      render(
+        <ThemeProvider>
+          <Harness
+            onReady={(fn) => {
+              fnRef.current = fn;
+            }}
+          />
+        </ThemeProvider>,
+      );
+
+      await waitFor(() => {
+        expect(typeof fnRef.current).toBe('function');
+      });
+
+      let p1!: Promise<void>;
+      let p2!: Promise<void>;
+      act(() => {
+        p1 = fnRef.current!();
+        p2 = fnRef.current!();
+      });
+
+      expect(startViewTransition).toHaveBeenCalledTimes(1);
+
+      resolveTransition();
+      await act(async () => {
+        await Promise.all([p1, p2]);
+      });
+    } finally {
+      (document as unknown as Record<string, unknown>).startViewTransition = origSvt;
+    }
+  });
 });

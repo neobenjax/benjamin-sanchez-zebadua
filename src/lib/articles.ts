@@ -29,17 +29,24 @@ function normalizeDate(value: unknown): string {
 export function loadLatestArticles(dir: string, n: number = 3): ArticleSummary[] {
   if (!fs.existsSync(dir)) return [];
 
-  const files = fs.readdirSync(dir).filter((f) => f.endsWith('.md'));
+  const entries = fs.readdirSync(dir, { withFileTypes: true });
   const articles: ArticleSummary[] = [];
 
-  for (const file of files) {
-    const raw = fs.readFileSync(path.join(dir, file), 'utf8');
-    const { data } = matter(raw);
+  for (const entry of entries) {
+    if (!entry.isFile() || !entry.name.endsWith('.md')) continue;
+    const raw = fs.readFileSync(path.join(dir, entry.name), 'utf8');
+    const { data } = matter(raw, {
+      engines: {
+        js: () => ({}),
+        javascript: () => ({}),
+        coffee: () => ({}),
+      },
+    });
 
     if (data.authorship === 'needs-verification') continue;
     if (data.status === 'draft') continue;
 
-    const slug = file.replace(/\.md$/, '');
+    const slug = entry.name.replace(/\.md$/, '');
     const date = normalizeDate(data.date);
     if (!date) continue;
 

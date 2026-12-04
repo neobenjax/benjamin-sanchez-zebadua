@@ -69,6 +69,14 @@ describe('BuildConsole (SIDE-46)', () => {
     for (const l of CONSOLE_LINES) expect(within(log).getByText(l.text)).toBeInTheDocument();
     expect(CONSOLE_LINES.every((l) => l.source.startsWith('https://github.com/'))).toBe(true);
   });
+
+  it('links the ten pull requests line to the CanData merged PR list for that day', () => {
+    const prLine = CONSOLE_LINES.find((l) => /ten pull requests/i.test(l.text));
+    expect(prLine).toBeDefined();
+    expect(prLine!.source).toBe(
+      'https://github.com/neobenjax/Canadian-Open-Data-Agentic-Platform/pulls?q=is%3Apr+is%3Amerged+merged%3A2026-12-04',
+    );
+  });
 });
 
 describe('ProjectIndex (SIDE-47)', () => {
