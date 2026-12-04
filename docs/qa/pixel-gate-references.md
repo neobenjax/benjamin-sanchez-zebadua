@@ -1,0 +1,49 @@
+# pixel-perfect-gate reference provenance
+
+References live under `pixel-gate/references/<route.id>/<viewport.name>.png` (desktop `1440x900`, mobile `390x844`). All three home captures load `/?pg=1` (motion off, no Story Mode).
+
+## Source of the references
+
+**References must come from CI runs from now on.** A reference captured on another machine (the agent box included) fails on CI, because Chromium draws text slightly differently between machines. Cropped captures suffer most: on the first CI run, the box references gave 0.105% (desktop) and 0.412% (mobile) on `home-fold`, with about 3,700 pixels differing, all in the nav bar text.
+
+All six current references are the `actual.png` files from the `pixel-gate-reports` artifact of CI run `47437034445` (job `pixel-perfect-gate (Linux, pinned; home blocking)`, commit `a44b753`, branch `feat/SIDE-40-blocking-gate`, which includes PR #6 at `52cce18`: the nav links to real routes and the mobile tab-order fix). They replace the earlier sets from runs `47434160666` (commit `180da23`) and `47426955647` (commit `7fc25b8`), because those PR #6 changes altered home. The desktop images did not change in this last round (0% against the previous set); only the mobile nav moved. That job ran on `ubuntu-latest` with the pinned gate and a fresh `next build`.
+
+| Field | Value |
+|---|---|
+| Captured on | GitHub Actions `ubuntu-latest`, 2026-12-04 |
+| Source commit | `a44b753` |
+| Chromium | `159.0.8154.6` (Playwright's bundled build) |
+| Playwright | `1.65.1` |
+| Gate commit | `8ccb3e13ba038e085b826081332a78c4177ed739` (`neobenjax/eval-tools-for-agents`), the same pin as `PIXEL_GATE_SHA` in `ci.yml` |
+| Build prep | `rm -rf .next/cache/images && pnpm build && pnpm start --port 3311` |
+
+| Route ID | Size (desktop / mobile) | Captured by |
+|---|---|---|
+| `home` | 1440x3741 / 390x5960 | `pixel-gate --url http://127.0.0.1:3311/?pg=1 --viewport <W>x<H> --full-page --dpr 1 ...` (run by `scripts/pixel-gate/run.mjs`) |
+| `home-fold` | 1440x900 / 390x844 | same, without `--full-page` |
+| `home-footer` | 1440x87 / 390x192 | same, with `--full-page --selector footer` |
+
+### How to refresh them
+
+1. Open the CI run for the commit you want to freeze and download the `pixel-gate-reports` artifact.
+2. Copy `.visual-eval/ci/<route>-<viewport>/actual.png` to `pixel-gate/references/<route>/<viewport>.png` for every blocking route.
+3. Update the run id and commit in this file, and commit the PNGs in their own commit.
+4. Re-run CI and check the gate is green.
+
+Do this again after any change that alters home on purpose (copy, colours, layout). A blocking route with a missing reference is an infra error (exit 2), so every blocking route and viewport needs a committed PNG before the gate can pass.
+
+### Why the gate build does not set VERCEL_ENV=production
+
+The CI `build` job is shared with the `e2e` job, which asserts the draft "why" lines that production hides. The front page grid keeps project meta in the same column with or without those lines (PR #6, covered by its tests), so the layout the gate captures matches the production layout. Revisit this if production-only markup is added.
+
+## Regression proof
+
+Measured on CI against the references above (run `47437034445`). A throwaway branch off `b3a0ad2` (the commit that added these references) reverted the footer quote to "Built step-by-step, in public." and removed the headline accent (`.v2-h1-b` uses `--ink`), both in one commit. CI was dispatched on it (run `47437426889`, 2026-12-04), and the branch and run were deleted afterwards. Desktop / mobile:
+
+| Capture | Mismatch | Result |
+|---|---|---|
+| `home` (full page) | 0.176% / 0.132% | FAIL |
+| `home-fold` (headline accent) | 0.683% / 0.737% | FAIL |
+| `home-footer` (footer quote) | 0.515% / 0.868% | FAIL |
+
+The gate step exited 1, and Gate 1 and Gate 3 stayed clean. Every capture is well above `maxDiff: 0.08`. The baseline is the green run on `b3a0ad2` (run `47437433627`). The numbers match the previous round (run `47434751690`) exactly, because the tab-order fix only moved the mobile nav. Each crop catches its own regression: the fold crop sees the headline and the footer crop sees the quote, while the full-page share of a footer-only change stays small (0.012% / 0.028% in the earlier local measurement).

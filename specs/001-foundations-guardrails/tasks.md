@@ -30,3 +30,13 @@ Tests before implementation in each phase. [x] = done in the foundations PR.
 - [ ] T040 Transpiler tests for typography/motion variables and legacy aliases (red).
 - [ ] T041 Implement token layer + `@theme inline` (green).
 - [ ] T042 Lint check for raw colour literals in components (red on v1 components, ratchet).
+
+## Addendum: SIDE-40 Deterministic pixel-gate mode and first references
+
+- [x] **T401** [test] `src/test/v2/pgFlag.test.ts`: the inline head script sets `document.documentElement.dataset.pg = "1"` only when `?pg=1` is in the query (us-004-ac1).
+- [x] **T402** [impl] Add the inline script to `src/app/layout.tsx` and the `html[data-pg="1"]` rules (no animation/transition, caret hidden) to `src/app/v2.css`.
+- [x] **T403** [impl] Gate config: update `pixel-gate/pixel-gate.config.json` with `"fullPage": true`, global `"maxDiff": 0.08`, blocking captures `home`, `home-fold` (`"fullPage": false`) and `home-footer` (`"selector": "footer"`) on `/?pg=1`, and other routes `"blocking": false`.
+- [x] **T404** [impl] Commit references for `home`, `home-fold` and `home-footer` (desktop and mobile) from the CI artifact of the pinned Linux job, with provenance in `docs/qa/pixel-gate-references.md`.
+- [x] **T405** [impl] `scripts/pixel-gate/run.mjs`: pass `--full-page`, use `route.path` verbatim, honour per-route `"blocking"`, `fullPage`, `selector` and `maxDiff`, treat `null` / missing `passed` and a blocking route with a missing reference as infra exit 2, and enforce `PIXEL_GATE_TIMEOUT_MS`.
+- [x] **T406** [ci] `.github/workflows/ci.yml`: set `PIXEL_GATE_BLOCKING: '1'`, label the job `pixel-perfect-gate (Linux, pinned; home blocking)`, and add `timeout-minutes` on every job and the Run gates step.
+- [x] **T407** [verify] Run the gate twice in CI on the same commit: mismatchPct between the runs = 0 (us-004-ac1). Verified by reviewer re-running CI on `db0f592`: identical numbers and pixel-identical `actual.png`.
