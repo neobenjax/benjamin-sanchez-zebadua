@@ -66,12 +66,15 @@ describe('scripts/sync-linear.mjs API helpers', () => {
               issue: {
                 id: 'uuid-42',
                 identifier: issueKey,
+                state: { id: 'state-in-progress', name: 'In Progress', type: 'started' },
                 team: {
                   states: {
                     nodes: [
+                      { id: 'state-in-progress', name: 'In Progress', type: 'started' },
                       { id: 'state-review', name: 'In Review', type: 'started' },
-                      { id: 'state-approved', name: 'Approved', type: 'started' },
+                      { id: 'state-approved', name: 'Approved', type: 'completed' },
                       { id: 'state-done', name: 'Done', type: 'completed' },
+                      { id: 'state-canceled', name: 'Canceled', type: 'canceled' },
                     ],
                   },
                 },
@@ -99,6 +102,8 @@ describe('scripts/sync-linear.mjs API helpers', () => {
     expect(calls).toHaveLength(2);
     const lookup = calls[0];
     expect(lookup.query).toMatch(/issue\s*\(\s*id:\s*\$identifier\s*\)/);
+    expect(lookup.query).toMatch(/state\s*\{\s*id\s+name\s+type\s*\}/);
+    expect(lookup.query).toMatch(/states\s*\{\s*nodes\s*\{\s*id\s+name\s+type\s*\}\s*\}/);
     expect(lookup.query).not.toContain('benjamin-sanchez-zebadua');
     expect(lookup.query).not.toContain(issueKey);
     expect(lookup.variables).toEqual({ identifier: issueKey });
@@ -123,9 +128,13 @@ describe('scripts/sync-linear.mjs API helpers', () => {
               issue: {
                 id: 'uuid-43',
                 identifier: issueKey,
+                state: { id: 'state-review', name: 'In Review', type: 'started' },
                 team: {
                   states: {
-                    nodes: [{ id: 'state-done', name: 'Done', type: 'completed' }],
+                    nodes: [
+                      { id: 'state-review', name: 'In Review', type: 'started' },
+                      { id: 'state-done', name: 'Done', type: 'completed' },
+                    ],
                   },
                 },
               },
@@ -150,6 +159,183 @@ describe('scripts/sync-linear.mjs API helpers', () => {
     await expect(moveIssue(issueKey, 'Done', { fetch: fakeFetch, apiKey: 'test-key' })).rejects.toThrow(
       /success|failed|update/i
     );
+  });
+
+  describe('moveIssue state-transition guards', () => {
+    const teamStates = [
+      { id: 'state-in-progress', name: 'In Progress', type: 'started' },
+      { id: 'state-review', name: 'In Review', type: 'started' },
+      { id: 'state-approved', name: 'Approved', type: 'completed' },
+      { id: 'state-done', name: 'Done', type: 'completed' },
+      { id: 'state-canceled', name: 'Canceled', type: 'canceled' },
+      { id: 'state-duplicate', name: 'Duplicate', type: 'duplicate' },
+    ];
+
+    function makeMockFetch(issueKey, currentState, targetName = 'Done') {
+      const calls = [];
+      const fakeFetch = vi.fn().mockImplementation(async (_url, init) => {
+        const body = JSON.parse(init.body);
+        calls.push(body);
+        if (calls.length === 1) {
+          return {
+            ok: true,
+            status: 200,
+            json: async () => ({
+              data: {
+                issue: {
+                  id: `uuid-${issueKey}`,
+                  identifier: issueKey,
+                  state: currentState,
+                  team: { states: { nodes: teamStates } },
+                },
+              },
+            }),
+          };
+        }
+        return {
+          ok: true,
+          status: 200,
+          json: async () => ({
+            data: {
+              issueUpdate: {
+                success: true,
+                issue: { identifier: issueKey, state: { name: targetName } },
+              },
+            },
+          }),
+        };
+      });
+      return { fakeFetch, calls };
+    }
+
+    it('skips without mutation when moving a Done issue to In Review', async () => {
+      const { moveIssue } = await import(syncScriptPath);
+      const issueKey = key(70);
+      const { fakeFetch, calls } = makeMockFetch(issueKey, { id: 'state-done', name: 'Done', type: 'completed' });
+      const logSpy = vi.spyOn(console, 'log').mockImplementation(() => {});
+
+      try {
+        await moveIssue(issueKey, 'In Review', { fetch: fakeFetch, apiKey: 'test-key' });
+        expect(calls).toHaveLength(1);
+        expect(logSpy).toHaveBeenCalledWith(`Skipped ${issueKey}: already Done`);
+      } finally {
+        logSpy.mockRestore();
+      }
+    });
+
+    it('skips without mutation when moving an Approved (completed) issue to In Review', async () => {
+      const { moveIssue } = await import(syncScriptPath);
+      const issueKey = key(71);
+      const { fakeFetch, calls } = makeMockFetch(issueKey, {
+        id: 'state-approved',
+        name: 'Approved',
+        type: 'completed',
+      });
+      const logSpy = vi.spyOn(console, 'log').mockImplementation(() => {});
+
+      try {
+        await moveIssue(issueKey, 'In Review', { fetch: fakeFetch, apiKey: 'test-key' });
+        expect(calls).toHaveLength(1);
+        expect(logSpy).toHaveBeenCalledWith(`Skipped ${issueKey}: already Approved`);
+      } finally {
+        logSpy.mockRestore();
+      }
+    });
+
+    it('skips without mutation when moving a Canceled or Duplicate issue to In Review', async () => {
+      const { moveIssue } = await import(syncScriptPath);
+
+      for (const [num, currentState] of [
+        [72, { id: 'state-canceled', name: 'Canceled', type: 'canceled' }],
+        [73, { id: 'state-duplicate', name: 'Duplicate', type: 'duplicate' }],
+      ]) {
+        const issueKey = key(num);
+        const { fakeFetch, calls } = makeMockFetch(issueKey, currentState);
+        const logSpy = vi.spyOn(console, 'log').mockImplementation(() => {});
+
+        try {
+          await moveIssue(issueKey, 'In Review', { fetch: fakeFetch, apiKey: 'test-key' });
+          expect(calls).toHaveLength(1);
+          expect(logSpy).toHaveBeenCalledWith(`Skipped ${issueKey}: already ${currentState.name}`);
+        } finally {
+          logSpy.mockRestore();
+        }
+      }
+    });
+
+    it('moves to Done from In Review with a mutation', async () => {
+      const { moveIssue } = await import(syncScriptPath);
+      const issueKey = key(74);
+      const { fakeFetch, calls } = makeMockFetch(
+        issueKey,
+        { id: 'state-review', name: 'In Review', type: 'started' },
+        'Done'
+      );
+      const logSpy = vi.spyOn(console, 'log').mockImplementation(() => {});
+
+      try {
+        await moveIssue(issueKey, 'Done', { fetch: fakeFetch, apiKey: 'test-key' });
+        expect(calls).toHaveLength(2);
+        expect(calls[1].query).toMatch(/issueUpdate/);
+        expect(calls[1].variables).toEqual({ id: `uuid-${issueKey}`, stateId: 'state-done' });
+      } finally {
+        logSpy.mockRestore();
+      }
+    });
+
+    it('moves to Done from Approved (completed -> completed is allowed)', async () => {
+      const { moveIssue } = await import(syncScriptPath);
+      const issueKey = key(75);
+      const { fakeFetch, calls } = makeMockFetch(
+        issueKey,
+        { id: 'state-approved', name: 'Approved', type: 'completed' },
+        'Done'
+      );
+      const logSpy = vi.spyOn(console, 'log').mockImplementation(() => {});
+
+      try {
+        await moveIssue(issueKey, 'Done', { fetch: fakeFetch, apiKey: 'test-key' });
+        expect(calls).toHaveLength(2);
+        expect(calls[1].query).toMatch(/issueUpdate/);
+        expect(calls[1].variables).toEqual({ id: `uuid-${issueKey}`, stateId: 'state-done' });
+      } finally {
+        logSpy.mockRestore();
+      }
+    });
+
+    it('throws without mutation when target is Approved (completed type, not Done)', async () => {
+      const { moveIssue } = await import(syncScriptPath);
+      const issueKey = key(76);
+      const { fakeFetch, calls } = makeMockFetch(
+        issueKey,
+        { id: 'state-review', name: 'In Review', type: 'started' },
+        'Approved'
+      );
+
+      await expect(moveIssue(issueKey, 'Approved', { fetch: fakeFetch, apiKey: 'test-key' })).rejects.toThrow(
+        /Done|completed|Approved/i
+      );
+      expect(calls).toHaveLength(1);
+    });
+
+    it('skips without mutation when issue is already in the target state', async () => {
+      const { moveIssue } = await import(syncScriptPath);
+      const issueKey = key(77);
+      const { fakeFetch, calls } = makeMockFetch(
+        issueKey,
+        { id: 'state-review', name: 'In Review', type: 'started' },
+        'In Review'
+      );
+      const logSpy = vi.spyOn(console, 'log').mockImplementation(() => {});
+
+      try {
+        await moveIssue(issueKey, 'In Review', { fetch: fakeFetch, apiKey: 'test-key' });
+        expect(calls).toHaveLength(1);
+        expect(logSpy).toHaveBeenCalledWith(`Skipped ${issueKey}: already In Review`);
+      } finally {
+        logSpy.mockRestore();
+      }
+    });
   });
 });
 

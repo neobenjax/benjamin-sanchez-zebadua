@@ -265,7 +265,7 @@ describe('planMoves', () => {
     });
   });
 
-  it('moves keys to Approved on approved pull_request_review submission and returns null for non-approved reviews', async () => {
+  it('moves keys to In Review on approved pull_request_review submission and returns null for non-approved reviews', async () => {
     const { planMoves } = await import(scriptPath);
 
     expect(
@@ -277,7 +277,7 @@ describe('planMoves', () => {
         action: 'submitted',
         reviewState: 'approved',
       })
-    ).toEqual({ state: 'Approved', keys: [key(12)] });
+    ).toEqual({ state: 'In Review', keys: [key(12)] });
 
     for (const reviewState of ['commented', 'changes_requested', 'dismissed']) {
       expect(
@@ -800,6 +800,26 @@ describe('scripts/linear-sync-pr.mjs CLI', () => {
 
     expect(res.status).toBe(0);
     expect(res.stdout).toContain(`${key(64)} -> In Review`);
+    expect(res.stdout).not.toContain('<- ATTACH');
+  });
+
+  it('prints In Review (not Approved) on approved pull_request_review in --dry-run', () => {
+    const res = spawnSync(process.execPath, [scriptPath, '--dry-run'], {
+      cwd: root,
+      env: makeEnv({
+        PR_TITLE: `feat: ${key(68)}`,
+        PR_BRANCH: 'feat/approved-review',
+        PR_BODY: '',
+        PR_EVENT: 'pull_request_review',
+        PR_ACTION: 'submitted',
+        PR_REVIEW_STATE: 'approved',
+      }),
+      encoding: 'utf8',
+    });
+
+    expect(res.status).toBe(0);
+    expect(res.stdout).toContain(`${key(68)} -> In Review`);
+    expect(res.stdout).not.toContain('Approved');
     expect(res.stdout).not.toContain('<- ATTACH');
   });
 
