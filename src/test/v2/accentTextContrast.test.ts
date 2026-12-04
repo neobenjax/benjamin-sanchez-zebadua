@@ -74,4 +74,17 @@ describe('v2.css --accent-text contract', () => {
     }
     expect(offenders).toEqual([]);
   });
+
+  it('pins .v2-project-meta to grid-column 3 at min-width: 64rem without changing mobile single-column layout', () => {
+    const desktopBlock = /@media\s*\(min-width:\s*64rem\)\s*\{[^}]*\.v2-project\s*\{[^}]*\}[^}]*\}/.exec(v2Css);
+    expect(desktopBlock).not.toBeNull();
+    expect(desktopBlock![0]).toMatch(/\.v2-project-meta\s*\{[^}]*grid-column\s*:\s*3/);
+  });
+
+  it('uses a neutral --bg/--ink mix (not --accent) for .v2-boot-prompt so contrast holds on every theme', () => {
+    const promptRule = /\.v2-boot-prompt\s*\{([^}]*)\}/.exec(v2Css);
+    expect(promptRule).not.toBeNull();
+    expect(promptRule![1]).not.toMatch(/--accent/);
+    expect(promptRule![1]).toMatch(/color-mix\([^)]*var\(--bg\)[^)]*var\(--ink\)/);
+  });
 });

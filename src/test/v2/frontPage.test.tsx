@@ -1,7 +1,12 @@
-import { describe, it, expect } from 'vitest';
+import { describe, it, expect, vi, beforeEach } from 'vitest';
 import { render, screen, within } from '@testing-library/react';
 import { axe } from 'vitest-axe';
 import React from 'react';
+
+let mockPathname = '/';
+vi.mock('next/navigation', () => ({
+  usePathname: () => mockPathname,
+}));
 import { ThemeProvider } from '@/context/ThemeContext';
 import SiteNav from '@/components/v2/SiteNav';
 import Hero from '@/components/v2/Hero';
@@ -31,13 +36,39 @@ describe('content rules for the front page data', () => {
 });
 
 describe('SiteNav (SIDE-44)', () => {
-  it('shows the full name, the B mark and page links', () => {
+  beforeEach(() => {
+    mockPathname = '/';
+  });
+
+  it('shows the full name, the B mark, exact route links, no front-page anchors, and Feeling Lucky (T301)', () => {
     render(<ThemeProvider><SiteNav /></ThemeProvider>);
     const nav = screen.getByRole('navigation', { name: /main/i });
     expect(within(nav).getByRole('link', { name: /benjamin sanchez zebadua.*home/i })).toHaveAttribute('href', '/');
     expect(nav.querySelector('svg[data-mark="b"]')).not.toBeNull();
-    for (const [name, href] of [['Projects', '/#projects'], ['Writing', '/#writing'], ['Personalize', '/theme-personalize']]) {
-      expect(within(nav).getByRole('link', { name })).toHaveAttribute('href', href);
+
+    const list = within(nav).getByRole('list');
+    const navLinks = within(list).getAllByRole('link');
+    expect(navLinks.map((a) => [a.textContent?.trim(), a.getAttribute('href')])).toEqual([
+      ['Projects', '/projects'],
+      ['Articles', '/articles'],
+      ['Experience', '/experience'],
+      ['About', '/about'],
+    ]);
+    for (const a of within(nav).getAllByRole('link')) {
+      expect(a.getAttribute('href') ?? '').not.toMatch(/^\/#/);
+    }
+    expect(within(nav).queryByRole('link', { name: /^writing$/i })).toBeNull();
+    expect(within(nav).queryByRole('link', { name: /^personalize$/i })).toBeNull();
+    expect(within(nav).getByRole('button', { name: /feeling lucky/i })).toBeInTheDocument();
+  });
+
+  it('sets aria-current="page" only on the link matching the active pathname (FR-004)', () => {
+    mockPathname = '/projects';
+    render(<ThemeProvider><SiteNav /></ThemeProvider>);
+    const nav = screen.getByRole('navigation', { name: /main/i });
+    expect(within(nav).getByRole('link', { name: 'Projects' })).toHaveAttribute('aria-current', 'page');
+    for (const label of ['Articles', 'Experience', 'About']) {
+      expect(within(nav).getByRole('link', { name: label })).not.toHaveAttribute('aria-current');
     }
   });
 });
@@ -99,6 +130,24 @@ describe('ProjectIndex (SIDE-47)', () => {
       expect(within(screen.getByTestId(`project-${p.id}`)).getByText(/draft/i)).toBeInTheDocument();
     }
   });
+
+  it('keeps one .v2-project-meta per row and omits draft why paragraphs in production', () => {
+    const prevEnv = process.env.VERCEL_ENV;
+    process.env.VERCEL_ENV = 'production';
+    try {
+      const { container } = render(<ProjectIndex />);
+      const items = screen.getAllByRole('listitem');
+      expect(items).toHaveLength(TOP_PROJECTS.length);
+      expect(container.querySelectorAll('.v2-project-meta')).toHaveLength(TOP_PROJECTS.length);
+      for (const p of TOP_PROJECTS.filter((proj) => proj.whyDraft)) {
+        const row = screen.getByTestId(`project-${p.id}`);
+        expect(row.querySelector('.v2-project-why')).toBeNull();
+      }
+    } finally {
+      if (prevEnv === undefined) delete process.env.VERCEL_ENV;
+      else process.env.VERCEL_ENV = prevEnv;
+    }
+  });
 });
 
 describe('LatestWriting (SIDE-48)', () => {
@@ -133,7 +182,7 @@ describe('SiteFooter (SIDE-49)', () => {
     expect(within(f).getAllByRole('link').length).toBeLessThanOrEqual(5);
   });
 
-  it('shows the 2026 notice and approved end quote, with no version or engine claims (T305)', () => {
+  it('shows the 2026 notice, approved end quote, Personalize link, and no version or engine claims (T305)', () => {
     render(<SiteFooter />);
     const f = screen.getByRole('contentinfo');
     const text = f.textContent ?? '';
@@ -141,6 +190,7 @@ describe('SiteFooter (SIDE-49)', () => {
     expect(text).toContain('Found it. Built it. Shipped.');
     expect(text).not.toContain('Built step-by-step, in public.');
     expect(text).not.toMatch(/v1\.0|\bversion\b|\bengine\b/i);
+    expect(within(f).getByRole('link', { name: /personalize/i })).toHaveAttribute('href', '/theme-personalize');
     expect(within(f).getAllByRole('link').length).toBeLessThanOrEqual(5);
   });
 });
