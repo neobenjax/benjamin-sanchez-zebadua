@@ -38,7 +38,7 @@ The CI `build` job is shared with the `e2e` job, which asserts the draft "why" l
 
 ## Regression proof
 
-Measured on CI against the references above (run `47437034445`). A throwaway branch off the reference commit reverted the footer quote to "Built step-by-step, in public." and removed the headline accent (`.v2-h1-b` uses `--ink`), both in one commit. CI was dispatched on it (run `47434751690`, 2026-12-04), and the branch and run were deleted afterwards. Desktop / mobile:
+Measured on CI against the references above (run `47437034445`). A throwaway branch off `b3a0ad2` (the commit that added these references) reverted the footer quote to "Built step-by-step, in public." and removed the headline accent (`.v2-h1-b` uses `--ink`), both in one commit. CI was dispatched on it (run `47437426889`, 2026-12-04), and the branch and run were deleted afterwards. Desktop / mobile:
 
 | Capture | Mismatch | Result |
 |---|---|---|
@@ -46,4 +46,4 @@ Measured on CI against the references above (run `47437034445`). A throwaway bra
 | `home-fold` (headline accent) | 0.683% / 0.737% | FAIL |
 | `home-footer` (footer quote) | 0.515% / 0.868% | FAIL |
 
-The gate step exited 1, and Gate 1 and Gate 3 stayed clean. Every capture is well above `maxDiff: 0.08`. The baseline is the green run on `c3b7da6` (run `47434725752`). Each crop catches its own regression: the fold crop sees the headline and the footer crop sees the quote, while the full-page share of a footer-only change stays small (0.012% / 0.028% in the earlier local measurement).
+The gate step exited 1, and Gate 1 and Gate 3 stayed clean. Every capture is well above `maxDiff: 0.08`. The baseline is the green run on `b3a0ad2` (run `47437433627`). The numbers match the previous round (run `47434751690`) exactly, because the tab-order fix only moved the mobile nav. Each crop catches its own regression: the fold crop sees the headline and the footer crop sees the quote, while the full-page share of a footer-only change stays small (0.012% / 0.028% in the earlier local measurement).
