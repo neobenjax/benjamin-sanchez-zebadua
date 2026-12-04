@@ -5,9 +5,11 @@ Run locally on the box with eval-tools-for-agents at `8ccb3e1` (v0.1.0), `pnpm b
 | Route | Viewport | Gate 1 fails | Gate 3 fails | Main causes |
 |---|---|---|---|---|
 | / | 1440x900 | 9 | 0 | shields.io badge `<img>`s aborted by the fail-closed network allowlist (broken image); `/_vercel/insights/script.js` 404 outside Vercel (console + network error); SVG icon path overlaps |
-| / | 390x844 | 23 | 0 | the above plus overflow |
-| /theme-personalize | 1440x900 | 31 | 1 | clipped headings (`h1` "Design System Engine", `h2`), many SVG icon path overlaps |
-| /theme-personalize | 390x844 | 100 | 1 | table and button overflow past 390px, plus the above |
+| / | 390x844 | 23 | 0 | the above plus mobile overflow (a section 445px wide in a 390px screen) |
+| /theme-personalize | 1440x900 | 31 | 1 | clipped headings (`h1` "Design System Engine", `h2`), clipped-text warnings, many SVG icon path overlaps |
+| /theme-personalize | 390x844 | 100 | 1 | table and button overflow past 390px, clipped-text warnings, plus the above |
+
+Additional v1 note (2026-12-04): `/insights` also reported clipped-text warnings in Gate 1 alongside `/theme-personalize`.
 
 Takeaways for v2 (inputs to M1 stories):
 
