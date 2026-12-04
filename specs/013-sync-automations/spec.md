@@ -57,7 +57,7 @@ Documented contract (paths, schema, PR template) for the bot owners; CI validate
 
 As Benjamin, the site owner, I want PRs that mention SIDE-xx to move the story status, so that Linear reflects real progress.
 
-linear-sync.yml with the LINEAR_API_KEY secret: opened -> In Review, approved -> Approved, merged -> Done. The secret is read into a step-level `env:` value and checked inside the script (print a notice and exit 0 when it is empty). Do not put `secrets.*` in a job-level `if:`: GitHub rejects that expression, so the workflow fails before it starts with zero jobs (this is what happens in eval-tools today).
+linear-sync.yml with the LINEAR_API_KEY secret: opened/reopened (non-draft) and ready_for_review -> In Review, approved -> Approved, merged -> Done. The workflow checks out the PR base commit (`persist-credentials: false`) so it always runs the base branch's script (skipping cleanly if the script does not yet exist there). Bare `SIDE-<n>` keys are trusted in the PR title and branch; in the PR body, keys count only after a linking word (`close`/`closes`/`closed`, `fix`/`fixes`/`fixed`, `resolve`/`resolves`/`resolved`). The secret is read into a step-level `env:` value and checked inside the script (print a notice and exit 0 when it is empty). Do not put `secrets.*` in a job-level `if:`: GitHub rejects that expression, so the workflow fails before it starts with zero jobs (this is what happens in eval-tools today).
 
 **Independent Test**: Dry-run mode test of the script.
 

@@ -1,34 +1,43 @@
 'use client';
 import { useEffect, useRef, useState } from 'react';
 import { useTheme } from '@/context/ThemeContext';
+import { formatThemeAnnouncement } from '@/lib/feelingLucky';
 
 /** Feeling Lucky v2 (SIDE-43): new palette + new font pairing, with a wipe and reset. */
 export default function LuckyButton() {
-  const { feelingLucky, hasSessionTheme, resetToDefaultTheme, activePresetId, savedPresets } = useTheme();
+  const { feelingLucky, hasSessionTheme, resetToDefaultTheme, activePresetId, typography, savedPresets } = useTheme();
   const [announcement, setAnnouncement] = useState('');
-  const pendingLuckyRef = useRef(false);
+  const pendingAnnounceRef = useRef(false);
+  const luckyBtnRef = useRef<HTMLButtonElement>(null);
 
   useEffect(() => {
-    if (!pendingLuckyRef.current) return;
-    pendingLuckyRef.current = false;
-    const name = savedPresets.find((p) => p.id === activePresetId)?.name ?? activePresetId;
-    setAnnouncement(`Theme: ${name}`);
-  }, [activePresetId, savedPresets]);
+    if (!pendingAnnounceRef.current) return;
+    pendingAnnounceRef.current = false;
+    const preset = savedPresets.find((p) => p.id === activePresetId);
+    const labelSource = preset?.name || activePresetId;
+    setAnnouncement(formatThemeAnnouncement(labelSource, typography.pairing));
+  }, [activePresetId, typography.pairing, savedPresets]);
 
   const handleLucky = () => {
-    pendingLuckyRef.current = true;
-    void feelingLucky();
+    const alreadyPending = pendingAnnounceRef.current;
+    pendingAnnounceRef.current = true;
+    void feelingLucky().then((ran) => {
+      if (!ran && !alreadyPending) {
+        pendingAnnounceRef.current = false;
+      }
+    });
   };
 
   const handleReset = () => {
-    pendingLuckyRef.current = false;
+    pendingAnnounceRef.current = true;
     resetToDefaultTheme();
-    setAnnouncement('Theme: Signal Paper (default)');
+    luckyBtnRef.current?.focus();
   };
 
   return (
     <div className="v2-lucky-group">
       <button
+        ref={luckyBtnRef}
         type="button"
         className="v2-lucky"
         onClick={handleLucky}

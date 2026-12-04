@@ -180,4 +180,54 @@ describe('Feeling Lucky session-only storage (T604 / us-007-ac3)', () => {
       (document as unknown as Record<string, unknown>).startViewTransition = origSvt;
     }
   });
+
+  it('clears the in-flight guard after ~1.5 s if ViewTransition.finished never settles', async () => {
+    vi.useFakeTimers();
+    window.matchMedia = vi.fn().mockImplementation(() => ({
+      matches: false,
+      media: '',
+      addEventListener: vi.fn(),
+      removeEventListener: vi.fn(),
+    })) as never;
+
+    const startViewTransition = vi.fn((cb: () => void) => {
+      cb();
+      return { finished: new Promise<void>(() => {}) };
+    });
+    const origSvt = (document as unknown as Record<string, unknown>).startViewTransition;
+    (document as unknown as Record<string, unknown>).startViewTransition = startViewTransition;
+
+    try {
+      const fnRef: { current: (() => Promise<void>) | undefined } = { current: undefined };
+      render(
+        <ThemeProvider>
+          <Harness
+            onReady={(fn) => {
+              fnRef.current = fn;
+            }}
+          />
+        </ThemeProvider>,
+      );
+
+      expect(typeof fnRef.current).toBe('function');
+
+      act(() => {
+        void fnRef.current!();
+        void fnRef.current!();
+      });
+      expect(startViewTransition).toHaveBeenCalledTimes(1);
+
+      await act(async () => {
+        vi.advanceTimersByTime(1600);
+      });
+
+      act(() => {
+        void fnRef.current!();
+      });
+      expect(startViewTransition).toHaveBeenCalledTimes(2);
+    } finally {
+      vi.useRealTimers();
+      (document as unknown as Record<string, unknown>).startViewTransition = origSvt;
+    }
+  });
 });

@@ -103,8 +103,8 @@ export interface ThemeContextType {
   /** v2 typography (SIDE-42) */
   typography: ThemeTypography;
   setTypography: (t: ThemeTypography) => void;
-  /** v2 Feeling Lucky (SIDE-43): session-only palette + font pairing with a wipe */
-  feelingLucky: () => Promise<void>;
+  /** v2 Feeling Lucky (SIDE-43): session-only palette + font pairing with a wipe; returns false if skipped while in-flight */
+  feelingLucky: () => Promise<boolean>;
   /** True when a session-only Feeling Lucky theme is currently active */
   hasSessionTheme: boolean;
   /** Clears the session-only theme and restores the default/saved theme */
@@ -147,6 +147,7 @@ export function ThemeProvider({ children }: { children: React.ReactNode }) {
   const [typography, setTypographyState] = useState<ThemeTypography>(DEFAULT_TYPOGRAPHY);
   const typographyRef = useRef<ThemeTypography>(DEFAULT_TYPOGRAPHY);
   const luckyInFlightRef = useRef<boolean>(false);
+  const transitionGenRef = useRef<number>(0);
   const [saveNotice, setSaveNotice] = useState<string | null>(null);
   const [hasSessionTheme, setHasSessionTheme] = useState<boolean>(false);
 
@@ -516,14 +517,17 @@ export function ThemeProvider({ children }: { children: React.ReactNode }) {
     saveConfig(tokens, activePresetId, primarySeedColor, false);
   };
 
-  const feelingLucky = async () => {
-    if (luckyInFlightRef.current) return;
+  const feelingLucky = async (): Promise<boolean> => {
+    if (luckyInFlightRef.current) return false;
     luckyInFlightRef.current = true;
+    const gen = ++transitionGenRef.current;
+    let guardTimer: ReturnType<typeof setTimeout> | undefined;
     try {
       const { preset, pairing } = pickLucky(savedPresets, activePresetId, typographyRef.current.pairing);
       const nextTypography = { ...resolveTypography(preset.id, preset.typography), pairing };
       const seedColor = preset.primarySeed || preset.tokens.accent;
-      await runWithWipe(() => {
+      const wipePromise = runWithWipe(() => {
+        if (gen !== transitionGenRef.current) return;
         applyTypographyToDOM(nextTypography);
         setActivePresetId(preset.id);
         setIsDraft(false);
@@ -543,12 +547,22 @@ export function ThemeProvider({ children }: { children: React.ReactNode }) {
         }
         setHasSessionTheme(true);
       });
+      const timeoutPromise = new Promise<void>((resolve) => {
+        guardTimer = setTimeout(resolve, 1500);
+      });
+      await Promise.race([wipePromise, timeoutPromise]);
+      return true;
     } finally {
-      luckyInFlightRef.current = false;
+      if (guardTimer !== undefined) clearTimeout(guardTimer);
+      if (gen === transitionGenRef.current) {
+        luckyInFlightRef.current = false;
+      }
     }
   };
 
   const resetToDefaultTheme = () => {
+    transitionGenRef.current += 1;
+    luckyInFlightRef.current = false;
     try {
       window.sessionStorage.removeItem(STORAGE_KEY);
     } catch {
@@ -556,7 +570,7 @@ export function ThemeProvider({ children }: { children: React.ReactNode }) {
     }
     setHasSessionTheme(false);
     const defaultPreset =
-      savedPresets.find((p) => p.id === 'signal-paper') ?? DEFAULT_FINTECH_MIDNIGHT;
+      savedPresets.find((p) => p.id === 'signal-paper') ?? DEFAULT_SIGNAL_PAPER;
     applyPreset(defaultPreset, false);
   };
 
