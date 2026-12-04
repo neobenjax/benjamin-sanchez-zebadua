@@ -23,7 +23,28 @@ else if (mode === 'infra-report') { report({ passed: false, error: { message: "b
 else if (mode === 'infra-string') { report({ passed: false, error: 'page.goto: net::ERR_CONNECTION_REFUSED at http://127.0.0.1:1/' }); process.exit(1); }
 else if (mode === 'crash') { process.stderr.write('TypeError: boom\\n    at gate.mjs:1'); process.exit(7); }
 else if (mode === 'null-json') { process.stdout.write('null'); }
+else if (mode === 'array-json') { process.stdout.write('[]'); }
 else if (mode === 'missing-passed') { process.stdout.write(JSON.stringify({ findings: [], gates: {}, error: null })); }
+else if (mode === 'passed-with-error') { report({ passed: true, error: { message: 'x' } }); }
+else if (mode === 'gate2-regression') {
+  report({
+    passed: false,
+    findings: [{ gate: 'gate2', severity: 'fail', id: 'visual-diff' }],
+    gates: { gate2: { mismatchPct: 0.17 } },
+  });
+}
+else if (mode === 'dim-mismatch') {
+  report({
+    passed: false,
+    findings: [{ gate: 'gate2', severity: 'fail', id: 'dimension-mismatch' }],
+    gates: {
+      gate2: {
+        mismatchPct: null,
+        error: 'Dimension mismatch: Reference is 1440x3690, Actual is 1440x3698. Recapture reference.',
+      },
+    },
+  });
+}
 else if (mode === 'fail-match') {
   const match = process.env.FAKE_MATCH || '';
   if (match && process.argv.join(' ').includes(match)) {
@@ -113,8 +134,7 @@ describe.skipIf(process.platform === 'win32')('scripts/pixel-gate/run.mjs', () =
 
   it('reports a gate-reported infra error readably and exits non-zero in report-only mode', () => {
     const r = run({ FAKE_MODE: 'infra-report' });
-    expect(r.code).not.toBe(0);
-    expect(r.code).not.toBe(1);
+    expect(r.code).toBe(2);
     expect(r.summary).toMatch(/infrastructure error/i);
     expect(r.summary).toContain("Executable doesn't exist");
     expect(r.summary).not.toContain('[object Object]');
@@ -123,21 +143,21 @@ describe.skipIf(process.platform === 'win32')('scripts/pixel-gate/run.mjs', () =
 
   it('treats an unreachable site (string error) as an infra error', () => {
     const r = run({ FAKE_MODE: 'infra-string' });
-    expect(r.code).not.toBe(0);
+    expect(r.code).toBe(2);
     expect(r.summary).toContain('ERR_CONNECTION_REFUSED');
     expect(r.summary).not.toContain('[object Object]');
   });
 
   it('treats a gate crash (no JSON on stdout) as an infra error and shows stderr', () => {
     const r = run({ FAKE_MODE: 'crash' });
-    expect(r.code).not.toBe(0);
+    expect(r.code).toBe(2);
     expect(r.summary).toContain('TypeError: boom');
     expect(r.summary).toMatch(/exit code 7/);
   });
 
   it('treats a missing gate binary as an infra error with a clear message', () => {
     const r = run({ PIXEL_GATE_BIN: path.join(tmp, 'does-not-exist') });
-    expect(r.code).not.toBe(0);
+    expect(r.code).toBe(2);
     expect(r.summary).toMatch(/not found/i);
   });
 
@@ -148,7 +168,7 @@ describe.skipIf(process.platform === 'win32')('scripts/pixel-gate/run.mjs', () =
       FAKE_BIN.replace("const mode = process.env.FAKE_MODE || 'pass';", "const mode = process.argv.join(' ').includes('/other') ? 'infra-report' : 'page-fail';")
     );
     const r = run();
-    expect(r.code).not.toBe(0);
+    expect(r.code).toBe(2);
     expect(r.summary).toMatch(/\| home \| desktop \| FAIL/);
     expect(r.summary).toMatch(/\| other \| desktop \| INFRA ERROR/);
   });
@@ -244,5 +264,90 @@ describe.skipIf(process.platform === 'win32')('scripts/pixel-gate/run.mjs', () =
     expect(r.code).toBe(2);
     expect(r.summary).toMatch(/INFRA ERROR/);
     expect(r.summary).toMatch(/timed? ?out/i);
+  });
+
+  it('treats a JSON array report as an infra error with exit 2', () => {
+    const r = run({ FAKE_MODE: 'array-json' });
+    expect(r.code).toBe(2);
+    expect(r.summary).toMatch(/INFRA ERROR/);
+    expect(r.summary).toMatch(/infrastructure error/i);
+  });
+
+  it('treats { passed: true, error: { message } } as an infra error with exit 2', () => {
+    const r = run({ FAKE_MODE: 'passed-with-error' });
+    expect(r.code).toBe(2);
+    expect(r.summary).toMatch(/INFRA ERROR/);
+    expect(r.summary).toContain('x');
+  });
+
+  it('lets route.fullPage false omit --full-page while other routes keep it', () => {
+    writeConfig({
+      fullPage: true,
+      routes: [
+        { id: 'home', path: '/?pg=1' },
+        { id: 'home-fold', path: '/?pg=1', fullPage: false },
+      ],
+    });
+    const r = run({ FAKE_MODE: 'pass' });
+    expect(r.code).toBe(0);
+    const calls = fs.readFileSync(argsLog, 'utf8').trim().split('\n').map((l) => JSON.parse(l));
+    expect(calls[0]).toContain('--full-page');
+    expect(calls[1]).not.toContain('--full-page');
+  });
+
+  it('passes --selector when route.selector is set and omits it otherwise', () => {
+    writeConfig({
+      fullPage: true,
+      routes: [
+        { id: 'home', path: '/?pg=1' },
+        { id: 'home-footer', path: '/?pg=1', selector: 'footer' },
+      ],
+    });
+    const r = run({ FAKE_MODE: 'pass' });
+    expect(r.code).toBe(0);
+    const calls = fs.readFileSync(argsLog, 'utf8').trim().split('\n').map((l) => JSON.parse(l));
+    expect(calls[0]).not.toContain('--selector');
+    expect(calls[1][calls[1].indexOf('--selector') + 1]).toBe('footer');
+  });
+
+  it('passes route.maxDiff when set and falls back to global maxDiff', () => {
+    writeConfig({
+      maxDiff: 0.08,
+      routes: [
+        { id: 'home', path: '/?pg=1', blocking: true },
+        { id: 'other', path: '/other', blocking: false, maxDiff: 0.5 },
+      ],
+    });
+    const r = run({ FAKE_MODE: 'pass' });
+    expect(r.code).toBe(0);
+    const calls = fs.readFileSync(argsLog, 'utf8').trim().split('\n').map((l) => JSON.parse(l));
+    expect(calls[0][calls[0].indexOf('--max-diff') + 1]).toBe('0.08');
+    expect(calls[1][calls[1].indexOf('--max-diff') + 1]).toBe('0.5');
+  });
+
+  it('exits 1 on a known gate2 mismatch regression on a blocking route when PIXEL_GATE_BLOCKING=1', () => {
+    writeConfig({
+      maxDiff: 0.08,
+      routes: [{ id: 'home-fold', path: '/?pg=1', fullPage: false, blocking: true }],
+    });
+    const refDir = path.join(tmp, 'pixel-gate', 'references', 'home-fold');
+    fs.mkdirSync(refDir, { recursive: true });
+    fs.writeFileSync(path.join(refDir, 'desktop.png'), 'stub');
+    const r = run({ FAKE_MODE: 'gate2-regression', PIXEL_GATE_BLOCKING: '1' });
+    expect(r.code).toBe(1);
+    expect(r.summary).toMatch(/\| home-fold \| desktop \| FAIL \|.*0\.17%/);
+  });
+
+  it('renders a Gate 2 dimension mismatch as "size changed WxH -> WxH", never "n/a%"', () => {
+    writeConfig({
+      routes: [{ id: 'home', path: '/?pg=1', blocking: true }],
+    });
+    const refDir = path.join(tmp, 'pixel-gate', 'references', 'home');
+    fs.mkdirSync(refDir, { recursive: true });
+    fs.writeFileSync(path.join(refDir, 'desktop.png'), 'stub');
+    const r = run({ FAKE_MODE: 'dim-mismatch', PIXEL_GATE_BLOCKING: '1' });
+    expect(r.code).toBe(1);
+    expect(r.summary).toContain('size changed 1440x3690 -> 1440x3698');
+    expect(r.summary).not.toContain('n/a%');
   });
 });

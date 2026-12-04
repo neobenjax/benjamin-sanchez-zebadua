@@ -6,11 +6,22 @@ import path from 'node:path';
 const root = path.resolve(import.meta.dirname, '../..');
 const ci = fs.readFileSync(path.join(root, '.github/workflows/ci.yml'), 'utf8');
 const pkg = JSON.parse(fs.readFileSync(path.join(root, 'package.json'), 'utf8'));
+const pgConfig = JSON.parse(fs.readFileSync(path.join(root, 'pixel-gate/pixel-gate.config.json'), 'utf8'));
+const runScript = fs.readFileSync(path.join(root, 'scripts/pixel-gate/run.mjs'), 'utf8');
+
+function getJobBlocks(workflow) {
+  const jobsSection = workflow.split(/^jobs:\s*$/m)[1] ?? '';
+  return jobsSection.split(/^  (?=[a-z0-9-]+:\s*$)/m).filter((b) => /^[a-z0-9-]+:/m.test(b));
+}
+
+function getRunGatesStep(workflow) {
+  const gateJob = getJobBlocks(workflow).find((b) => /^pixel-gate:/m.test(b)) ?? '';
+  const steps = gateJob.split(/^      - /m).slice(1);
+  return steps.find((s) => /^name:\s*Run gates/im.test(s));
+}
 
 function getPixelGateBlocking(workflow) {
-  const jobsSection = workflow.split(/^jobs:\s*$/m)[1] ?? '';
-  const jobBlocks = jobsSection.split(/^  (?=[a-z0-9-]+:\s*$)/m).filter((b) => /^[a-z0-9-]+:/m.test(b));
-  const gateJob = jobBlocks.find((b) => /^pixel-gate:/m.test(b)) ?? '';
+  const gateJob = getJobBlocks(workflow).find((b) => /^pixel-gate:/m.test(b)) ?? '';
   const jobVal = /PIXEL_GATE_BLOCKING:\s*['"]?([01])['"]?/.exec(gateJob)?.[1];
   if (jobVal) return jobVal;
   return /PIXEL_GATE_BLOCKING:\s*['"]?([01])['"]?/.exec(workflow)?.[1];
@@ -59,13 +70,37 @@ describe('.github/workflows/ci.yml supply-chain pins', () => {
   });
 
   it('sets timeout-minutes on the Run gates step', () => {
-    const jobsSection = ci.split(/^jobs:\s*$/m)[1] ?? '';
-    const jobBlocks = jobsSection.split(/^  (?=[a-z0-9-]+:\s*$)/m).filter((b) => /^[a-z0-9-]+:/m.test(b));
-    const gateJob = jobBlocks.find((b) => /^pixel-gate:/m.test(b)) ?? '';
-    const steps = gateJob.split(/^      - /m).slice(1);
-    const runGatesStep = steps.find((s) => /^name:\s*Run gates/im.test(s));
+    const runGatesStep = getRunGatesStep(ci);
     expect(runGatesStep, 'Run gates step not found').toBeDefined();
     expect(runGatesStep).toMatch(/^\s+timeout-minutes:\s*[1-9]\d*\s*$/m);
+  });
+
+  it('sets PIXEL_GATE_TIMEOUT_MS <= 90000 on the Run gates step', () => {
+    const runGatesStep = getRunGatesStep(ci) ?? '';
+    const match = /PIXEL_GATE_TIMEOUT_MS:\s*['"]?(\d+)['"]?/.exec(runGatesStep);
+    expect(match, 'Run gates step missing PIXEL_GATE_TIMEOUT_MS').not.toBeNull();
+    const timeoutMs = Number(match[1]);
+    expect(timeoutMs).toBeGreaterThan(0);
+    expect(timeoutMs).toBeLessThanOrEqual(90_000);
+  });
+
+  it('nests timeouts cleanly: routes x viewports x per-call < step timeout < job timeout', () => {
+    const gateJob = getJobBlocks(ci).find((b) => /^pixel-gate:/m.test(b)) ?? '';
+    const jobTimeoutMin = Number(/^    timeout-minutes:\s*(\d+)\s*$/m.exec(gateJob)?.[1]);
+    const runGatesStep = getRunGatesStep(ci) ?? '';
+    const stepTimeoutMin = Number(/^\s+timeout-minutes:\s*(\d+)\s*$/m.exec(runGatesStep)?.[1]);
+
+    const stepPerCall = /PIXEL_GATE_TIMEOUT_MS:\s*['"]?(\d+)['"]?/.exec(runGatesStep)?.[1];
+    const defaultPerCall = /timeoutMs\s*=.*:\s*([\d_]+)/.exec(runScript)?.[1]?.replace(/_/g, '');
+    const perCallMs = Number(stepPerCall ?? defaultPerCall);
+
+    expect(perCallMs).toBeGreaterThan(0);
+    expect(stepTimeoutMin).toBeGreaterThan(0);
+    expect(jobTimeoutMin).toBeGreaterThan(0);
+
+    const worstCaseMs = pgConfig.routes.length * pgConfig.viewports.length * perCallMs;
+    expect(worstCaseMs).toBeLessThan(stepTimeoutMin * 60_000);
+    expect(stepTimeoutMin).toBeLessThan(jobTimeoutMin);
   });
 
   it('uses one Playwright version for the site and the gate', () => {

@@ -12,7 +12,8 @@ describe('pixel-gate.config.json', () => {
     const list = /const ROUTES = \[([^\]]*)\]/.exec(spec)?.[1] ?? '';
     const e2eRoutes = [...list.matchAll(/'([^']+)'/g)].map((m) => m[1]);
     expect(e2eRoutes.length).toBeGreaterThan(0);
-    expect(cfg.routes.map((r) => r.path.split('?')[0]).sort()).toEqual([...e2eRoutes].sort());
+    // Compare the set of query-stripped paths because multiple blocking routes (home, home-fold, home-footer) share '/'.
+    expect([...new Set(cfg.routes.map((r) => r.path.split('?')[0]))].sort()).toEqual([...new Set(e2eRoutes)].sort());
   });
 
   it('captures the home route with the deterministic ?pg=1 query string', () => {
@@ -45,11 +46,52 @@ describe('pixel-gate.config.json', () => {
   });
 
   it('keeps every non-home route non-blocking', () => {
-    const others = cfg.routes.filter((r) => r.id !== 'home');
+    const homeIds = new Set(['home', 'home-fold', 'home-footer']);
+    const others = cfg.routes.filter((r) => !homeIds.has(r.id));
     expect(others.length).toBeGreaterThan(0);
     for (const route of others) {
       expect(route.blocking, route.id).toBe(false);
     }
+  });
+
+  it('gates home, home-fold, and home-footer as blocking routes on /?pg=1', () => {
+    for (const id of ['home', 'home-fold', 'home-footer']) {
+      const route = cfg.routes.find((r) => r.id === id);
+      expect(route, `missing route "${id}"`).toBeDefined();
+      expect(route.blocking, id).toBe(true);
+      expect(route.path, id).toBe('/?pg=1');
+    }
+    const fold = cfg.routes.find((r) => r.id === 'home-fold');
+    expect(fold?.fullPage).toBe(false);
+    const footer = cfg.routes.find((r) => r.id === 'home-footer');
+    expect(footer?.selector).toBe('footer');
+  });
+
+  it('sets global maxDiff <= 0.1 so real home regressions cannot slip through', () => {
+    expect(typeof cfg.maxDiff).toBe('number');
+    expect(cfg.maxDiff).toBeGreaterThan(0);
+    expect(cfg.maxDiff).toBeLessThanOrEqual(0.1);
+  });
+
+  it('only uses route keys that scripts/pixel-gate/run.mjs reads', () => {
+    const allowed = new Set(['id', 'path', 'blocking', 'fullPage', 'selector', 'maxDiff', 'masks']);
+    for (const route of cfg.routes) {
+      for (const key of Object.keys(route)) {
+        expect(allowed.has(key), `unexpected route key "${key}" on route "${route.id}"`).toBe(true);
+      }
+    }
+  });
+
+  it('documents reference provenance in docs/qa/pixel-gate-references.md', () => {
+    const docPath = path.join(root, 'docs/qa/pixel-gate-references.md');
+    expect(fs.existsSync(docPath), 'missing docs/qa/pixel-gate-references.md').toBe(true);
+    const doc = fs.readFileSync(docPath, 'utf8');
+    expect(doc).toMatch(/commit[^0-9a-f\n]*[0-9a-f]{7,40}/i);
+    expect(doc).toMatch(/ubuntu|linux/i);
+    expect(doc).toContain('159.0.8154.6');
+    expect(doc).toContain('1.65.1');
+    expect(doc).toContain('8ccb3e13ba038e085b826081332a78c4177ed739');
+    expect(doc).toMatch(/pixel-gate\b.*--url/i);
   });
 
   it('commits a reference PNG for every blocking route x viewport', () => {
