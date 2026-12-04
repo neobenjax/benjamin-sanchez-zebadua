@@ -36,6 +36,9 @@
   --space-1: 0.25rem; --space-2: 0.5rem; --space-3: 0.75rem; --space-4: 1rem;
   --space-5: 1.5rem; --space-6: 2rem; --space-7: 3rem; --space-8: 5rem;
   --radius-1: 2px; --radius-2: 6px; --radius-3: 12px;
+  --shadow-1: 0 1px 2px color-mix(in oklch, var(--ink) 8%, transparent);
+  --shadow-2: 0 4px 12px color-mix(in oklch, var(--ink) 12%, transparent);
+  --shadow-3: 0 12px 32px color-mix(in oklch, var(--ink) 18%, transparent);
   --ease-out: cubic-bezier(0.22, 1, 0.36, 1);
   --dur-1: 140ms; --dur-2: 180ms; --dur-3: 240ms; --dur-wipe: 620ms;
   --beat: 125ms;

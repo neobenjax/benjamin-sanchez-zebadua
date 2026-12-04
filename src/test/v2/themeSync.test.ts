@@ -1,13 +1,14 @@
 import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
-import { describe, it, expect, beforeAll, afterAll, afterEach, vi } from 'vitest';
+import { describe, it, expect, beforeAll, beforeEach, afterAll, afterEach, vi } from 'vitest';
 
 const repoRoot = process.cwd();
 
 describe('/api/theme/sync on Vercel (SIDE-42 / us-006-ac3)', () => {
   let tempDir: string;
   let POST: typeof import('@/app/api/theme/sync/route').POST;
+  let prevVercel: string | undefined;
 
   beforeAll(async () => {
     tempDir = fs.mkdtempSync(path.join(os.tmpdir(), 'theme-sync-'));
@@ -19,8 +20,16 @@ describe('/api/theme/sync on Vercel (SIDE-42 / us-006-ac3)', () => {
     POST = route.POST;
   });
 
+  beforeEach(() => {
+    prevVercel = process.env.VERCEL;
+  });
+
   afterEach(() => {
-    delete process.env.VERCEL;
+    if (prevVercel === undefined) {
+      delete process.env.VERCEL;
+    } else {
+      process.env.VERCEL = prevVercel;
+    }
   });
 
   afterAll(() => {

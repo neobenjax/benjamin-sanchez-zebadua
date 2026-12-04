@@ -34,6 +34,13 @@ describe('ThemeTuner typography panel and save notice (SIDE-42 / us-006-ac1)', (
     localStorage.clear();
     resetRootTypographyVars();
 
+    vi.spyOn(globalThis, 'fetch').mockResolvedValue(
+      new Response(JSON.stringify({ currentTheme: null, configThemes: [] }), {
+        status: 200,
+        headers: { 'Content-Type': 'application/json' },
+      }),
+    );
+
     if (typeof HTMLDialogElement !== 'undefined') {
       if (!HTMLDialogElement.prototype.showModal) {
         HTMLDialogElement.prototype.showModal = function showModal() {
@@ -152,5 +159,19 @@ describe('ThemeTuner typography panel and save notice (SIDE-42 / us-006-ac1)', (
     await waitFor(() => {
       expect(screen.getByText(readOnlyHint)).toBeInTheDocument();
     });
+  });
+
+  it('Typography preview card names the Signal pairing and not Inter/Playfair or Serif 48px', () => {
+    const { container } = render(
+      <ThemeProvider>
+        <ThemeTuner />
+      </ThemeProvider>
+    );
+
+    expect(container.textContent).toContain('Bricolage Grotesque');
+    expect(container.textContent).toContain('Public Sans');
+    expect(container.textContent).not.toContain('Inter & Playfair');
+    expect(container.textContent).not.toContain('Playfair Display');
+    expect(container.textContent).not.toContain('Serif 48px');
   });
 });
