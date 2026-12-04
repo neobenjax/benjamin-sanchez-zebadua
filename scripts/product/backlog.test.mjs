@@ -21,6 +21,16 @@ describe('product backlog integrity', () => {
     for (const c of s.ac) expect(c).toHaveLength(3);
   });
 
+  it('every spec header milestone matches the milestones of its stories', () => {
+    const bySpec = new Map();
+    for (const s of stories) bySpec.set(s.spec, new Set([...(bySpec.get(s.spec) ?? []), s.m]));
+    for (const [spec, ms] of bySpec) {
+      const text = fs.readFileSync(path.join(root, 'specs', spec, 'spec.md'), 'utf8');
+      const header = /\*\*Milestone\*\*: (\S+)/.exec(text)?.[1];
+      expect([spec, header]).toEqual([spec, [...ms].sort().join('/')]);
+    }
+  });
+
   it('renders the PO user-story template sections', () => {
     const md = renderIssue(stories[0]);
     for (const h of ['## User story', '## Description', '## Definition of Ready', '## Definition of Done', '## Acceptance criteria', '## Test notes', '## Links']) {
