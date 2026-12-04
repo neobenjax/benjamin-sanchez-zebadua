@@ -27,7 +27,7 @@ export const CONSOLE_LINES: ConsoleLine[] = [
     repo: 'Canadian-Open-Data-Agentic-Platform',
     kind: 'ok',
     text: 'ten pull requests reviewed and merged in one day while finishing the core',
-    source: 'https://github.com/neobenjax/Canadian-Open-Data-Agentic-Platform',
+    source: 'https://github.com/neobenjax/Canadian-Open-Data-Agentic-Platform/pulls?q=is%3Apr+is%3Amerged+merged%3A2026-12-04',
   },
   {
     repo: 'eval-tools-for-agents',
