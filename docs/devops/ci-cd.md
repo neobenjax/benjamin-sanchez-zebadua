@@ -26,7 +26,7 @@ Transitions:
 
 - PR opened or reopened (non-draft) or marked `ready_for_review` -> `In Review`
 - Review submitted with state `approved` -> `Approved`
-- PR closed and merged -> `Done`
+- PR closed and merged -> `Done` (and attaches the merged PR link via `PR_URL`, idempotently per issue and URL)
 
 If `LINEAR_API_KEY` is not set (for example on fork PRs), the script exits 0 and skips syncing. To preview planned transitions locally without an API key, run:
 
