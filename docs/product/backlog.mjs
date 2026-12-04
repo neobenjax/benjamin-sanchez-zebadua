@@ -193,7 +193,7 @@ export const stories = [
   { id: 'US-021', step: 'S5.3', m: 'M3', spec: '004-front-page-hero', pts: 2, prio: 3,
     title: 'CV button as a pluggable asset',
     asA: O, iWant: 'the CV button to read its file from one config entry', soThat: 'I can drop in a new master CV without code changes',
-    desc: 'site.config cv: { href, status }. While status is todo the button is hidden (or shows "CV coming soon" per Benjamin). The tailored Commissionaires CV is never published.',
+    desc: 'site.config cv: { href, status }. While status is todo the button is hidden (or shows "CV coming soon" per Benjamin). A CV tailored to one specific employer is never published.',
     ac: [['cv.status is todo', 'the hero renders', 'no CV download link is present'],
       ['cv.href points to a file in public/', 'the hero renders', 'the button downloads that file']],
     tests: 'RTL with both configs.' },
