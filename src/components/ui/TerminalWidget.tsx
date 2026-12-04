@@ -47,12 +47,17 @@ export default function TerminalWidget({
 
   const [currentLineIndex, setCurrentLineIndex] = useState(0);
   const [currentCharIndex, setCurrentCharIndex] = useState(0);
-  const [isCompleted, setIsCompleted] = useState(false);
+  const [finishedByTyping, setFinishedByTyping] = useState(false);
   const prefersReducedMotion = useSyncExternalStore(
     subscribeReducedMotion,
     getReducedMotion,
     () => false
   );
+
+  // A blank (or missing) line ends the animation early, like the original widget:
+  // derived during render so no setState runs inside the effect.
+  const hitBlankLine = currentLineIndex < activeLines.length && !activeLines[currentLineIndex];
+  const isCompleted = finishedByTyping || hitBlankLine;
 
   useEffect(() => {
     // Reduced motion renders every line statically (see JSX), so no timers run.
@@ -60,7 +65,7 @@ export default function TerminalWidget({
 
     if (isCompleted) {
       const resetTimer = setTimeout(() => {
-        setIsCompleted(false);
+        setFinishedByTyping(false);
         setCurrentLineIndex(0);
         setCurrentCharIndex(0);
       }, resetDelayMs);
@@ -84,7 +89,7 @@ export default function TerminalWidget({
           setCurrentLineIndex((prev) => prev + 1);
           setCurrentCharIndex(0);
         } else {
-          setIsCompleted(true);
+          setFinishedByTyping(true);
         }
       }, lineDelayMs);
 

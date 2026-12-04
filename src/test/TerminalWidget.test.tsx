@@ -91,7 +91,7 @@ describe('TerminalWidget', () => {
 
   it('plays again after a blank line ends the animation', () => {
     renderWidget(['aa', '', 'cc']);
-    advance(TYPING * 2 + LINE_DELAY + 20);
+    advance(TYPING * 2 + LINE_DELAY + 5);
     advance(RESET + 5);
     expect(rowTexts()).toHaveLength(1);
     expect(rowTexts()[0]!.length).toBeLessThan(2);
