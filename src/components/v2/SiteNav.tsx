@@ -2,14 +2,16 @@ import Link from 'next/link';
 import BMark from './BMark';
 import { SITE } from '@/data/site';
 import LuckyButton from './LuckyButton';
+import SiteNavLinks, { type NavLinkItem } from './SiteNavLinks';
 
-export const NAV_LINKS = [
-  { label: 'Projects', href: '/#projects' },
-  { label: 'Writing', href: '/#writing' },
-  { label: 'Personalize', href: '/theme-personalize' },
+export const NAV_LINKS: readonly NavLinkItem[] = [
+  { label: 'Projects', href: '/projects' },
+  { label: 'Articles', href: '/articles' },
+  { label: 'Experience', href: '/experience' },
+  { label: 'About', href: '/about' },
 ];
 
-/** SIDE-44. Experience and About links are added when those pages exist (M3). */
+/** SIDE-44: name-only wordmark + real route links (spec 003 FR-001, FR-002, D-038). */
 export default function SiteNav({ withLucky = true }: { withLucky?: boolean }) {
   return (
     <header className="v2 v2-nav">
@@ -19,13 +21,7 @@ export default function SiteNav({ withLucky = true }: { withLucky?: boolean }) {
           <BMark />
           <span className="v2-brand-name">{SITE.name}</span>
         </Link>
-        <ul className="v2-nav-links">
-          {NAV_LINKS.map((l) => (
-            <li key={l.href}>
-              <Link href={l.href}>{l.label}</Link>
-            </li>
-          ))}
-        </ul>
+        <SiteNavLinks links={NAV_LINKS} />
         {withLucky && <LuckyButton />}
       </nav>
       <span className="v2-progress" aria-hidden="true" />

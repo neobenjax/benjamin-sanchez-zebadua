@@ -5,6 +5,30 @@
 import type { ThemePreset } from '@/context/ThemeContext';
 import { FONT_PAIRINGS } from './tokens';
 
+/** Turn a preset name or slug (e.g. "apple-design-system", "lemon-1786256626478") into a human label. */
+export function formatThemeName(nameOrId: string): string {
+  const cleaned = nameOrId
+    .replace(/\s*\(default\)\s*$/i, '')
+    .replace(/-\d{10,}$/, '')
+    .replace(/[-_]+/g, ' ')
+    .trim();
+  if (!cleaned) return nameOrId;
+  return cleaned
+    .split(/\s+/)
+    .map((word) => (/[A-Z]/.test(word) ? word : word.charAt(0).toUpperCase() + word.slice(1)))
+    .join(' ');
+}
+
+export function formatPairingLabel(pairingId: string): string {
+  const found = FONT_PAIRINGS.find((p) => p.id === pairingId);
+  if (found) return found.label.split(' ')[0];
+  return pairingId.charAt(0).toUpperCase() + pairingId.slice(1);
+}
+
+export function formatThemeAnnouncement(nameOrId: string, pairingId: string): string {
+  return `Theme: ${formatThemeName(nameOrId)}, ${formatPairingLabel(pairingId)} fonts`;
+}
+
 export function pickLucky(
   presets: ThemePreset[],
   activePresetId: string,
