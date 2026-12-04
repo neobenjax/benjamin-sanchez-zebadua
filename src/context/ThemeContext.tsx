@@ -1,6 +1,6 @@
 'use client';
 
-import React, { createContext, useContext, useEffect, useState } from 'react';
+import React, { createContext, useContext, useEffect, useRef, useState } from 'react';
 import {
   generateThemeFromPrimary,
   generateRandomAccessibleTheme,
@@ -12,6 +12,14 @@ import {
   importDesignSystemFromMarkdown,
   nameToKebabId,
 } from '@/lib/designSystemMd';
+import {
+  ThemeTypography,
+  DEFAULT_TYPOGRAPHY,
+  resolveTypography,
+  toV2Vars,
+  typographyVars,
+  applyVars,
+} from '@/lib/tokens';
 
 export interface ThemeTokens {
   primary_bg: string;
@@ -32,9 +40,31 @@ export interface ThemePreset {
   tokens: ThemeTokens;
   primarySeed?: string;
   isCustom?: boolean;
+  /** v2 typography (SIDE-42). Missing on v1 presets: resolveTypography() falls back per preset. */
+  typography?: ThemeTypography;
 }
 
-// Baseline default fallback theme (FinTech Midnight)
+// Baseline default fallback theme (Signal Paper, v2 default)
+export const DEFAULT_SIGNAL_PAPER: ThemePreset = {
+  id: 'signal-paper',
+  name: 'Signal Paper',
+  primarySeed: '#2446C8',
+  typography: DEFAULT_TYPOGRAPHY,
+  tokens: {
+    primary_bg: '#F6F7F5',
+    secondary_bg: '#ECEFF2',
+    surface_card: '#FBFCFB',
+    text_primary: '#111318',
+    text_secondary: '#525866',
+    text_muted: '#646A78',
+    accent: '#2446C8',
+    slate_steel: '#BCC2CC',
+    border_subtle: 'rgba(17, 19, 24, 0.13)',
+    border_accent: 'rgba(36, 70, 200, 0.35)',
+  },
+};
+
+// Legacy v1 default preset (kept exported for existing tests and preset remap)
 export const DEFAULT_FINTECH_MIDNIGHT: ThemePreset = {
   id: 'fintech-midnight',
   name: 'FinTech Midnight',
@@ -68,6 +98,11 @@ export interface ThemeContextType {
   importDesignMD: (markdownContent: string) => { preset: ThemePreset; report: AccessibilityReport };
   exportCurrentDesignMD: () => string;
   updateToken: (key: keyof ThemeTokens, value: string) => void;
+  /** v2 typography (SIDE-42) */
+  typography: ThemeTypography;
+  setTypography: (t: ThemeTypography) => void;
+  /** Message to show after a save attempt (e.g. read-only on Vercel) */
+  saveNotice: string | null;
 }
 
 const STORAGE_KEY = 'benjaminsz_theme_config';
@@ -76,11 +111,22 @@ const SAVED_PRESETS_KEY = 'benjaminsz_saved_theme_presets';
 const ThemeContext = createContext<ThemeContextType | undefined>(undefined);
 
 export function ThemeProvider({ children }: { children: React.ReactNode }) {
-  const [tokens, setTokens] = useState<ThemeTokens>(DEFAULT_FINTECH_MIDNIGHT.tokens);
-  const [activePresetId, setActivePresetId] = useState<string>('fintech-midnight');
-  const [savedPresets, setSavedPresets] = useState<ThemePreset[]>([DEFAULT_FINTECH_MIDNIGHT]);
-  const [primarySeedColor, setPrimarySeedColorState] = useState<string>('#10B981');
+  const [tokens, setTokens] = useState<ThemeTokens>(DEFAULT_SIGNAL_PAPER.tokens);
+  const [activePresetId, setActivePresetId] = useState<string>(DEFAULT_SIGNAL_PAPER.id);
+  const [savedPresets, setSavedPresets] = useState<ThemePreset[]>([DEFAULT_SIGNAL_PAPER]);
+  const [primarySeedColor, setPrimarySeedColorState] = useState<string>(DEFAULT_SIGNAL_PAPER.primarySeed || '#2446C8');
   const [isDraft, setIsDraft] = useState<boolean>(false);
+  const [typography, setTypographyState] = useState<ThemeTypography>(DEFAULT_TYPOGRAPHY);
+  const typographyRef = useRef<ThemeTypography>(DEFAULT_TYPOGRAPHY);
+  const [saveNotice, setSaveNotice] = useState<string | null>(null);
+
+  const applyTypographyToDOM = (t: ThemeTypography) => {
+    typographyRef.current = t;
+    setTypographyState(t);
+    if (typeof document === 'undefined') return;
+    applyVars(document.documentElement, typographyVars(t));
+    document.documentElement.dataset.pairing = t.pairing;
+  };
 
   // Apply CSS custom properties to DOM
   const applyTokensToDOM = (currentTokens: ThemeTokens) => {
@@ -97,6 +143,8 @@ export function ThemeProvider({ children }: { children: React.ReactNode }) {
     root.style.setProperty('--color-secondary', currentTokens.slate_steel);
     root.style.setProperty('--border-subtle', currentTokens.border_subtle);
     root.style.setProperty('--border-accent', currentTokens.border_accent);
+    // v2 semantic tokens (OKLCH, AA-clamped), SIDE-41
+    applyVars(root, toV2Vars(currentTokens));
   };
 
   // Helper to sync theme to root currentdesigntheme.md and config/themes/
@@ -105,8 +153,17 @@ export function ThemeProvider({ children }: { children: React.ReactNode }) {
     fetch('/api/theme/sync', {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ preset, action }),
-    }).catch(() => {
+      body: JSON.stringify({ preset: { ...preset, typography: typographyRef.current }, action }),
+    })
+      .then(async (res) => {
+        if (res.status === 409) {
+          const data = await res.json().catch(() => ({}));
+          setSaveNotice(data.hint || 'Saved in this browser only.');
+        } else if (res.ok) {
+          setSaveNotice(null);
+        }
+      })
+      .catch(() => {
       // ignore network errors in static deploy
     });
   };
@@ -153,7 +210,7 @@ export function ThemeProvider({ children }: { children: React.ReactNode }) {
       }
 
       const combinedMap = new Map<string, ThemePreset>();
-      combinedMap.set(DEFAULT_FINTECH_MIDNIGHT.id, DEFAULT_FINTECH_MIDNIGHT);
+      combinedMap.set(DEFAULT_SIGNAL_PAPER.id, DEFAULT_SIGNAL_PAPER);
 
       if (isApiAvailable) {
         // When server API is available, config/themes/ is the authority on disk-backed themes.
@@ -163,7 +220,7 @@ export function ThemeProvider({ children }: { children: React.ReactNode }) {
           combinedMap.set(p.id, p);
         }
         for (const p of localSaved) {
-          if (configFileIds.has(p.id) || p.id === DEFAULT_FINTECH_MIDNIGHT.id) {
+          if (configFileIds.has(p.id) || p.id === DEFAULT_SIGNAL_PAPER.id) {
             combinedMap.set(p.id, p);
           }
         }
@@ -180,7 +237,12 @@ export function ThemeProvider({ children }: { children: React.ReactNode }) {
       setSavedPresets(mergedPresets);
       localStorage.setItem(SAVED_PRESETS_KEY, JSON.stringify(mergedPresets));
 
-      let localActiveConfig: { tokens?: ThemeTokens; activePresetId?: string; primarySeedColor?: string } | null = null;
+      let localActiveConfig: {
+        tokens?: ThemeTokens;
+        activePresetId?: string;
+        primarySeedColor?: string;
+        typography?: ThemeTypography;
+      } | null = null;
       const savedConfigJson = localStorage.getItem(STORAGE_KEY);
       if (savedConfigJson) {
         try {
@@ -204,6 +266,9 @@ export function ThemeProvider({ children }: { children: React.ReactNode }) {
           setPrimarySeedColorState(localActiveConfig.tokens.accent);
         }
         applyTokensToDOM(localActiveConfig.tokens);
+        applyTypographyToDOM(
+          resolveTypography(localActiveConfig.activePresetId || '', localActiveConfig.typography),
+        );
         setIsDraft(false);
       } else if (fileCurrentTheme) {
         setTokens(fileCurrentTheme.tokens);
@@ -219,6 +284,7 @@ export function ThemeProvider({ children }: { children: React.ReactNode }) {
           setPrimarySeedColorState(fileCurrentTheme.tokens.accent);
         }
         applyTokensToDOM(fileCurrentTheme.tokens);
+        applyTypographyToDOM(resolveTypography(resolvedId, fileCurrentTheme.typography));
         setIsDraft(false);
       }
     };
@@ -232,7 +298,8 @@ export function ThemeProvider({ children }: { children: React.ReactNode }) {
           if (parsed.tokens) setTokens(parsed.tokens);
           if (parsed.activePresetId) setActivePresetId(parsed.activePresetId);
           if (parsed.primarySeedColor) setPrimarySeedColorState(parsed.primarySeedColor);
-          applyTokensToDOM(parsed.tokens || DEFAULT_FINTECH_MIDNIGHT.tokens);
+          applyTokensToDOM(parsed.tokens || DEFAULT_SIGNAL_PAPER.tokens);
+          applyTypographyToDOM(resolveTypography(parsed.activePresetId || '', parsed.typography));
         } catch {
           // ignore
         }
@@ -262,6 +329,7 @@ export function ThemeProvider({ children }: { children: React.ReactNode }) {
       tokens: currentTokens,
       activePresetId: presetId,
       primarySeedColor: seedColor,
+      typography: typographyRef.current,
     };
     // Always save to localStorage so client browser retains temporary theme choices across page navigation
     localStorage.setItem(STORAGE_KEY, JSON.stringify(payload));
@@ -304,6 +372,7 @@ export function ThemeProvider({ children }: { children: React.ReactNode }) {
   };
 
   const applyPreset = (preset: ThemePreset, syncToFileSystem: boolean = true) => {
+    applyTypographyToDOM(resolveTypography(preset.id, preset.typography));
     setActivePresetId(preset.id);
     setIsDraft(false);
     setTokens(preset.tokens);
@@ -323,6 +392,7 @@ export function ThemeProvider({ children }: { children: React.ReactNode }) {
       tokens,
       primarySeed: primarySeedColor,
       isCustom: true,
+      typography: typographyRef.current,
     };
 
     const updated = [...savedPresets, newPreset];
@@ -340,6 +410,7 @@ export function ThemeProvider({ children }: { children: React.ReactNode }) {
           name: name || preset.name,
           tokens,
           primarySeed: primarySeedColor,
+          typography: typographyRef.current,
         };
       }
       return preset;
@@ -357,7 +428,7 @@ export function ThemeProvider({ children }: { children: React.ReactNode }) {
     const updated = savedPresets.filter((p) => p.id !== presetId);
     persistSavedPresets(updated);
     if (activePresetId === presetId) {
-      applyPreset(DEFAULT_FINTECH_MIDNIGHT);
+      applyPreset(DEFAULT_SIGNAL_PAPER);
     }
   };
 
@@ -375,7 +446,7 @@ export function ThemeProvider({ children }: { children: React.ReactNode }) {
       tokens,
     };
 
-    return exportDesignSystemToMarkdown(currentPreset);
+    return exportDesignSystemToMarkdown({ ...currentPreset, typography: typographyRef.current });
   };
 
   const updateToken = (key: keyof ThemeTokens, value: string) => {
@@ -384,6 +455,12 @@ export function ThemeProvider({ children }: { children: React.ReactNode }) {
     setActivePresetId('custom');
     setIsDraft(true);
     saveConfig(newTokens, 'custom', primarySeedColor, false);
+  };
+
+  const setTypography = (t: ThemeTypography) => {
+    applyTypographyToDOM(t);
+    setIsDraft(true);
+    saveConfig(tokens, activePresetId, primarySeedColor, false);
   };
 
   return (
@@ -403,6 +480,9 @@ export function ThemeProvider({ children }: { children: React.ReactNode }) {
         importDesignMD,
         exportCurrentDesignMD,
         updateToken,
+        typography,
+        setTypography,
+        saveNotice,
       }}
     >
       {children}

@@ -4,6 +4,7 @@ import React, { useState, useRef, useEffect } from 'react';
 import { useTheme, ThemePreset } from '@/context/ThemeContext';
 import { calculateContrast, AccessibilityReport } from '@/lib/colorEngine';
 import { validateDesignSystemMarkdown } from '@/lib/designSystemMd';
+import { FONT_PAIRINGS, SCALE_RATIOS } from '@/lib/tokens';
 import { Button } from './ui/Button';
 import { Card } from './ui/Card';
 import { Badge } from './ui/Badge';
@@ -54,6 +55,9 @@ export function ThemeTuner() {
     deleteCustomTheme,
     importDesignMD,
     exportCurrentDesignMD,
+    typography,
+    setTypography,
+    saveNotice,
   } = useTheme();
 
   const [saveModalOpen, setSaveModalOpen] = useState(false);
@@ -298,6 +302,83 @@ export function ThemeTuner() {
             </Button>
           )}
         </div>
+
+        {saveNotice && (
+          <p
+            role="status"
+            className="text-xs p-2.5 rounded-sm bg-[var(--color-secondary-bg)] border border-[var(--border-accent)] text-[var(--color-text-primary)]"
+          >
+            {saveNotice}
+          </p>
+        )}
+      </div>
+
+      {/* Typography Controls (SIDE-42) */}
+      <div className="flex flex-col gap-3 p-4 rounded-sm bg-[var(--color-secondary-bg)] border border-[var(--border-subtle)]">
+        <div className="flex items-center justify-between">
+          <h4 className="text-xs font-semibold uppercase tracking-wider text-[var(--color-text-primary)] flex items-center gap-1.5">
+            <Type aria-hidden="true" className="w-4 h-4 text-[var(--color-accent)]" /> Typography
+          </h4>
+          <span className="text-[11px] text-[var(--color-text-muted)] font-mono">
+            {typography.pairing} / {typography.ratio} / {typography.tracking}em
+          </span>
+        </div>
+
+        <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+          <div className="flex flex-col gap-1.5">
+            <label
+              htmlFor="typography-pairing"
+              className="text-xs font-medium text-[var(--color-text-secondary)]"
+            >
+              Font pairing
+            </label>
+            <Select
+              id="typography-pairing"
+              value={typography.pairing}
+              onChange={(e) => setTypography({ ...typography, pairing: e.target.value })}
+              options={FONT_PAIRINGS.map((p) => ({ value: p.id, label: p.label }))}
+            />
+          </div>
+
+          <div className="flex flex-col gap-1.5">
+            <label
+              htmlFor="typography-scale-ratio"
+              className="text-xs font-medium text-[var(--color-text-secondary)]"
+            >
+              Type scale ratio
+            </label>
+            <Select
+              id="typography-scale-ratio"
+              value={String(typography.ratio)}
+              onChange={(e) => setTypography({ ...typography, ratio: Number(e.target.value) })}
+              options={SCALE_RATIOS.map((r) => ({ value: String(r.value), label: r.label }))}
+            />
+          </div>
+        </div>
+
+        <div className="flex flex-col gap-1.5 pt-1">
+          <div className="flex items-center justify-between">
+            <label
+              htmlFor="typography-tracking"
+              className="text-xs font-medium text-[var(--color-text-secondary)]"
+            >
+              Display tracking
+            </label>
+            <span className="text-[11px] font-mono text-[var(--color-text-muted)]">
+              {typography.tracking}em
+            </span>
+          </div>
+          <input
+            id="typography-tracking"
+            type="range"
+            min={-0.05}
+            max={0.02}
+            step={0.005}
+            value={typography.tracking}
+            onChange={(e) => setTypography({ ...typography, tracking: Number(e.target.value) })}
+            className="w-full accent-[var(--color-accent)] cursor-pointer"
+          />
+        </div>
       </div>
 
       {/* design.md Specification Tools */}
@@ -397,56 +478,56 @@ export function ThemeTuner() {
       <div className="flex flex-col gap-6 p-5 rounded-sm bg-[var(--color-secondary-bg)] border border-[var(--border-subtle)]">
         <div className="flex items-center justify-between border-b border-[var(--border-subtle)] pb-3">
           <div>
-            <h4 className="text-base font-serif font-bold text-[var(--color-text-primary)] flex items-center gap-2">
-              <Type className="w-5 h-5 text-[var(--color-accent)]" /> Typography & Display Hierarchy
+            <h4 className="text-base font-bold text-[var(--color-text-primary)] flex items-center gap-2">
+              <Type aria-hidden="true" className="w-5 h-5 text-[var(--color-accent)]" /> Typography & Display Hierarchy
             </h4>
             <p className="text-xs text-[var(--color-text-muted)] mt-1">
-              Playfair Display (Serif Headings), Inter (Sans Body), and JetBrains Mono (Code/Numbers).
+              Bricolage Grotesque (Display), Public Sans (Body), and JetBrains Mono (Code/Numbers) by default via tokens.
             </p>
           </div>
-          <Badge variant="secondary">Inter & Playfair</Badge>
+          <Badge variant="secondary">Signal Pairing</Badge>
         </div>
 
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-8">
           <div className="lg:col-span-8 flex flex-col gap-6">
             <div>
-              <span className="text-[10px] font-mono uppercase text-[var(--color-text-muted)]">Display H1 (Serif 48px / 3rem)</span>
-              <h1 className="text-3xl md:text-4xl font-serif font-bold text-[var(--color-text-primary)] leading-tight">
+              <span className="text-[10px] font-mono uppercase text-[var(--color-text-muted)]">Display H1 (--step-5 / --font-display)</span>
+              <h1 className="text-3xl md:text-4xl font-bold text-[var(--color-text-primary)] leading-tight">
                 Architectural Resilience & Quantitative Engineering
               </h1>
             </div>
 
             <div>
-              <span className="text-[10px] font-mono uppercase text-[var(--color-text-muted)]">Section H2 (Serif 32px / 2rem)</span>
-              <h2 className="text-xl md:text-2xl font-serif font-bold text-[var(--color-text-primary)]">
+              <span className="text-[10px] font-mono uppercase text-[var(--color-text-muted)]">Section H2 (--step-3 / --font-display)</span>
+              <h2 className="text-xl md:text-2xl font-bold text-[var(--color-text-primary)]">
                 Algorithmic Execution & Vault Security Models
               </h2>
             </div>
 
             <div>
-              <span className="text-[10px] font-mono uppercase text-[var(--color-text-muted)]">Subhead H3 (Serif 24px / 1.5rem)</span>
-              <h3 className="text-lg font-serif font-bold text-[var(--color-text-primary)]">
+              <span className="text-[10px] font-mono uppercase text-[var(--color-text-muted)]">Subhead H3 (--step-2 / --font-display)</span>
+              <h3 className="text-lg font-bold text-[var(--color-text-primary)]">
                 Distributed Consensus & High-Frequency Microservices
               </h3>
             </div>
 
             <div>
-              <span className="text-[10px] font-mono uppercase text-[var(--color-text-muted)]">Card Title H4 (Serif 18px / 1.125rem)</span>
-              <h4 className="text-base font-serif font-bold text-[var(--color-text-primary)]">
+              <span className="text-[10px] font-mono uppercase text-[var(--color-text-muted)]">Card Title H4 (--step-1 / --font-display)</span>
+              <h4 className="text-base font-bold text-[var(--color-text-primary)]">
                 Institutional Liquidity Engine
               </h4>
             </div>
 
             <div className="grid grid-cols-1 md:grid-cols-2 gap-4 pt-2 border-t border-[var(--border-subtle)]">
               <div>
-                <span className="text-[10px] font-mono uppercase text-[var(--color-text-muted)]">Body Copy (Body-md 14px)</span>
+                <span className="text-[10px] font-mono uppercase text-[var(--color-text-muted)]">Body Copy (--step-0 / --font-body)</span>
                 <p className="text-xs text-[var(--color-text-secondary)] leading-relaxed mt-1">
                   Engineered with zero latency overhead, complete unit test coverage, and strict design system adherence. Providing institutional grade financial UI frameworks.
                 </p>
               </div>
 
               <div>
-                <span className="text-[10px] font-mono uppercase text-[var(--color-text-muted)]">Small Body & Caption (Body-sm / Caption 12px)</span>
+                <span className="text-[10px] font-mono uppercase text-[var(--color-text-muted)]">Small Body & Caption (--step--1)</span>
                 <p className="text-[11px] text-[var(--color-text-muted)] leading-normal mt-1">
                   Metadata tags, timestamps, and captions use <code className="text-[var(--color-accent)]">var(--color-text-muted)</code> for sub-tier visual priority.
                 </p>
@@ -463,15 +544,15 @@ export function ThemeTuner() {
             </h4>
             <div className="space-y-2.5 text-[var(--color-text-secondary)]">
               <div className="p-2 rounded-sm bg-[var(--color-secondary-bg)] border border-[var(--border-subtle)]">
-                <span className="font-mono font-bold text-[var(--color-accent)]">Headings:</span> Playfair Display (Serif)
+                <span className="font-mono font-bold text-[var(--color-accent)]">Headings:</span> Bricolage Grotesque (--font-display)
                 <p className="text-[11px] text-[var(--color-text-muted)] mt-0.5">Used for H1, H2, H3, H4 display titles.</p>
               </div>
               <div className="p-2 rounded-sm bg-[var(--color-secondary-bg)] border border-[var(--border-subtle)]">
-                <span className="font-mono font-bold text-[var(--color-accent)]">Body & UI:</span> Inter (Sans-Serif)
+                <span className="font-mono font-bold text-[var(--color-accent)]">Body & UI:</span> Public Sans (--font-body)
                 <p className="text-[11px] text-[var(--color-text-muted)] mt-0.5">Used for paragraph text, buttons, and form labels.</p>
               </div>
               <div className="p-2 rounded-sm bg-[var(--color-secondary-bg)] border border-[var(--border-subtle)]">
-                <span className="font-mono font-bold text-[var(--color-accent)]">Numbers & Code:</span> JetBrains / Fira Code
+                <span className="font-mono font-bold text-[var(--color-accent)]">Numbers & Code:</span> JetBrains Mono (--font-mono)
                 <p className="text-[11px] text-[var(--color-text-muted)] mt-0.5">Used for financial data, percentages, and tokens.</p>
               </div>
             </div>

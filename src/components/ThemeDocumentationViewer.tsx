@@ -19,10 +19,10 @@ export function ThemeDocumentationViewer({ markdownText, themeName }: ThemeDocum
     setTimeout(() => setCopied(false), 2000);
   };
 
-  // Separate frontmatter from markdown body
+  // Separate frontmatter from markdown body and strip machine-readable HTML comments
   const yamlMatch = markdownText.match(/^---\s*[\r\n]+([\s\S]*?)[\r\n]+---\s*[\r\n]+([\s\S]*)$/);
   const frontmatterRaw = yamlMatch ? yamlMatch[1] : '';
-  const bodyRaw = yamlMatch ? yamlMatch[2] : markdownText;
+  const bodyRaw = (yamlMatch ? yamlMatch[2] : markdownText).replace(/<!--[\s\S]*?-->/g, '');
 
   const renderInlineFormatting = (text: string) => {
     const parts = text.split(/(\*\*[^*]+\*\*|`[^`]+`)/g);

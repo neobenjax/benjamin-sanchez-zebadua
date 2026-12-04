@@ -1,0 +1,47 @@
+/* benjaminsz.com v2 design tokens (SIDE-41, SIDE-42). Tokens only: every colour,
+   font and duration comes from a custom property (constitution III). */
+
+:root {
+  /* v2 semantic tokens: SSR defaults alias the legacy variables; ThemeContext
+     overwrites them at runtime with AA-clamped OKLCH values (src/lib/tokens.ts). */
+  --bg: var(--color-primary);
+  --surface: var(--color-surface);
+  --surface-2: var(--color-secondary-bg);
+  --ink: var(--color-text-primary);
+  --ink-muted: var(--color-text-secondary);
+  --ink-subtle: var(--color-text-muted);
+  --accent: var(--color-accent);
+  --accent-ink: #ffffff;
+  --focus: var(--color-accent);
+  --border: var(--border-subtle);
+  --border-strong: var(--color-secondary);
+  --fx-1: var(--color-accent);
+  --fx-2: var(--color-accent);
+
+  --font-display: var(--ff-bricolage), ui-sans-serif, system-ui, sans-serif;
+  --font-body: var(--ff-public-sans), ui-sans-serif, system-ui, sans-serif;
+  --font-mono: var(--ff-jetbrains), ui-monospace, SFMono-Regular, monospace;
+  --weight-display: 700;
+  --tracking-display: -0.025em;
+  --leading-body: 1.55;
+  --measure: 68ch;
+  --step--1: clamp(0.8475rem, 0.8269rem + 0.0914vw, 0.9rem);
+  --step-0: clamp(1rem, 0.9511rem + 0.2174vw, 1.125rem);
+  --step-1: clamp(1.18rem, 1.0915rem + 0.3935vw, 1.4063rem);
+  --step-2: clamp(1.3924rem, 1.2494rem + 0.6355vw, 1.7578rem);
+  --step-3: clamp(1.643rem, 1.4262rem + 0.9639vw, 2.1973rem);
+  --step-4: clamp(1.9388rem, 1.6227rem + 1.4049vw, 2.7466rem);
+  --step-5: clamp(2.2878rem, 1.8395rem + 1.9921vw, 3.4332rem);
+
+  --space-1: 0.25rem; --space-2: 0.5rem; --space-3: 0.75rem; --space-4: 1rem;
+  --space-5: 1.5rem; --space-6: 2rem; --space-7: 3rem; --space-8: 5rem;
+  --radius-1: 2px; --radius-2: 6px; --radius-3: 12px;
+  --shadow-1: 0 1px 2px color-mix(in oklch, var(--ink) 8%, transparent);
+  --shadow-2: 0 4px 12px color-mix(in oklch, var(--ink) 12%, transparent);
+  --shadow-3: 0 12px 32px color-mix(in oklch, var(--ink) 18%, transparent);
+  --ease-out: cubic-bezier(0.22, 1, 0.36, 1);
+  --dur-1: 140ms; --dur-2: 180ms; --dur-3: 240ms; --dur-wipe: 620ms;
+  --beat: 125ms;
+  --page-max: 76rem;
+  --gutter: clamp(1.25rem, 4vw, 3rem);
+}

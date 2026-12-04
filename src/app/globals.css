@@ -2,16 +2,30 @@
 @import "./current-theme-tokens.css";
 @plugin "@tailwindcss/typography";
 
-@theme {
-  --font-sans: 'Inter', system-ui, -apple-system, sans-serif;
+@theme inline {
+  --font-sans: var(--font-body);
+  --font-display: var(--font-display);
+  --font-body: var(--font-body);
+  --font-mono: var(--font-mono);
 
-  --color-primary: var(--color-primary-val, #0A192F);
-  --color-secondary: var(--color-secondary-val, #334155);
-  --color-accent: var(--color-accent-val, #10B981);
+  --color-bg: var(--bg);
+  --color-surface: var(--surface);
+  --color-surface-2: var(--surface-2);
+  --color-ink: var(--ink);
+  --color-ink-muted: var(--ink-muted);
+  --color-ink-subtle: var(--ink-subtle);
+  --color-accent: var(--accent);
+  --color-accent-ink: var(--accent-ink);
+  --color-focus: var(--focus);
+  --color-border: var(--border);
+  --color-border-strong: var(--border-strong);
+
+  --color-primary: var(--color-primary);
+  --color-secondary: var(--color-secondary);
 }
 
 :root {
-  --font-inter: 'Inter', system-ui, -apple-system, sans-serif;
+  --font-inter: var(--font-body);
 
   --background: var(--color-primary);
   --foreground: var(--color-text-primary);
@@ -52,7 +66,7 @@ body {
 }
 
 h1, h2, h3, h4, h5, h6 {
-  font-family: var(--font-sans);
+  font-family: var(--font-display);
   text-wrap: balance;
 }
 
