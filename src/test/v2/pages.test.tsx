@@ -1,10 +1,10 @@
 import { describe, it, expect } from 'vitest';
 import { render, screen, within } from '@testing-library/react';
 import React from 'react';
-import ProjectsPage from '@/app/projects/page';
-import ArticlesPage from '@/app/articles/page';
-import ExperiencePage from '@/app/experience/page';
-import AboutPage from '@/app/about/page';
+import ProjectsPage, { metadata as projectsMeta } from '@/app/projects/page';
+import ArticlesPage, { metadata as articlesMeta } from '@/app/articles/page';
+import ExperiencePage, { metadata as experienceMeta } from '@/app/experience/page';
+import AboutPage, { metadata as aboutMeta } from '@/app/about/page';
 import { TOP_PROJECTS } from '@/data/projects';
 import { LATEST_POSTS } from '@/data/posts';
 
@@ -86,5 +86,29 @@ describe('v2 route pages (D-038)', () => {
       .getAllByRole('link')
       .find((a) => a.getAttribute('href') === '/');
     expect(homeLink).toBeDefined();
+  });
+
+  it('exports per-route canonical, OpenGraph url/title, and noindex only on stub routes', () => {
+    const cases = [
+      { route: '/projects', meta: projectsMeta, stub: false },
+      { route: '/articles', meta: articlesMeta, stub: false },
+      { route: '/experience', meta: experienceMeta, stub: true },
+      { route: '/about', meta: aboutMeta, stub: true },
+    ] as const;
+
+    for (const { route, meta, stub } of cases) {
+      expect(meta.alternates?.canonical, `${route} canonical`).toBe(route);
+      expect(meta.openGraph?.url, `${route} openGraph.url`).toBe(route);
+      expect(meta.openGraph?.title, `${route} openGraph.title`).toBe(meta.title);
+
+      if (stub) {
+        expect(meta.robots, `${route} robots`).toEqual({ index: false, follow: true });
+      } else {
+        const robots = meta.robots;
+        if (robots && typeof robots === 'object' && 'index' in robots) {
+          expect(robots.index, `${route} must not be noindex`).not.toBe(false);
+        }
+      }
+    }
   });
 });

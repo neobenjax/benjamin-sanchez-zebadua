@@ -21,11 +21,17 @@ export default function LuckyButton() {
   const handleLucky = () => {
     const alreadyPending = pendingAnnounceRef.current;
     pendingAnnounceRef.current = true;
-    void feelingLucky().then((ran) => {
-      if (!ran && !alreadyPending) {
-        pendingAnnounceRef.current = false;
-      }
-    });
+    void feelingLucky()
+      .then((ran) => {
+        if (!ran && !alreadyPending) {
+          pendingAnnounceRef.current = false;
+        }
+      })
+      .catch(() => {
+        if (!alreadyPending) {
+          pendingAnnounceRef.current = false;
+        }
+      });
   };
 
   const handleReset = () => {

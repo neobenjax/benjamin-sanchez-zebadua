@@ -51,6 +51,7 @@ LinkedIn, email, GitHub, a short line and (c) 2026. No "engine v1.0" claims or F
 - **FR-001**: Nav MUST show 'Benjamin Sanchez Zebadua' as the wordmark linking to `/`, with no job title.
 - **FR-002**: Nav items MUST be route links: Projects (`/projects`), Articles (`/articles`), Experience (`/experience`), About (`/about`). The personalizer stays reachable from the footer and Feeling Lucky.
 - **FR-003**: Nav MUST stay on one line at 1440px and collapse to an accessible disclosure menu (popover/dialog) at narrow widths.
+  - _M1 note (D-039, tracked in SIDE-66)_: M1 ships a wrapped link row at narrow widths; the disclosure menu is deferred and will be built once the nav grows past 4 items or the M2 pages need it.
 - **FR-004**: Current page MUST be indicated with `aria-current=page`.
 - **FR-005**: A skip link MUST be the first focusable element.
 - **FR-006**: Footer MUST show LinkedIn, email (benjaminsz.work@gmail.com), GitHub and the year line; MUST NOT show version claims ('Agnostic Fragment Engine v1.0') or Fintech wording.

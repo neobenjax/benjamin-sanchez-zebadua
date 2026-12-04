@@ -56,4 +56,38 @@ test.describe('SiteNav overflow, route links, and keyboard Tab order (T304 / us-
     await expect(page).toHaveURL(/\/projects$/);
     expect(new URL(page.url()).hash).toBe('');
   });
+
+  for (const route of ['/projects', '/?pg=1'] as const) {
+    test(`focus order matches visual order in the nav at 390x844 on ${route} (WCAG 2.4.3)`, async ({ page }) => {
+      await page.setViewportSize({ width: 390, height: 844 });
+      await page.goto(route);
+
+      // First Tab lands on the skip link; the next 6 Tabs traverse the visible nav controls.
+      await page.keyboard.press('Tab');
+      await expect(page.getByRole('link', { name: /skip to content/i })).toBeFocused();
+
+      const tabbed: Array<{ label: string; top: number; left: number }> = [];
+      for (let i = 0; i < 6; i++) {
+        await page.keyboard.press('Tab');
+        const info = await page.evaluate(() => {
+          const el = document.activeElement as HTMLElement | null;
+          if (!el) return null;
+          const rect = el.getBoundingClientRect();
+          return {
+            label: (el.getAttribute('aria-label') || el.textContent || '').trim(),
+            top: rect.top,
+            left: rect.left,
+          };
+        });
+        expect(info).not.toBeNull();
+        tabbed.push(info!);
+      }
+
+      const visualOrder = [...tabbed].sort((a, b) =>
+        Math.abs(a.top - b.top) <= 8 ? a.left - b.left : a.top - b.top,
+      );
+
+      expect(tabbed.map((item) => item.label)).toEqual(visualOrder.map((item) => item.label));
+    });
+  }
 });

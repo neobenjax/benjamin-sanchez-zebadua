@@ -79,7 +79,7 @@
 @media (max-width: 47.99rem) {
   .v2-nav-row { flex-wrap: wrap; padding-block: var(--space-3); row-gap: var(--space-2); column-gap: var(--space-3); }
   .v2-nav-links { order: 3; flex: 1 0 100%; flex-wrap: wrap; margin: 0; gap: var(--space-2) var(--space-4); }
-  .v2-lucky-group { order: 2; }
+  .v2-lucky-group { order: 4; }
   .v2-brand-name { font-size: 1rem; }
 }
 
