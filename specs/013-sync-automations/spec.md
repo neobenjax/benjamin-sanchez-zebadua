@@ -57,7 +57,7 @@ Documented contract (paths, schema, PR template) for the bot owners; CI validate
 
 As Benjamin, the site owner, I want PRs that mention SIDE-xx to move the story status, so that Linear reflects real progress.
 
-linear-sync.yml (pattern from eval-tools) with LINEAR_API_KEY secret: opened -> In Review, approved -> Approved, merged -> Done.
+linear-sync.yml with the LINEAR_API_KEY secret: opened -> In Review, approved -> Approved, merged -> Done. The secret is read into a step-level `env:` value and checked inside the script (print a notice and exit 0 when it is empty). Do not put `secrets.*` in a job-level `if:`: GitHub rejects that expression, so the workflow fails before it starts with zero jobs (this is what happens in eval-tools today).
 
 **Independent Test**: Dry-run mode test of the script.
 
@@ -69,7 +69,7 @@ linear-sync.yml (pattern from eval-tools) with LINEAR_API_KEY secret: opened -> 
 
 ### Edge Cases
 
-- Missing secret: job skips with a notice, does not fail the PR.
+- Missing secret: the step prints a notice and exits 0, so the PR check stays green. The check lives in the step (`env: LINEAR_API_KEY: ${{ secrets.LINEAR_API_KEY }}` plus an `if [ -z "$LINEAR_API_KEY" ]` guard), never in a job-level `if:`.
 
 ## Requirements *(mandatory)*
 
@@ -78,7 +78,7 @@ linear-sync.yml (pattern from eval-tools) with LINEAR_API_KEY secret: opened -> 
 - **FR-001**: `pnpm sync:github` and a scheduled Action MUST refresh curated project metadata + READMEs and open a PR (never push to main).
 - **FR-002**: Experience and articles arrive by PRs from Jobber / pos-t-er, validated by the same schemas in CI.
 - **FR-003**: Site-first flow: when a new article is merged to main, a workflow opens a GitHub issue labelled `linkedin-teaser` with the canonical URL; pos-t-er drafts a teaser for Benjamin's review and saves it as a LinkedIn draft. Nothing is published automatically.
-- **FR-004**: Linear sync: PR bodies with `SIDE-xx` move issues (opened -> In Review, approved -> Approved, merged -> Done) using a `LINEAR_API_KEY` repo secret.
+- **FR-004**: Linear sync: PR bodies with `SIDE-xx` move issues (opened -> In Review, approved -> Approved, merged -> Done) using a `LINEAR_API_KEY` repo secret, checked at step level through `env:` (see US-024).
 - **FR-005**: All sync jobs MUST be idempotent and have a dry-run mode.
 
 ### Constitution checks
