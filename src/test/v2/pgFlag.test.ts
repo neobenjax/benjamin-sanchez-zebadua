@@ -5,6 +5,7 @@ function runHeadScript(options: {
   search: string;
   pathname?: string;
   booted?: boolean;
+  localBooted?: boolean;
   reducedMotion?: boolean;
 }) {
   const dataset: Record<string, string | undefined> = {};
@@ -13,8 +14,11 @@ function runHeadScript(options: {
     search: options.search,
     pathname: options.pathname ?? '/',
   };
-  const fakeStorage = {
+  const fakeSessionStorage = {
     getItem: (key: string) => (key === 'bsz-booted' && options.booted ? '1' : null),
+  };
+  const fakeLocalStorage = {
+    getItem: (key: string) => (key === 'bsz-booted' && options.localBooted ? '1' : null),
   };
   const fakeMatchMedia = (query: string) => ({
     matches: query.includes('reduce') ? Boolean(options.reducedMotion) : false,
@@ -24,12 +28,13 @@ function runHeadScript(options: {
   const runner = new Function(
     'document',
     'location',
+    'sessionStorage',
     'localStorage',
     'matchMedia',
     'setTimeout',
     HEAD_SCRIPT,
   );
-  runner(fakeDoc, fakeLocation, fakeStorage, fakeMatchMedia, fakeSetTimeout);
+  runner(fakeDoc, fakeLocation, fakeSessionStorage, fakeLocalStorage, fakeMatchMedia, fakeSetTimeout);
 
   return { dataset, setTimeout: fakeSetTimeout };
 }
@@ -61,5 +66,13 @@ describe('HEAD_SCRIPT ?pg=1 flag (T401)', () => {
     const { dataset } = runHeadScript({ search: '', pathname: '/', booted: false, reducedMotion: false });
     expect(dataset.pg).toBeUndefined();
     expect(dataset.booting).toBe('pre');
+  });
+
+  it('uses sessionStorage (not localStorage) for bsz-booted (D-030)', () => {
+    const withSession = runHeadScript({ search: '', pathname: '/', booted: true, localBooted: false, reducedMotion: false });
+    expect(withSession.dataset.booting).toBeUndefined();
+
+    const withLocalOnly = runHeadScript({ search: '', pathname: '/', booted: false, localBooted: true, reducedMotion: false });
+    expect(withLocalOnly.dataset.booting).toBe('pre');
   });
 });

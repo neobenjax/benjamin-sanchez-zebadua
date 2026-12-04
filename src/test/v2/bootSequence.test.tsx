@@ -19,7 +19,9 @@ describe('Boot sequence (Story Mode)', () => {
   beforeEach(() => {
     vi.useFakeTimers();
     localStorage.clear();
+    sessionStorage.clear();
     delete document.documentElement.dataset.pg;
+    delete document.documentElement.dataset.booting;
   });
   afterEach(() => vi.useRealTimers());
 
@@ -37,7 +39,8 @@ describe('Boot sequence (Story Mode)', () => {
     expect(screen.getByRole('button', { name: /skip intro/i })).toBeInTheDocument();
     act(() => { vi.advanceTimersByTime(bootTotalMs() + 50); });
     expect(screen.queryByRole('button', { name: /skip intro/i })).toBeNull();
-    expect(localStorage.getItem(BOOT_KEY)).toBe('1');
+    expect(sessionStorage.getItem(BOOT_KEY)).toBe('1');
+    expect(localStorage.getItem(BOOT_KEY)).toBeNull();
   });
 
   it('is a modal while it plays and gives focus to the headline when it ends', () => {
@@ -55,7 +58,7 @@ describe('Boot sequence (Story Mode)', () => {
 
   it('can be replayed on demand, and survives storage that throws', () => {
     mockMotion(false);
-    localStorage.setItem(BOOT_KEY, '1');
+    sessionStorage.setItem(BOOT_KEY, '1');
     render(<BootSequence />);
     act(() => { vi.advanceTimersByTime(50); });
     fireEvent.click(screen.getByRole('button', { name: /replay intro/i }));
@@ -72,9 +75,10 @@ describe('Boot sequence (Story Mode)', () => {
     act(() => { vi.advanceTimersByTime(50); });
     fireEvent.click(screen.getByRole('button', { name: /skip intro/i }));
     expect(screen.queryByRole('button', { name: /skip intro/i })).toBeNull();
-    expect(localStorage.getItem(BOOT_KEY)).toBe('1');
+    expect(sessionStorage.getItem(BOOT_KEY)).toBe('1');
+    expect(localStorage.getItem(BOOT_KEY)).toBeNull();
 
-    localStorage.clear();
+    sessionStorage.clear();
     render(<BootSequence />);
     act(() => { vi.advanceTimersByTime(50); });
     fireEvent.keyDown(window, { key: 'Escape' });
@@ -90,22 +94,52 @@ describe('Boot sequence (Story Mode)', () => {
 
   it('plays once per session and never in pixel-gate mode', () => {
     mockMotion(false);
-    localStorage.setItem(BOOT_KEY, '1');
+    sessionStorage.setItem(BOOT_KEY, '1');
     const a = render(<BootSequence />);
     act(() => { vi.advanceTimersByTime(50); });
     expect(screen.queryByRole('button', { name: /skip intro/i })).toBeNull();
     a.unmount();
-    localStorage.clear();
+    sessionStorage.clear();
     document.documentElement.dataset.pg = '1';
     render(<BootSequence />);
     act(() => { vi.advanceTimersByTime(50); });
     expect(screen.queryByRole('button', { name: /skip intro/i })).toBeNull();
   });
 
-  it('is short and honest: about 2 seconds, no fixed year before the 2010s claim', () => {
-    expect(bootTotalMs()).toBeLessThanOrEqual(2200);
+  it('is short and honest: 2.5 seconds (D-030), no fixed year before the 2010s claim, description matches D-030', () => {
+    expect(bootTotalMs()).toBe(2500);
     expect(JSON.stringify(BOOT_LINES)).not.toMatch(/\b(19|20)\d\d\b(?!s)/);
     expect(BOOT_LINES[BOOT_LINES.length - 1].text).toBe(SITE.headline);
     expect(JSON.stringify(BOOT_LINES)).not.toMatch(/build: green/);
+
+    mockMotion(false);
+    render(<BootSequence />);
+    act(() => { vi.advanceTimersByTime(50); });
+    const desc = document.getElementById('v2-boot-desc');
+    expect(desc).not.toBeNull();
+    expect(desc!.textContent).not.toMatch(/two second/i);
+    expect(desc!.textContent).toMatch(/2\.5\s*second/i);
+  });
+
+  it('cleans up data-booting and inert attributes when unmounted mid-boot', () => {
+    mockMotion(false);
+    const view = render(
+      <>
+        <header />
+        <main><Hero /></main>
+        <footer />
+      </>,
+    );
+    act(() => { vi.advanceTimersByTime(50); });
+    expect(document.documentElement.dataset.booting).toBe('1');
+    expect(document.querySelector('main')!.hasAttribute('inert')).toBe(true);
+
+    view.unmount();
+
+    expect(document.documentElement.dataset.booting).toBeUndefined();
+    for (const sel of ['header', 'main', 'footer']) {
+      const el = document.querySelector(sel);
+      if (el) expect(el.hasAttribute('inert')).toBe(false);
+    }
   });
 });

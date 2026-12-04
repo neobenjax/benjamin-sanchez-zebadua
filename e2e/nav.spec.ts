@@ -2,7 +2,7 @@ import { test, expect } from '@playwright/test';
 
 test.describe('SiteNav overflow and keyboard Tab order (T304 / us-008-ac3)', () => {
   test.beforeEach(async ({ page }) => {
-    await page.addInitScript(() => localStorage.setItem('bsz-booted', '1'));
+    await page.addInitScript(() => sessionStorage.setItem('bsz-booted', '1'));
   });
 
   test('has no horizontal overflow at 390px on /', async ({ page }) => {

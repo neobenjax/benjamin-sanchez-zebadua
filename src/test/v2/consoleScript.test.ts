@@ -1,5 +1,6 @@
 import { describe, it, expect } from 'vitest';
 import { typedAt } from '@/lib/consoleScript';
+import { BOOT_LINES, BEAT_MS } from '@/components/v2/BootSequence';
 
 const SAMPLE_LINES = [
   { text: 'git status' },
@@ -40,5 +41,12 @@ describe('consoleScript typing reducer (T503)', () => {
     const pastEnd = typedAt(SAMPLE_LINES, totalChars + 100, { reducedMotion: false });
     expect(pastEnd.lines).toEqual(['git status', 'all checks pass']);
     expect(pastEnd.done).toBe(true);
+  });
+
+  it('Story Mode boot script totals 2500 ms across 7 lines on a 125 ms beat (D-030)', () => {
+    expect(BOOT_LINES).toHaveLength(7);
+    expect(BEAT_MS).toBe(125);
+    const totalBeats = BOOT_LINES.reduce((sum, l) => sum + l.beats, 0);
+    expect(totalBeats * BEAT_MS).toBe(2500);
   });
 });

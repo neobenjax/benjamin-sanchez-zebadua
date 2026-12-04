@@ -12,7 +12,13 @@ describe('pixel-gate.config.json', () => {
     const list = /const ROUTES = \[([^\]]*)\]/.exec(spec)?.[1] ?? '';
     const e2eRoutes = [...list.matchAll(/'([^']+)'/g)].map((m) => m[1]);
     expect(e2eRoutes.length).toBeGreaterThan(0);
-    expect(cfg.routes.map((r) => r.path).sort()).toEqual([...e2eRoutes].sort());
+    expect(cfg.routes.map((r) => r.path.split('?')[0]).sort()).toEqual([...e2eRoutes].sort());
+  });
+
+  it('captures the home route with the deterministic ?pg=1 query string', () => {
+    const home = cfg.routes.find((r) => r.path.split('?')[0] === '/');
+    expect(home).toBeDefined();
+    expect(home.path).toBe('/?pg=1');
   });
 
   it('has unique route ids that are safe as folder names', () => {
