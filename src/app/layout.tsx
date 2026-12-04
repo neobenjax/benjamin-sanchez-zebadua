@@ -3,6 +3,7 @@ import { Inter } from "next/font/google";
 import "./globals.css";
 import Navigation from "@/components/Navigation";
 import { Analytics } from "@vercel/analytics/next";
+import { isVercel } from "@/lib/runtimeEnv";
 import Script from "next/script";
 
 const inter = Inter({
@@ -103,7 +104,7 @@ export default function RootLayout({
         <ThemeProvider>
           <HeaderFragment fallback={<Navigation />} />
           {children}
-          <Analytics />
+          {isVercel() && <Analytics />}
           <DevTunerLauncher />
         </ThemeProvider>
       </body>
