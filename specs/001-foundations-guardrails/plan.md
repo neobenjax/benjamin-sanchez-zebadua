@@ -59,9 +59,9 @@ Test-first. Each task marked `test` is written and seen failing before its `impl
 ### Files
 
 - Inline head script in `src/app/layout.tsx` and `html[data-pg="1"]` rules (no animation/transition, caret hidden) in `src/app/v2.css` (added in PR B).
-- Gate config: `pixel-gate/pixel-gate.config.json` enables `"fullPage": true`, sets home route to `"path": "/?pg=1"` with `"deterministic": true` and `"blocking": true`, and keeps `/theme-personalize` and `/insights` at `"blocking": false`.
-- References live at `pixel-gate/references/<route>/<viewport>.png` (`pixel-gate/references/home/desktop.png` and `pixel-gate/references/home/mobile.png`).
-- `scripts/pixel-gate/run.mjs`: passes `--full-page` when `fullPage: true`, uses `route.path` verbatim (including `/?pg=1`), honours per-route `"blocking"` (labelling non-blocking routes report-only in the summary), rejects `null` or missing-`passed` JSON as infra error (exit 2), and enforces a spawn timeout via `PIXEL_GATE_TIMEOUT_MS` (default 180000ms).
+- Gate config: `pixel-gate/pixel-gate.config.json` enables `"fullPage": true` and global `"maxDiff": 0.08`, and defines three blocking captures of `/?pg=1`: `home` (full page), `home-fold` (`"fullPage": false`) and `home-footer` (`"selector": "footer"`). `/theme-personalize` and `/insights` stay `"blocking": false` with `"maxDiff": 0.5`. Route keys are only those `run.mjs` reads (id, path, blocking, fullPage, selector, maxDiff, masks).
+- References live at `pixel-gate/references/<route>/<viewport>.png` for `home`, `home-fold` and `home-footer` at desktop and mobile, taken from a CI run artifact (see `docs/qa/pixel-gate-references.md`).
+- `scripts/pixel-gate/run.mjs`: passes `--full-page` when `fullPage: true`, uses `route.path` verbatim (including `/?pg=1`), honours per-route `"blocking"` (labelling non-blocking routes report-only in the summary), supports per-route `fullPage`, `selector` and `maxDiff`, treats invalid reports and a blocking route with a missing reference as infra errors (exit 2), and enforces a spawn timeout via `PIXEL_GATE_TIMEOUT_MS` (CI sets 90000 ms).
 - `.github/workflows/ci.yml`: sets `PIXEL_GATE_BLOCKING: '1'`, updates the `pixel-gate` job name to `pixel-perfect-gate (Linux, pinned; home blocking)`, and adds `timeout-minutes` on every job and the Run gates step.
 
 ### Verification
