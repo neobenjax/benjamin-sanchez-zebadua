@@ -6,12 +6,12 @@ References live under `pixel-gate/references/<route.id>/<viewport.name>.png` (de
 
 **References must come from CI runs from now on.** A reference captured on another machine (the agent box included) fails on CI, because Chromium draws text slightly differently between machines. Cropped captures suffer most: on the first CI run, the box references gave 0.105% (desktop) and 0.412% (mobile) on `home-fold`, with about 3,700 pixels differing, all in the nav bar text.
 
-All six current references are the `actual.png` files from the `pixel-gate-reports` artifact of CI run `47434160666` (job `pixel-perfect-gate (Linux, pinned; home blocking)`, commit `180da23`, branch `feat/SIDE-40-blocking-gate`, which includes PR #6 at `dbb7fed` with the nav change to real routes). They replace the earlier set from run `47426955647` (commit `7fc25b8`), because the nav change altered home. That job ran on `ubuntu-latest` with the pinned gate and a fresh `next build`.
+All six current references are the `actual.png` files from the `pixel-gate-reports` artifact of CI run `47437034445` (job `pixel-perfect-gate (Linux, pinned; home blocking)`, commit `a44b753`, branch `feat/SIDE-40-blocking-gate`, which includes PR #6 at `52cce18`: the nav links to real routes and the mobile tab-order fix). They replace the earlier sets from runs `47434160666` (commit `180da23`) and `47426955647` (commit `7fc25b8`), because those PR #6 changes altered home. The desktop images did not change in this last round (0% against the previous set); only the mobile nav moved. That job ran on `ubuntu-latest` with the pinned gate and a fresh `next build`.
 
 | Field | Value |
 |---|---|
 | Captured on | GitHub Actions `ubuntu-latest`, 2026-12-04 |
-| Source commit | `180da23` |
+| Source commit | `a44b753` |
 | Chromium | `159.0.8154.6` (Playwright's bundled build) |
 | Playwright | `1.65.1` |
 | Gate commit | `8ccb3e13ba038e085b826081332a78c4177ed739` (`neobenjax/eval-tools-for-agents`), the same pin as `PIXEL_GATE_SHA` in `ci.yml` |
@@ -38,7 +38,7 @@ The CI `build` job is shared with the `e2e` job, which asserts the draft "why" l
 
 ## Regression proof
 
-Measured on CI against the references above (run `47434160666`). A throwaway branch off `c3b7da6` reverted the footer quote to "Built step-by-step, in public." and removed the headline accent (`.v2-h1-b` uses `--ink`), both in one commit. CI was dispatched on it (run `47434751690`, 2026-12-04), and the branch and run were deleted afterwards. Desktop / mobile:
+Measured on CI against the references above (run `47437034445`). A throwaway branch off the reference commit reverted the footer quote to "Built step-by-step, in public." and removed the headline accent (`.v2-h1-b` uses `--ink`), both in one commit. CI was dispatched on it (run `47434751690`, 2026-12-04), and the branch and run were deleted afterwards. Desktop / mobile:
 
 | Capture | Mismatch | Result |
 |---|---|---|
