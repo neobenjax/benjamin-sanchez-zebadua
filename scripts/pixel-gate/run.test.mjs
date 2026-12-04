@@ -22,6 +22,17 @@ else if (mode === 'page-fail') { report({ passed: false, findings: [{ gate: 'gat
 else if (mode === 'infra-report') { report({ passed: false, error: { message: "browserType.launch: Executable doesn't exist at /x/chromium" } }); process.exit(1); }
 else if (mode === 'infra-string') { report({ passed: false, error: 'page.goto: net::ERR_CONNECTION_REFUSED at http://127.0.0.1:1/' }); process.exit(1); }
 else if (mode === 'crash') { process.stderr.write('TypeError: boom\\n    at gate.mjs:1'); process.exit(7); }
+else if (mode === 'null-json') { process.stdout.write('null'); }
+else if (mode === 'missing-passed') { process.stdout.write(JSON.stringify({ findings: [], gates: {}, error: null })); }
+else if (mode === 'fail-match') {
+  const match = process.env.FAKE_MATCH || '';
+  if (match && process.argv.join(' ').includes(match)) {
+    report({ passed: false, findings: [{ gate: 'gate1', severity: 'fail', id: 'x' }] });
+  } else {
+    report({ passed: true });
+  }
+}
+else if (mode === 'hang') { setTimeout(() => {}, 2500); }
 `;
 
 describe.skipIf(process.platform === 'win32')('scripts/pixel-gate/run.mjs', () => {
@@ -29,9 +40,7 @@ describe.skipIf(process.platform === 'win32')('scripts/pixel-gate/run.mjs', () =
   let bin;
   let argsLog;
 
-  beforeEach(() => {
-    tmp = fs.mkdtempSync(path.join(os.tmpdir(), 'pg-run-'));
-    fs.mkdirSync(path.join(tmp, 'pixel-gate'));
+  function writeConfig(overrides = {}) {
     const cfg = {
       ...REAL_CONFIG,
       routes: [
@@ -39,8 +48,15 @@ describe.skipIf(process.platform === 'win32')('scripts/pixel-gate/run.mjs', () =
         { id: 'other', path: '/other' },
       ],
       viewports: [{ name: 'desktop', width: 1440, height: 900 }],
+      ...overrides,
     };
     fs.writeFileSync(path.join(tmp, 'pixel-gate', 'pixel-gate.config.json'), JSON.stringify(cfg));
+  }
+
+  beforeEach(() => {
+    tmp = fs.mkdtempSync(path.join(os.tmpdir(), 'pg-run-'));
+    fs.mkdirSync(path.join(tmp, 'pixel-gate'));
+    writeConfig();
     bin = path.join(tmp, 'fake-gate');
     fs.writeFileSync(bin, FAKE_BIN, { mode: 0o755 });
     argsLog = path.join(tmp, 'args.log');
@@ -59,7 +75,9 @@ describe.skipIf(process.platform === 'win32')('scripts/pixel-gate/run.mjs', () =
         ...env,
       },
     });
-    return { code: r.status, out: r.stdout + r.stderr, summary: fs.readFileSync(path.join(tmp, '.visual-eval/ci/summary.md'), 'utf8') };
+    const summaryPath = path.join(tmp, '.visual-eval/ci/summary.md');
+    const summary = fs.existsSync(summaryPath) ? fs.readFileSync(summaryPath, 'utf8') : '';
+    return { code: r.status, out: r.stdout + r.stderr, summary };
   }
 
   it('exits 0 when every route passes', () => {
@@ -133,5 +151,98 @@ describe.skipIf(process.platform === 'win32')('scripts/pixel-gate/run.mjs', () =
     expect(r.code).not.toBe(0);
     expect(r.summary).toMatch(/\| home \| desktop \| FAIL/);
     expect(r.summary).toMatch(/\| other \| desktop \| INFRA ERROR/);
+  });
+
+  it('treats a gate printing JSON null as an infra error with exit 2 and no TypeError', () => {
+    const r = run({ FAKE_MODE: 'null-json' });
+    expect(r.code).toBe(2);
+    expect(r.summary).toMatch(/INFRA ERROR/);
+    expect(r.summary).toMatch(/infrastructure error/i);
+    expect(r.out).not.toMatch(/TypeError/);
+    expect(r.summary).not.toMatch(/TypeError/);
+  });
+
+  it('treats a JSON report without a boolean passed field as an infra error with exit 2', () => {
+    const r = run({ FAKE_MODE: 'missing-passed' });
+    expect(r.code).toBe(2);
+    expect(r.summary).toMatch(/INFRA ERROR/);
+    expect(r.summary).toMatch(/infrastructure error/i);
+  });
+
+  it('passes --full-page on every call when config has fullPage: true', () => {
+    writeConfig({ fullPage: true });
+    const r = run({ FAKE_MODE: 'pass' });
+    expect(r.code).toBe(0);
+    const calls = fs.readFileSync(argsLog, 'utf8').trim().split('\n').map((l) => JSON.parse(l));
+    expect(calls.length).toBe(2);
+    for (const call of calls) {
+      expect(call).toContain('--full-page');
+    }
+  });
+
+  it('uses route.path as given, including query strings like /?pg=1', () => {
+    writeConfig({
+      routes: [
+        { id: 'home', path: '/?pg=1' },
+        { id: 'other', path: '/other' },
+      ],
+    });
+    const r = run({ FAKE_MODE: 'pass' });
+    expect(r.code).toBe(0);
+    const calls = fs.readFileSync(argsLog, 'utf8').trim().split('\n').map((l) => JSON.parse(l));
+    expect(calls.map((c) => c[c.indexOf('--url') + 1])).toEqual([
+      'http://127.0.0.1:1/?pg=1',
+      'http://127.0.0.1:1/other',
+    ]);
+  });
+
+  it('with PIXEL_GATE_BLOCKING=1, exits 1 when a blocking route fails', () => {
+    writeConfig({
+      routes: [
+        { id: 'home', path: '/?pg=1', blocking: true },
+        { id: 'other', path: '/other', blocking: false },
+      ],
+    });
+    const r = run({ FAKE_MODE: 'fail-match', FAKE_MATCH: '/?pg=1', PIXEL_GATE_BLOCKING: '1' });
+    expect(r.code).toBe(1);
+    expect(r.summary).toMatch(/\| home \| desktop \| FAIL/);
+  });
+
+  it('with PIXEL_GATE_BLOCKING=1, exits 0 and labels report-only when only a non-blocking route fails', () => {
+    writeConfig({
+      routes: [
+        { id: 'home', path: '/?pg=1', blocking: true },
+        { id: 'other', path: '/other', blocking: false },
+      ],
+    });
+    const r = run({ FAKE_MODE: 'fail-match', FAKE_MATCH: '/other', PIXEL_GATE_BLOCKING: '1' });
+    expect(r.code).toBe(0);
+    expect(r.summary).toMatch(/\| home \| desktop \| pass/);
+    expect(r.summary).toMatch(/\| other \| desktop \|.*FAIL.*report-only/i);
+  });
+
+  it('with PIXEL_GATE_BLOCKING=0, nothing blocks even if a blocking route fails', () => {
+    writeConfig({
+      routes: [
+        { id: 'home', path: '/?pg=1', blocking: true },
+        { id: 'other', path: '/other', blocking: false },
+      ],
+    });
+    const r = run({ FAKE_MODE: 'page-fail', PIXEL_GATE_BLOCKING: '0' });
+    expect(r.code).toBe(0);
+  });
+
+  it('kills a hanging gate call after PIXEL_GATE_TIMEOUT_MS and reports INFRA ERROR exit 2', () => {
+    writeConfig({
+      routes: [{ id: 'home', path: '/' }],
+      viewports: [{ name: 'desktop', width: 1440, height: 900 }],
+    });
+    const start = Date.now();
+    const r = run({ FAKE_MODE: 'hang', PIXEL_GATE_TIMEOUT_MS: '200' });
+    const elapsed = Date.now() - start;
+    expect(elapsed).toBeLessThan(1800);
+    expect(r.code).toBe(2);
+    expect(r.summary).toMatch(/INFRA ERROR/);
+    expect(r.summary).toMatch(/timed? ?out/i);
   });
 });
