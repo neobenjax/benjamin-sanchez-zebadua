@@ -10,8 +10,9 @@
   "masks": [],
   "routes": [
     { "id": "home", "path": "/" },
-    { "id": "theme-personalize", "path": "/theme-personalize" }
+    { "id": "theme-personalize", "path": "/theme-personalize" },
+    { "id": "insights", "path": "/insights" }
   ],
   "references": "references",
-  "allowNetwork": ["http://127.0.0.1:3311"]
+  "allowNetwork": []
 }
