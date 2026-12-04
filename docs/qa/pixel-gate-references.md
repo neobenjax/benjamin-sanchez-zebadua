@@ -6,12 +6,12 @@ References live under `pixel-gate/references/<route.id>/<viewport.name>.png` (de
 
 **References must come from CI runs from now on.** A reference captured on another machine (the agent box included) fails on CI, because Chromium draws text slightly differently between machines. Cropped captures suffer most: on the first CI run, the box references gave 0.105% (desktop) and 0.412% (mobile) on `home-fold`, with about 3,700 pixels differing, all in the nav bar text.
 
-All six current references are the `actual.png` files from the `pixel-gate-reports` artifact of CI run `47426955647` (job `pixel-perfect-gate (Linux, pinned; home blocking)`, commit `7fc25b8`, branch `feat/SIDE-40-blocking-gate`, which includes the PR #6 review fixes `a82dad0`). That job ran on `ubuntu-latest` with the pinned gate and a fresh `next build`.
+All six current references are the `actual.png` files from the `pixel-gate-reports` artifact of CI run `47434160666` (job `pixel-perfect-gate (Linux, pinned; home blocking)`, commit `180da23`, branch `feat/SIDE-40-blocking-gate`, which includes PR #6 at `dbb7fed` with the nav change to real routes). They replace the earlier set from run `47426955647` (commit `7fc25b8`), because the nav change altered home. That job ran on `ubuntu-latest` with the pinned gate and a fresh `next build`.
 
 | Field | Value |
 |---|---|
 | Captured on | GitHub Actions `ubuntu-latest`, 2026-12-04 |
-| Source commit | `7fc25b8` |
+| Source commit | `180da23` |
 | Chromium | `159.0.8154.6` (Playwright's bundled build) |
 | Playwright | `1.65.1` |
 | Gate commit | `8ccb3e13ba038e085b826081332a78c4177ed739` (`neobenjax/eval-tools-for-agents`), the same pin as `PIXEL_GATE_SHA` in `ci.yml` |
@@ -19,9 +19,9 @@ All six current references are the `actual.png` files from the `pixel-gate-repor
 
 | Route ID | Size (desktop / mobile) | Captured by |
 |---|---|---|
-| `home` | 1440x3741 / 390x5881 | `pixel-gate --url http://127.0.0.1:3311/?pg=1 --viewport <W>x<H> --full-page --dpr 1 ...` (run by `scripts/pixel-gate/run.mjs`) |
+| `home` | 1440x3741 / 390x5960 | `pixel-gate --url http://127.0.0.1:3311/?pg=1 --viewport <W>x<H> --full-page --dpr 1 ...` (run by `scripts/pixel-gate/run.mjs`) |
 | `home-fold` | 1440x900 / 390x844 | same, without `--full-page` |
-| `home-footer` | 1440x87 / 390x146 | same, with `--full-page --selector footer` |
+| `home-footer` | 1440x87 / 390x192 | same, with `--full-page --selector footer` |
 
 ### How to refresh them
 
