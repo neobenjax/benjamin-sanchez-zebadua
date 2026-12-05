@@ -7,7 +7,8 @@
 //   (dimension mismatches render as "size changed WxH -> WxH", never "n/a%").
 // - When PIXEL_GATE_BLOCKING=1 and a blocking route (route.blocking !== false) is missing its reference PNG:
 //   recorded as an infrastructure error naming the missing path (exit 2), without running the gate binary.
-// Writes reports to .visual-eval/ci/ and a markdown summary (GITHUB_STEP_SUMMARY when set).
+// Writes reports to .visual-eval/ci/ and the only job-summary table (GITHUB_STEP_SUMMARY when set);
+// each CLI call passes --no-step-summary so the pinned binary does not append per-call sections.
 // Exit codes: 0 ok (page failures are only reported unless PIXEL_GATE_BLOCKING=1 and route.blocking !== false);
 //   1 page failures on a blocking route with PIXEL_GATE_BLOCKING=1;
 //   2 infrastructure error (no browser, dead port, gate crash, invalid JSON, timeout, missing binary,
@@ -112,13 +113,14 @@ for (const route of cfg.routes) {
       const report = { passed: false, error: { message }, findings: [] };
       fs.writeFileSync(path.join(outRoot, `${route.id}-${vp.name}.json`), JSON.stringify(report, null, 2));
       infraErrors.push({ route: route.id, viewport: vp.name, message });
-      rows.push(`| ${route.id} | ${vp.name} | INFRA ERROR | - | - | - | ${message.replace(/\|/g, '\\|')} |`);
+      rows.push(`| ${route.id} | ${vp.name} | INFRA ERROR | - | - | - | - | ${message.replace(/\|/g, '\\|')} |`);
       continue;
     }
     const out = path.join('.visual-eval', 'ci', `${route.id}-${vp.name}`);
     const args = ['--url', `${base}${route.path}`, '--viewport', `${vp.width}x${vp.height}`, '--gate3-static',
       '--iteration', iteration, '--run-id', runId, '--out', out, '--max-diff', String(maxDiff),
-      '--threshold', String(cfg.threshold ?? 0.1), '--config', configArg, '--harness', 'cli'];
+      '--threshold', String(cfg.threshold ?? 0.1), '--config', configArg, '--harness', 'cli',
+      '--no-step-summary'];
     if (fullPage) args.push('--full-page');
     if (route.selector) args.push('--selector', route.selector);
     if (hasRef) args.push('--ref', ref, '--dpr', String(cfg.dpr ?? 1));
@@ -128,7 +130,7 @@ for (const route of cfg.routes) {
     fs.writeFileSync(path.join(outRoot, `${route.id}-${vp.name}.json`), JSON.stringify(report, null, 2));
     if (infra) {
       infraErrors.push({ route: route.id, viewport: vp.name, message: infra });
-      rows.push(`| ${route.id} | ${vp.name} | INFRA ERROR | - | - | - | ${infra.replace(/\|/g, '\\|')} |`);
+      rows.push(`| ${route.id} | ${vp.name} | INFRA ERROR | - | - | - | - | ${infra.replace(/\|/g, '\\|')} |`);
       continue;
     }
     const byGate = {};
@@ -136,14 +138,14 @@ for (const route of cfg.routes) {
     const gate2Cell = formatGate2Cell(hasRef, report.gates?.gate2);
     if (!report.passed && routeBlocking) blockingFailed++;
     const resultLabel = report.passed ? 'pass' : (routeBlocking ? 'FAIL' : 'FAIL (report-only)');
-    rows.push(`| ${route.id} | ${vp.name} | ${resultLabel} | ${byGate.gate1 || 0} | ${gate2Cell} | ${byGate.gate3 || 0} |  |`);
+    rows.push(`| ${route.id} | ${vp.name} | ${resultLabel} | ${byGate.gate1 || 0} | ${gate2Cell} | ${maxDiff}% | ${byGate.gate3 || 0} |  |`);
   }
 }
 
 const infraSection = infraErrors.length
   ? `\n### Infrastructure errors (${infraErrors.length})\n\nThe gate could not run, so these routes have no verdict. This fails the job even in report-only mode.\n\n${infraErrors.map((e) => `- ${e.route} / ${e.viewport}: ${e.message}`).join('\n')}\n`
   : '';
-const summary = `### pixel-perfect-gate (${blocking ? 'blocking' : 'report-only'})\n\n| Route | Viewport | Result | Gate 1 fails | Gate 2 mismatch | Gate 3 fails | Error |\n|---|---|---|---|---|---|---|\n${rows.join('\n')}\n${infraSection}\nReports: \`.visual-eval/ci/*.json\` (uploaded as the \`pixel-gate-reports\` artifact).\n`;
+const summary = `### pixel-perfect-gate (${blocking ? 'blocking' : 'report-only'})\n\n| Route | Viewport | Result | Gate 1 fails | Gate 2 mismatch | Limit | Gate 3 fails | Error |\n|---|---|---|---|---|---|---|---|\n${rows.join('\n')}\n${infraSection}\nReports: \`.visual-eval/ci/*.json\` (uploaded as the \`pixel-gate-reports\` artifact).\n`;
 console.log(summary);
 if (process.env.GITHUB_STEP_SUMMARY) fs.appendFileSync(process.env.GITHUB_STEP_SUMMARY, summary);
 fs.writeFileSync(path.join(outRoot, 'summary.md'), summary);
