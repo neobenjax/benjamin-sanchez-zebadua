@@ -19,9 +19,9 @@ permissions:
 env:
   NODE_VERSION: '22'
   PNPM_VERSION: '10.34.6'
-  # pixel-perfect-gate pin: eval-tools-for-agents main 2ce8c75 (2026-12-04: clipped-text fix, lazy images, narrowed overlap rule)
+  # pixel-perfect-gate pin: eval-tools-for-agents main b9370f8 (2026-12-04: GitHub Actions job summary, D-042)
   PIXEL_GATE_REPO: neobenjax/eval-tools-for-agents
-  PIXEL_GATE_SHA: 2ce8c75febb20b3e9182ef07d64b3dc39429869b
+  PIXEL_GATE_SHA: b9370f837447aa3f4046b08add576a36ce40c6e8
   # Same Playwright for the site's e2e and the gate (the gate pins 1.65.1). Must equal package.json.
   PLAYWRIGHT_VERSION: '1.65.1'
   # Home route blocks; other routes stay report-only via per-route blocking in pixel-gate.config.json (D-036).
@@ -121,6 +121,7 @@ jobs:
           repository: ${{ env.PIXEL_GATE_REPO }}
           ref: ${{ env.PIXEL_GATE_SHA }}
           path: .ci/eval-tools
+          persist-credentials: false
       - uses: pnpm/action-setup@b906affcce14559ad1aafd4ab0e942779e9f58b1 # v4.3.0
         with:
           version: ${{ env.PNPM_VERSION }}

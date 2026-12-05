@@ -12,7 +12,7 @@ const pgConfig = JSON.parse(fs.readFileSync(path.join(root, 'pixel-gate/pixel-ga
 const runScript = fs.readFileSync(path.join(root, 'scripts/pixel-gate/run.mjs'), 'utf8');
 
 const EXPECTED_PIXEL_GATE_REPO = 'neobenjax/eval-tools-for-agents';
-const EXPECTED_PIXEL_GATE_SHA = '2ce8c75febb20b3e9182ef07d64b3dc39429869b';
+const EXPECTED_PIXEL_GATE_SHA = 'b9370f837447aa3f4046b08add576a36ce40c6e8';
 
 function getJobBlocks(workflow) {
   const jobsSection = workflow.split(/^jobs:\s*$/m)[1] ?? '';
@@ -161,7 +161,20 @@ describe('.github/workflows/ci.yml supply-chain pins', () => {
     expect(gateAc.join(' '), 'US-001 pixel-gate AC should name current pin').toContain(short);
   });
 
-  it('records D-041 as re-verified on CI run 47442741626 rather than retaken', () => {
+  it('checks out eval-tools without persisting credentials and uploads .visual-eval as pixel-gate-reports', () => {
+    const gateJob = getJobBlocks(ci).find((b) => /^pixel-gate:/m.test(b)) ?? '';
+    const steps = gateJob.split(/^      - /m).slice(1);
+    const evalCheckout = steps.find((s) => /repository:\s*\$\{\{\s*env\.PIXEL_GATE_REPO\s*\}\}/.test(s));
+    expect(evalCheckout, 'eval-tools checkout step not found').toBeDefined();
+    expect(evalCheckout).toMatch(/persist-credentials:\s*false\b/);
+
+    const upload = steps.find((s) => /name:\s*pixel-gate-reports/.test(s));
+    expect(upload, 'pixel-gate-reports upload step not found').toBeDefined();
+    expect(upload).toMatch(/^\s*\.visual-eval\s*$/m);
+    expect(upload).toMatch(/include-hidden-files:\s*true\b/);
+  });
+
+    it('records D-041 as re-verified on CI run 47442741626 rather than retaken', () => {
     const log = fs.readFileSync(path.join(root, 'docs/decision-log.md'), 'utf8');
     const d041Row = /^\|[ \t]*D-041[ \t]*\|[^\n]*$/m.exec(log)?.[0];
     expect(d041Row, 'missing D-041 row in docs/decision-log.md').toBeDefined();
