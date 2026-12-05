@@ -153,6 +153,7 @@ jobs:
           PIXEL_GATE_BASE_URL: http://127.0.0.1:3311
           PIXEL_GATE_TIMEOUT_MS: '90000'
           PIXEL_GATE_RUN_ID: gh-${{ github.run_id }}-${{ github.run_attempt }}
+        # pnpm pixel-gate writes one aggregate summary table and passes --no-step-summary to disable per-call binary sections.
         run: pnpm pixel-gate
       - if: always()
         uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2

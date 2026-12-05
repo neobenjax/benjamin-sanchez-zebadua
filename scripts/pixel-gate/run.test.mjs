@@ -429,4 +429,50 @@ describe.skipIf(process.platform === 'win32')('scripts/pixel-gate/run.mjs', () =
     expect(rFail.code).toBe(1);
     expect(rFail.summary).toMatch(/\| home \| desktop \| FAIL/);
   });
+
+  it('passes --no-step-summary on every CLI invocation (including calls that hit infra errors)', () => {
+    const rPass = run({ FAKE_MODE: 'pass' });
+    expect(rPass.code).toBe(0);
+    const passCalls = fs.readFileSync(argsLog, 'utf8').trim().split('\n').map((l) => JSON.parse(l));
+    expect(passCalls.length).toBe(2);
+    for (const call of passCalls) {
+      expect(call).toContain('--no-step-summary');
+    }
+
+    fs.unlinkSync(argsLog);
+    const rInfra = run({ FAKE_MODE: 'infra-report' });
+    expect(rInfra.code).toBe(2);
+    const infraCalls = fs.readFileSync(argsLog, 'utf8').trim().split('\n').map((l) => JSON.parse(l));
+    expect(infraCalls.length).toBe(2);
+    for (const call of infraCalls) {
+      expect(call).toContain('--no-step-summary');
+    }
+  });
+
+  it('includes a Limit column after Gate 2 mismatch with per-route maxDiff values', () => {
+    writeConfig({
+      maxDiff: 0.08,
+      routes: [
+        { id: 'home', path: '/?pg=1', blocking: true },
+        { id: 'other', path: '/other', blocking: false, maxDiff: 0.5 },
+      ],
+    });
+    const r = run({ FAKE_MODE: 'pass' });
+    expect(r.code).toBe(0);
+    expect(r.summary).toContain(
+      '| Route | Viewport | Result | Gate 1 fails | Gate 2 mismatch | Limit | Gate 3 fails | Error |'
+    );
+    expect(r.summary).toContain('| home | desktop | pass | 0 | no reference yet | 0.08% | 0 |');
+    expect(r.summary).toContain('| other | desktop | pass | 0 | no reference yet | 0.5% | 0 |');
+  });
+
+  it('appends a single summary table to GITHUB_STEP_SUMMARY matching summary.md without binary headings', () => {
+    const stepSummaryPath = path.join(tmp, 'step-summary.md');
+    const r = run({ FAKE_MODE: 'pass', GITHUB_STEP_SUMMARY: stepSummaryPath });
+    expect(r.code).toBe(0);
+    const stepSummary = fs.readFileSync(stepSummaryPath, 'utf8');
+    expect(stepSummary).toBe(r.summary);
+    expect(stepSummary.match(/^### pixel-perfect-gate\b/gm)).toHaveLength(1);
+    expect(stepSummary).not.toContain('## Pixel gate');
+  });
 });
