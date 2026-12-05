@@ -101,7 +101,8 @@ async function printStatus() {
   }
 }
 
-const TERMINAL_STATE_TYPES = new Set(['completed', 'canceled', 'duplicate']);
+const CANCELED_STATE_TYPE = 'canceled';
+const TERMINAL_STATE_TYPES = new Set(['completed']);
 
 export async function moveIssue(identifier, targetStateName, options = {}) {
   const data = await graphql(
@@ -135,6 +136,16 @@ export async function moveIssue(identifier, targetStateName, options = {}) {
   }
 
   const currentState = issue.state;
+  // Linear uses type "canceled" for both Canceled and Duplicate (there is no
+  // separate "duplicate" type). Leave those issues alone for every move,
+  // including a merge that would otherwise set Done.
+  if (currentState && currentState.type === CANCELED_STATE_TYPE) {
+    console.log(
+      `Skipped ${issue.identifier}: already ${currentState.name} (canceled type); leaving it alone`
+    );
+    return;
+  }
+
   if (currentState && TERMINAL_STATE_TYPES.has(currentState.type) && state.type !== 'completed') {
     console.log(`Skipped ${issue.identifier}: already ${currentState.name}`);
     return;

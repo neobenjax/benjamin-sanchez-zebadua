@@ -168,7 +168,7 @@ describe('scripts/sync-linear.mjs API helpers', () => {
       { id: 'state-approved', name: 'Approved', type: 'completed' },
       { id: 'state-done', name: 'Done', type: 'completed' },
       { id: 'state-canceled', name: 'Canceled', type: 'canceled' },
-      { id: 'state-duplicate', name: 'Duplicate', type: 'duplicate' },
+      { id: 'state-duplicate', name: 'Duplicate', type: 'canceled' },
     ];
 
     function makeMockFetch(issueKey, currentState, targetName = 'Done') {
@@ -247,7 +247,7 @@ describe('scripts/sync-linear.mjs API helpers', () => {
 
       for (const [num, currentState] of [
         [72, { id: 'state-canceled', name: 'Canceled', type: 'canceled' }],
-        [73, { id: 'state-duplicate', name: 'Duplicate', type: 'duplicate' }],
+        [73, { id: 'state-duplicate', name: 'Duplicate', type: 'canceled' }],
       ]) {
         const issueKey = key(num);
         const { fakeFetch, calls } = makeMockFetch(issueKey, currentState);
@@ -256,7 +256,33 @@ describe('scripts/sync-linear.mjs API helpers', () => {
         try {
           await moveIssue(issueKey, 'In Review', { fetch: fakeFetch, apiKey: 'test-key' });
           expect(calls).toHaveLength(1);
-          expect(logSpy).toHaveBeenCalledWith(`Skipped ${issueKey}: already ${currentState.name}`);
+          expect(logSpy).toHaveBeenCalledWith(
+            `Skipped ${issueKey}: already ${currentState.name} (canceled type); leaving it alone`
+          );
+        } finally {
+          logSpy.mockRestore();
+        }
+      }
+    });
+
+    it('skips without mutation when moving a Canceled or Duplicate issue to Done', async () => {
+      const { moveIssue } = await import(syncScriptPath);
+
+      for (const [num, currentState] of [
+        [78, { id: 'state-canceled', name: 'Canceled', type: 'canceled' }],
+        [79, { id: 'state-duplicate', name: 'Duplicate', type: 'canceled' }],
+      ]) {
+        const issueKey = key(num);
+        const { fakeFetch, calls } = makeMockFetch(issueKey, currentState, 'Done');
+        const logSpy = vi.spyOn(console, 'log').mockImplementation(() => {});
+
+        try {
+          await moveIssue(issueKey, 'Done', { fetch: fakeFetch, apiKey: 'test-key' });
+          expect(calls).toHaveLength(1);
+          expect(calls[0].query).not.toMatch(/issueUpdate/);
+          expect(logSpy).toHaveBeenCalledWith(
+            `Skipped ${issueKey}: already ${currentState.name} (canceled type); leaving it alone`
+          );
         } finally {
           logSpy.mockRestore();
         }
