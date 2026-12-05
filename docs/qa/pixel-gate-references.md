@@ -12,7 +12,7 @@ All six current references are the `actual.png` files from the `pixel-gate-repor
 |---|---|
 | Captured on | GitHub Actions `ubuntu-latest`, 2026-12-04 |
 | Source commit | `a44b753` |
-| Re-verified | CI run `47442741626` (commit `20eaa09`, gate `2ce8c75`, D-041). The D-042 bump to gate `b9370f8` does not change pixel comparison; this PR will re-verify byte-identity on CI and will not recapture unless the images differ. |
+| Re-verified | CI run `47442741626` (commit `20eaa09`, gate `2ce8c75`, D-041). CI run `47457281636` (commit `b6869b3`, gate `b9370f8`, D-042): every `actual.png` is byte-identical to the committed reference (same sha256), so the gate bump did not change them. |
 | Chromium | `159.0.8154.6` (Playwright's bundled build) |
 | Playwright | `1.65.1` |
 | Gate commit | `b9370f837447aa3f4046b08add576a36ce40c6e8` (`neobenjax/eval-tools-for-agents`), the same pin as `PIXEL_GATE_SHA` in `ci.yml` |

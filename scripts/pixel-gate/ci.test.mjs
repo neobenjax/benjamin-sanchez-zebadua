@@ -182,4 +182,13 @@ describe('.github/workflows/ci.yml supply-chain pins', () => {
     expect(d041Row).toContain('47442741626');
     expect(d041Row).not.toMatch(/retaken/i);
   });
+
+  it('records D-042 as re-verified on CI run 47457281636 rather than retaken', () => {
+    const log = fs.readFileSync(path.join(root, 'docs/decision-log.md'), 'utf8');
+    const d042Row = /^\|[ \t]*D-042[ \t]*\|[^\n]*$/m.exec(log)?.[0];
+    expect(d042Row, 'missing D-042 row in docs/decision-log.md').toBeDefined();
+    expect(d042Row).toMatch(/re-verified/i);
+    expect(d042Row).toContain('47457281636');
+    expect(d042Row).not.toMatch(/retaken/i);
+  });
 });
