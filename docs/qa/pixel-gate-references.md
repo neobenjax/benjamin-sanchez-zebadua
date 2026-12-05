@@ -12,10 +12,10 @@ All six current references are the `actual.png` files from the `pixel-gate-repor
 |---|---|
 | Captured on | GitHub Actions `ubuntu-latest`, 2026-12-04 |
 | Source commit | `a44b753` |
-| Re-verified | CI run `47442741626` (commit `20eaa09`, gate `2ce8c75`): every `actual.png` is byte-identical to the committed reference (same sha256), so the gate bump did not change them (D-041) |
+| Re-verified | CI run `47442741626` (commit `20eaa09`, gate `2ce8c75`, D-041). CI run `47457281636` (commit `b6869b3`, gate `b9370f8`, D-042): every `actual.png` is byte-identical to the committed reference (same sha256), so the gate bump did not change them. |
 | Chromium | `159.0.8154.6` (Playwright's bundled build) |
 | Playwright | `1.65.1` |
-| Gate commit | `2ce8c75febb20b3e9182ef07d64b3dc39429869b` (`neobenjax/eval-tools-for-agents`), the same pin as `PIXEL_GATE_SHA` in `ci.yml` |
+| Gate commit | `b9370f837447aa3f4046b08add576a36ce40c6e8` (`neobenjax/eval-tools-for-agents`), the same pin as `PIXEL_GATE_SHA` in `ci.yml` |
 | Build prep | `rm -rf .next/cache/images && pnpm build && pnpm start --port 3311` |
 
 | Route ID | Size (desktop / mobile) | Captured by |
