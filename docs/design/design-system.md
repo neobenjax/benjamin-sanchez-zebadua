@@ -36,4 +36,4 @@ Spec: [specs/002-design-tokens-v2/spec.md](../../specs/002-design-tokens-v2/spec
 
 ## Typography pairings (vetted list, self-hosted)
 
-Chosen in M1 with UI UX Pro Max-style generation and critique; every pairing must pass Gate 1 at 390px with the longest headline. At most 2 families + a scoped mono for the console and code.
+Chosen in M1 with UI UX Pro Max-style generation and critique; fonts are committed in `src/fonts/` and loaded with `next/font/local` (D-043; see `src/fonts/README.md` for sources and licences); every pairing must pass Gate 1 at 390px with the longest headline. At most 2 families + a scoped mono for the console and code.

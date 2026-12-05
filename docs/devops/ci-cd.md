@@ -43,3 +43,7 @@ On `version2`: require PRs, require status checks `Lint, typecheck, unit tests`,
 ## Deploys
 
 Vercel deploys `main` to production and builds a preview for `version2` only. PR and feature-branch builds are skipped by the `ignoreCommand` in `vercel.json` (D-040, deployment rate limit), so PRs have no preview URL; CI's blocking `pixel-gate` is the per-PR visual check. A deploy with no git ref (Vercel CLI) still builds. Blocking checks never depend on a Vercel deployment.
+
+## Fonts
+
+Fonts are committed in `src/fonts/` and loaded with `next/font/local` (D-043), so `next build` makes no font network request. A unit test blocks `next/font/google`. Provenance and licences: `src/fonts/README.md`.

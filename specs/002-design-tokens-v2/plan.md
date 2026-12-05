@@ -13,7 +13,7 @@ Test-first. Each task marked `test` is written and seen failing before its `impl
 ## Files
 
 - `src/lib/tokens.ts`: `hexToOklch`, `toV2Vars`, `LEGACY_ALIAS`, `FONT_PAIRINGS`, `PRESET_TYPOGRAPHY`, `resolveTypography`, `typeScale`, `typographyVars`, `applyVars`.
-- `src/app/fonts.ts` (next/font self-hosted, only the `signal` pairing preloaded) and `fontVariables` on `<html>`; drop the Inter import.
+- `src/app/fonts.ts` (next/font self-hosted, only the `signal` pairing preloaded; `next/font/local` since D-043) and `fontVariables` on `<html>`; drop the Inter import.
 - `src/app/v2.css` `:root` SSR defaults that alias the legacy variables and define `--shadow-1..3` (FR-003); `globals.css` uses `@theme inline` for v2 colour/font tokens (FR-006), body uses `--font-body`, headings `--font-display`.
 - `scripts/transpile-current-theme.mjs` exports pure `transpile(markdown)` emitting typography variables (FR-005).
 - New default theme `config/themes/signal-paper.md` and `currentdesigntheme.md` (Signal Paper, light, one cobalt accent, Bricolage Grotesque / Public Sans / JetBrains Mono) + `pnpm transpile:theme`.
