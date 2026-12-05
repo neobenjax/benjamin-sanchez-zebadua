@@ -13,7 +13,8 @@
  * Draft PRs are skipped on opened/reopened and move to In Review on ready_for_review.
  * Approved pull_request_review submissions map to In Review (not Approved); only a
  * merged close sets Done. Underlying moveIssue() refuses non-Done completed targets
- * and never moves a Done/Canceled issue backwards. On merged close (when PR_URL is a
+ * and never moves a Done issue backwards. Canceled-type issues (Canceled and
+ * Duplicate) are left alone for every move, including a merge to Done. On merged close (when PR_URL is a
  * valid GitHub PR URL), the PR link is attached to each referenced issue via Linear's
  * attachmentCreate mutation, which is idempotent per (issue, URL). Each key is moved
  * and attached independently via runMoves() and runAttachments(); partial failures
