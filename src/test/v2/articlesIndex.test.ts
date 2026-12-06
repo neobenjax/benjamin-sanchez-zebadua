@@ -89,8 +89,10 @@ describe('loadArticleIndex (SIDE 52 / us-016-ac1)', () => {
     expect(entries.map((e) => e.slug)).not.toContain('no-date-here');
   });
 
-  it('keeps the article page link in one helper so SIDE 53 can switch it', () => {
-    expect(articleHref('abc')).toMatch(/^\/(entry|articles)\/abc$/);
+  it('keeps the article page link in one helper that points at /articles/<slug> (SIDE 53)', () => {
+    expect(articleHref('abc')).toBe('/articles/abc');
+    const site = loadArticleIndex(FIXTURES_DIR, []).find((e) => e.source === 'site');
+    expect(site?.href).toBe(`/articles/${site?.slug}`);
   });
 
   it('returns only the cards when the content directory does not exist', () => {
@@ -195,9 +197,9 @@ describe('real content for the articles index (SIDE 52)', () => {
   });
 });
 
-describe('/entry/[slug] static params (SIDE 52)', () => {
+describe('/articles/[slug] static params (SIDE 52, SIDE 53)', () => {
   it('prerenders every site post that the articles index links to', async () => {
-    const { generateStaticParams } = await import('@/app/entry/[slug]/page');
+    const { generateStaticParams } = await import('@/app/articles/[slug]/page');
     const slugs = (await generateStaticParams()).map((p: { slug: string }) => p.slug);
     const siteEntries = loadArticleIndex(CONTENT_DIR, LATEST_POSTS).filter((e) => !e.external);
     expect(siteEntries.length).toBeGreaterThan(0);
