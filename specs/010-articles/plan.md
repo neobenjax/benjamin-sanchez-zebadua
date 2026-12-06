@@ -22,7 +22,7 @@
 ## Not in this plan
 
 - Article pages, local media, attribution and the LinkedIn link (SIDE-53).
-- A pixel-gate `articles` route: it needs CI-captured references and edits to the shared route lists, so it goes in one follow-up for the new M2 pages (D-045).
+- A pixel-gate `articles` route: it needs CI-captured references and the config test change that the SIDE-50 PR carries (D-045), so it is a one-line follow-up after that PR merges (D-046).
 - Held back until Benjamin answers: `001-vibecoding-workflow`, `000-welcome`, `000-template` (they stay in `content/posts/`).
 
 ## Verification

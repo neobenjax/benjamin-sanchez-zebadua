@@ -9,7 +9,7 @@ Order: every `test` task before the `impl` task it covers. `[decide]` items need
 - [x] **T1003** [impl] `loadArticleIndex`, `articleHref`, `/articles` page and `articles.css`.
 - [x] **T1004** [impl] Revamp the older site posts that are ready: front matter only (`summary`, `source: site`), 002 and 003 moved to `content/articles/`.
 - [ ] **T1005** [decide] Q-A1 to Q-A8 in `docs/content/open-questions.md`: held-back posts, title and voice items, dates.
-- [ ] **T1006** [impl] pixel-gate `articles` route with CI-captured references (with the other M2 pages, D-045).
+- [ ] **T1006** [impl] pixel-gate `articles` route with CI-captured references (after the SIDE-50 route lands, D-045 and D-046).
 
 ## SIDE-53 Article page with local media and canonical link (US-017)
 

@@ -70,7 +70,7 @@ Article layout with local images (never licdn URLs), compressed or externally ho
 
 ## Assumptions
 
-- SIDE-52: older site posts ready for the index live in `content/articles/` with `summary` and `source: site` front matter; held-back posts are listed in D-045 and Q-A1 to Q-A8.
+- SIDE-52: older site posts ready for the index live in `content/articles/` with `summary` and `source: site` front matter; held-back posts are listed in D-046 and Q-A1 to Q-A8.
 - SIDE-52: site rows link to `/entry/<slug>` through `articleHref()` until SIDE-53 ships `/articles/[slug]` and the FR-007 redirect.
 - Otherwise none beyond the constitution.
 
