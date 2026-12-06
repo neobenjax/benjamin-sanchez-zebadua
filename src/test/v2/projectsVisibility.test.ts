@@ -42,12 +42,15 @@ describe('visibleWhy production visibility (T703 / us-011-ac2)', () => {
     }
   });
 
-  it('marks skills, mindbubble, companion and nudgenode as whyDraft and hides them in production (Q-03)', () => {
+  it('shows the Benjamin-approved why lines for skills, mindbubble, companion and nudgenode in production (Q-03, D-048)', () => {
     for (const id of ['skills', 'mindbubble', 'companion', 'nudgenode']) {
       const project = TOP_PROJECTS.find((p) => p.id === id);
       expect(project, `missing project ${id}`).toBeDefined();
-      expect(project!.whyDraft, `${id} should be marked whyDraft: true`).toBe(true);
-      expect(visibleWhy(project!, { VERCEL_ENV: 'production' })).toBeNull();
+      expect(project!.whyDraft, `${id} should not be marked whyDraft`).toBeFalsy();
+      expect(visibleWhy(project!, { VERCEL_ENV: 'production' })).toEqual({
+        text: project!.why,
+        draft: false,
+      });
     }
   });
 });
