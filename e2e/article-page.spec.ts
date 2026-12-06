@@ -93,8 +93,15 @@ test.describe('article pages', () => {
     await expect(cover).toHaveAttribute('src', /\/images\/posts\/002-digital-identity-infrastructure\/cover\.(png|webp)/);
   });
 
-  test('/insights is untouched by this change (still 200)', async ({ request }) => {
-    expect((await request.get('/insights')).status()).toBe(200);
+  test('/insights redirects permanently to /articles (D-049)', async ({ request, page }) => {
+    for (const from of ['/insights', '/insights?tag=DevOps']) {
+      const res = await request.get(from, { maxRedirects: 0 });
+      expect(res.status(), from).toBe(308);
+      expect(new URL(res.headers()['location'], 'http://localhost').pathname, from).toBe('/articles');
+    }
+    const res = await page.goto('/insights');
+    expect(res?.status()).toBe(200);
+    await expect(page).toHaveURL(/\/articles$/);
   });
 
   for (const slug of SLUGS) {
