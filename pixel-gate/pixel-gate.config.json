@@ -13,6 +13,7 @@
     { "id": "home", "path": "/?pg=1", "blocking": true },
     { "id": "home-fold", "path": "/?pg=1", "fullPage": false, "blocking": true },
     { "id": "home-footer", "path": "/?pg=1", "selector": "footer", "blocking": true },
+    { "id": "projects", "path": "/projects", "blocking": false, "maxDiff": 0.5 },
     { "id": "theme-personalize", "path": "/theme-personalize", "blocking": false, "maxDiff": 0.5 },
     { "id": "insights", "path": "/insights", "blocking": false, "maxDiff": 0.5 }
   ],

@@ -8,13 +8,20 @@ const root = path.resolve(import.meta.dirname, '../..');
 const cfg = JSON.parse(fs.readFileSync(path.join(root, 'pixel-gate/pixel-gate.config.json'), 'utf8'));
 
 describe('pixel-gate.config.json', () => {
-  it('gates every route the e2e smoke test covers', () => {
+  it('gates every route the e2e smoke test covers and only routes that some e2e spec covers', () => {
     const spec = fs.readFileSync(path.join(root, 'e2e/smoke.spec.ts'), 'utf8');
     const list = /const ROUTES = \[([^\]]*)\]/.exec(spec)?.[1] ?? '';
     const e2eRoutes = [...list.matchAll(/'([^']+)'/g)].map((m) => m[1]);
     expect(e2eRoutes.length).toBeGreaterThan(0);
-    // Compare the set of query-stripped paths because multiple blocking routes (home, home-fold, home-footer) share '/'.
-    expect([...new Set(cfg.routes.map((r) => r.path.split('?')[0]))].sort()).toEqual([...new Set(e2eRoutes)].sort());
+    // The v2 pages are listed in e2e/pages.spec.ts; a v2 page may be added to the gate (report-only) once it exists.
+    const pagesSpec = fs.readFileSync(path.join(root, 'e2e/pages.spec.ts'), 'utf8');
+    const v2Pages = [...pagesSpec.matchAll(/path:\s*'([^']+)'/g)].map((m) => m[1]);
+    expect(v2Pages.length).toBeGreaterThan(0);
+    // Compare query-stripped paths because multiple blocking routes (home, home-fold, home-footer) share '/'.
+    const gated = new Set(cfg.routes.map((r) => r.path.split('?')[0]));
+    for (const route of e2eRoutes) expect(gated.has(route), `smoke route ${route} is not gated`).toBe(true);
+    const allowed = new Set([...e2eRoutes, ...v2Pages]);
+    for (const route of gated) expect(allowed.has(route), `gated route ${route} has no e2e coverage`).toBe(true);
   });
 
   it('captures the home route with the deterministic ?pg=1 query string', () => {
