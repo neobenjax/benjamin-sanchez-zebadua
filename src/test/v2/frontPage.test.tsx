@@ -125,13 +125,15 @@ describe('ProjectIndex (SIDE-47)', () => {
     expect(JSON.stringify(cod)).not.toMatch(/vercel\.app/);
     const mb = TOP_PROJECTS.find((p: (typeof TOP_PROJECTS)[number]) => p.id === 'mindbubble');
     if (mb) expect(mb.href).toBeUndefined();
-    // inferred "why" lines are visibly marked as draft
-    for (const p of TOP_PROJECTS.filter((p: (typeof TOP_PROJECTS)[number]) => p.whyDraft)) {
-      expect(within(screen.getByTestId(`project-${p.id}`)).getByText(/draft/i)).toBeInTheDocument();
+    // approved "why" lines are shown, with no draft marker
+    for (const p of TOP_PROJECTS) {
+      const row = screen.getByTestId(`project-${p.id}`);
+      expect(within(row).getByText(p.why)).toBeInTheDocument();
+      expect(within(row).queryByText(/draft/i)).toBeNull();
     }
   });
 
-  it('keeps one .v2-project-meta per row and omits draft why paragraphs in production', () => {
+  it('keeps one .v2-project-meta per row and shows every approved why line in production', () => {
     const prevEnv = process.env.VERCEL_ENV;
     process.env.VERCEL_ENV = 'production';
     try {
@@ -139,9 +141,11 @@ describe('ProjectIndex (SIDE-47)', () => {
       const items = screen.getAllByRole('listitem');
       expect(items).toHaveLength(TOP_PROJECTS.length);
       expect(container.querySelectorAll('.v2-project-meta')).toHaveLength(TOP_PROJECTS.length);
-      for (const p of TOP_PROJECTS.filter((proj) => proj.whyDraft)) {
+      for (const p of TOP_PROJECTS) {
         const row = screen.getByTestId(`project-${p.id}`);
-        expect(row.querySelector('.v2-project-why')).toBeNull();
+        expect(within(row).getByText(p.why)).toBeInTheDocument();
+        expect(row.querySelector('.v2-project-why')).not.toBeNull();
+        expect(within(row).queryByText(/draft/i)).toBeNull();
       }
     } finally {
       if (prevEnv === undefined) delete process.env.VERCEL_ENV;

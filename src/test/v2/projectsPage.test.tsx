@@ -101,7 +101,7 @@ describe('ProjectsPage (us-014-ac1)', () => {
     }
   });
 
-  it('hides draft why lines and draft markers in production while keeping every project and confirmed why lines', async () => {
+  it('shows every approved why line in production, with no draft markers', async () => {
     const prevEnv = process.env.VERCEL_ENV;
     process.env.VERCEL_ENV = 'production';
 
@@ -115,16 +115,12 @@ describe('ProjectsPage (us-014-ac1)', () => {
 
       for (const p of TOP_PROJECTS) {
         const row = screen.getByTestId(`project-${p.id}`);
-        if (p.whyDraft) {
-          expect(row.querySelector('.v2-project-why')).toBeNull();
-          expect(within(row).queryByText(p.why)).toBeNull();
-        } else {
-          expect(within(row).getByText(p.why)).toBeInTheDocument();
-        }
+        expect(row.querySelector('.v2-project-why')).not.toBeNull();
+        expect(within(row).getByText(p.why)).toBeInTheDocument();
       }
 
-      // Confirmed why lines are explicitly present
-      for (const id of ['candata-mcp', 'eval-tools-for-agents']) {
+      // Previously drafted lines are now approved and visible in production (Q-03, D-050)
+      for (const id of ['candata-mcp', 'eval-tools-for-agents', 'companion', 'nudgenode', 'skills', 'mindbubble']) {
         const project = TOP_PROJECTS.find((p) => p.id === id)!;
         expect(within(screen.getByTestId(`project-${id}`)).getByText(project.why)).toBeInTheDocument();
       }
