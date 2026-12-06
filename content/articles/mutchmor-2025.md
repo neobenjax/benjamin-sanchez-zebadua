@@ -2,6 +2,8 @@
 title: "Setup Supervisor: Mutchmor Book Sale 2025"
 date: "2025-03-15"
 description: "Coordinating volunteer teams and managing complex inventory flow for a massive community event."
+summary: "Notes from running setup as Setup Supervisor at the Mutchmor Book Sale 2025: directing volunteer teams and keeping donated books moving without congestion."
+source: site
 category: "Community Impact"
 type: "article"
 ---

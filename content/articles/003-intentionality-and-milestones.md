@@ -2,6 +2,8 @@
 title: "The Minimalist Approach: One Milestone at a Time: The Intentionality of Starting Over"
 date: "2026-04-29"
 description: "A post-mortem on the Work-Integrated Learning experience, the technical pivot from Engineering to Wealth Management, and the intentionality required to turn struggle into value."
+summary: "A look back at the Work-Integrated Learning project that closed the Financial Planning and Wealth Management program at Lambton College, and why the effort has to mean something."
+source: site
 category: "Thought Leadership"
 author: "Benjamin Sanchez Zebadua"
 coverImage: "/images/posts/003-intentionality-and-milestones/final-day-cover.jpg"

@@ -2,6 +2,8 @@
 title: "The Architecture of Trust: Beyond the @gmail.com Safety Net"
 date: "2026-04-23"
 description: "Why your email domain is your first line of architectural defense and how to build a professional identity without the enterprise price tag."
+summary: "Why a domain email address beats a free one, and how to set one up with Cloudflare Email Routing plus SPF, DKIM and DMARC for the cost of a domain registration."
+source: site
 category: "Engineering Protocol"
 author: "Benjamin Sanchez Zebadua"
 coverImage: "/images/posts/002-digital-identity-infrastructure/cover.png"

@@ -192,3 +192,13 @@ describe('real content for the articles index (SIDE 52)', () => {
     }
   });
 });
+
+describe('/entry/[slug] static params (SIDE 52)', () => {
+  it('prerenders every site post that the articles index links to', async () => {
+    const { generateStaticParams } = await import('@/app/entry/[slug]/page');
+    const slugs = (await generateStaticParams()).map((p: { slug: string }) => p.slug);
+    const siteEntries = loadArticleIndex(CONTENT_DIR, LATEST_POSTS).filter((e) => !e.external);
+    expect(siteEntries.length).toBeGreaterThan(0);
+    for (const e of siteEntries) expect(slugs, e.slug).toContain(e.slug);
+  });
+});
