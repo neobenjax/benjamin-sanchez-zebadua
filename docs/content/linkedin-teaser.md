@@ -10,7 +10,7 @@ pnpm teaser:draft https://benjaminsz.com/articles/003-intentionality-and-milesto
 pnpm teaser:draft <slug> --hashtags            # add up to 3 hashtags from the article's own tags
 pnpm teaser:draft <slug> --out .linkedin-drafts/<slug>.txt   # write a file (git-ignored folder)
 pnpm teaser:draft <slug> --out <file> --force  # overwrite an existing file
-pnpm teaser:draft <slug> --out <file> --dry-run  # print it, write nothing
+pnpm teaser:draft <slug> --out <file> --dry-run  # print it, write nothing (still refuses if the file exists)
 ```
 
 The draft goes to stdout. Notes go to stderr. Exit code 0 is a good draft, 1 is a refusal, 2 is an unexpected error.
@@ -18,7 +18,7 @@ The draft goes to stdout. Notes go to stderr. Exit code 0 is a good draft, 1 is 
 ## What the draft contains
 
 1. The article title.
-2. The front matter `summary`. If there is none, the `description`. If there is none, the first plain paragraph, cut at a sentence end under 400 characters.
+2. The front matter `summary`. If there is none, the `description`. If there is none, the first plain paragraph, cut at a sentence end under 400 characters. If even the first sentence is longer than that, it stops and asks for a summary in the front matter instead of cutting mid-sentence.
 3. `Read the full article on my site: https://benjaminsz.com/articles/<slug>` (the only link, never a first comment).
 4. With `--hashtags`: up to three hashtags from the article's own tags.
 

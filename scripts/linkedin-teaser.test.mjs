@@ -181,6 +181,25 @@ describe('buildTeaser', () => {
     expect(t.body).not.toContain('Second paragraph');
   });
 
+  it('refuses to cut a first paragraph whose first sentence is longer than the limit', () => {
+    const tmp = fs.mkdtempSync(path.join(os.tmpdir(), 'teaser-long-'));
+    try {
+      const long = `${'word '.repeat(120).trim()}`;
+      fs.writeFileSync(
+        path.join(tmp, 'long-one.md'),
+        `---\ntitle: "Long"\ndate: "2026-12-01"\n---\n\n${long}\n`,
+        'utf8',
+      );
+      expect(() => buildTeaser(loadArticle('long-one', tmp))).toThrow(/summary/i);
+      const r = run(['long-one'], { articlesDir: tmp });
+      expect(r.code).toBe(1);
+      expect(r.stdout).toBe('');
+      expect(r.stderr).toMatch(/summary/i);
+    } finally {
+      fs.rmSync(tmp, { recursive: true, force: true });
+    }
+  });
+
   it('adds up to three hashtags from the article tags only with --hashtags', () => {
     const a = loadArticle('2026-12-10-with-summary', FIXTURES);
     expect(buildTeaser(a).text).not.toMatch(/#/);
@@ -205,6 +224,15 @@ describe('verifyProvenance (no invented content)', () => {
     expect(verifyProvenance(a, { ...built, body: `${built.body} It changed my life.` }).length).toBeGreaterThan(0);
     expect(verifyProvenance(a, { ...built, title: 'A made up title' }).length).toBeGreaterThan(0);
     expect(verifyProvenance(a, { ...built, link: 'https://example.com/x' }).length).toBeGreaterThan(0);
+    expect(verifyProvenance(a, { ...built, text: `${built.text}Extra line that is not in the article.\n` }).length).toBeGreaterThan(0);
+  });
+
+  it('does not accept a fragment that only sits inside the article text', () => {
+    const a = loadArticle('2026-12-12-body-only', FIXTURES);
+    const built = buildTeaser(a);
+    const fragment = 'bold words, inline code';
+    const text = built.text.replace(built.body, fragment);
+    expect(verifyProvenance(a, { ...built, body: fragment, text }).length).toBeGreaterThan(0);
   });
 });
 
@@ -234,13 +262,13 @@ describe('lintTeaser (voice rules)', () => {
     for (const w of words) {
       expect(lintTeaser(`We say ${w} here.`).length, w).toBeGreaterThan(0);
     }
-    for (const w of ['orchestrating', 'orchestrate', 'leveraging', 'spearheading']) {
+    for (const w of ['orchestrating', 'orchestrate', 'leveraging', 'spearheading', 'delves', 'delved', 'elevated', 'elevating', 'reimagine', 'reimagining', 'underscore', 'underscored', 'fosters', 'fostered', 'highlighted']) {
       expect(lintTeaser(`We were ${w} it.`).length, w).toBeGreaterThan(0);
     }
   });
 
   it('does not flag words that only contain a banned word', () => {
-    expect(lintTeaser('The fostering of a plan, a highlight reel, and a vibrantly named tool.').length).toBe(0);
+    expect(lintTeaser('The elevator pitch, a delivery plan, and a vibrantly named tool.').length).toBe(0);
   });
 
   it('flags a post longer than the LinkedIn limit', () => {
@@ -309,6 +337,28 @@ describe('main (stdout, files and exit codes)', () => {
       const third = run(['2026-12-10-with-summary', '--out', out, '--force']);
       expect(third.code).toBe(0);
       expect(fs.readFileSync(out, 'utf8')).toContain('Read the full article on my site:');
+    } finally {
+      fs.rmSync(tmp, { recursive: true, force: true });
+    }
+  });
+
+  it('--dry-run refuses like a real run when the file exists, and a directory is a clean error', () => {
+    const tmp = fs.mkdtempSync(path.join(os.tmpdir(), 'teaser-dry2-'));
+    try {
+      const out = path.join(tmp, 'a.txt');
+      fs.writeFileSync(out, 'keep me');
+      const r = run(['2026-12-10-with-summary', '--out', out, '--dry-run']);
+      expect(r.code).toBe(1);
+      expect(r.stdout).toBe('');
+      expect(r.stderr).toMatch(/--force/);
+      expect(fs.readFileSync(out, 'utf8')).toBe('keep me');
+      const forced = run(['2026-12-10-with-summary', '--out', out, '--dry-run', '--force']);
+      expect(forced.code).toBe(0);
+
+      const asDir = run(['2026-12-10-with-summary', '--out', tmp, '--force']);
+      expect(asDir.code).toBe(1);
+      expect(asDir.stdout).toBe('');
+      expect(asDir.stderr).toMatch(/error/i);
     } finally {
       fs.rmSync(tmp, { recursive: true, force: true });
     }

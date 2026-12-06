@@ -25,7 +25,7 @@ const USAGE_TEXT =
   'Usage: node scripts/linkedin-teaser.mjs <slug-or-url> [--out <path>] [--force] [--dry-run] [--hashtags]';
 
 const BANNED_WORD_PATTERNS = [
-  'delve',
+  'delv(?:e|es|ed|ing)',
   'testament',
   'tapestry',
   'pivotal',
@@ -34,7 +34,7 @@ const BANNED_WORD_PATTERNS = [
   'subsequently',
   'seamless',
   'seamlessly',
-  'foster',
+  'foster(?:s|ed|ing)?',
   'synergy',
   'multifaceted',
   'spearhead(?:ed|ing)?',
@@ -52,12 +52,12 @@ const BANNED_WORD_PATTERNS = [
   'paradigm',
   'interplay',
   'vibrant',
-  'underscores',
-  'highlights',
+  'underscor(?:e|es|ed|ing)',
+  'highlights|highlighted|highlighting',
   'allow\\s+me\\s+to',
   'it\\s+is\\s+worth\\s+noting\\s+that',
-  'elevate',
-  'reimagined',
+  'elevat(?:e|es|ed|ing)',
+  'reimagin(?:e|es|ed|ing)',
 ].map((pattern) => ({
   pattern,
   re: new RegExp(`\\b(?:${pattern})\\b`, 'i'),
@@ -88,7 +88,6 @@ function stripMarkdown(text) {
 
 function isNonParagraphLine(trimmed) {
   return (
-    /^#{1,6}(?:\s|$)/.test(trimmed) ||
     /^#/.test(trimmed) ||
     /^!\[/.test(trimmed) ||
     /^>/.test(trimmed) ||
@@ -141,6 +140,7 @@ function truncateAtSentenceBoundary(text, maxChars) {
   if (text.length <= maxChars) return text;
   const sentences = text.split(/(?<=[.!?])\s+/);
   let acc = sentences[0] ?? '';
+  if (acc.length > maxChars) return '';
   for (let i = 1; i < sentences.length; i += 1) {
     const candidate = `${acc} ${sentences[i]}`;
     if (candidate.length > maxChars) break;
@@ -288,6 +288,14 @@ export function loadArticle(slug, dir = ARTICLES_DIR) {
   return { slug, title, summary, description, tags, body };
 }
 
+function composeText({ title, body, link, hashtags }) {
+  const parts = [title, '', body, '', `Read the full article on my site: ${link}`];
+  if (hashtags.length > 0) {
+    parts.push('', hashtags.join(' '));
+  }
+  return `${parts.join('\n')}\n`;
+}
+
 export function buildTeaser(article, { hashtags = false } = {}) {
   const title = article.title;
   let body = '';
@@ -298,6 +306,11 @@ export function buildTeaser(article, { hashtags = false } = {}) {
   } else {
     const paragraphs = extractBodyParagraphs(article.body);
     body = truncateAtSentenceBoundary(paragraphs[0] ?? '', MAX_BODY_CHARS);
+    if (!body) {
+      throw new Error(
+        `No short text to use for ${article.slug}: it has no summary or description, and its first paragraph has no sentence under ${MAX_BODY_CHARS} characters. Add a summary to the article front matter.`,
+      );
+    }
   }
 
   const link = `${CANONICAL_ORIGIN}/articles/${article.slug}`;
@@ -308,11 +321,7 @@ export function buildTeaser(article, { hashtags = false } = {}) {
         .slice(0, 3)
     : [];
 
-  const parts = [title, '', body, '', `Read the full article on my site: ${link}`];
-  if (builtHashtags.length > 0) {
-    parts.push('', builtHashtags.join(' '));
-  }
-  const text = `${parts.join('\n')}\n`;
+  const text = composeText({ title, body, link, hashtags: builtHashtags });
 
   return { text, title, body, link, hashtags: builtHashtags };
 }
@@ -325,21 +334,18 @@ export function verifyProvenance(article, built) {
   }
 
   const normalizedBody = normalizeWhitespace(built.body ?? '');
-  const strippedBuiltBody = stripMarkdown(built.body ?? '');
-  const strippedParagraphs = extractBodyParagraphs(article.body ?? '').join(' ');
-  const candidateSources = [
-    normalizeWhitespace(article.summary ?? ''),
-    stripMarkdown(article.summary ?? ''),
-    normalizeWhitespace(article.description ?? ''),
-    stripMarkdown(article.description ?? ''),
-    strippedParagraphs,
-  ].filter(Boolean);
-
+  const exactSources = [article.summary, article.description]
+    .flatMap((value) => [normalizeWhitespace(value ?? ''), stripMarkdown(value ?? '')])
+    .filter(Boolean);
+  const paragraphs = extractBodyParagraphs(article.body ?? '');
+  // A paragraph teaser is the paragraph itself, or its first sentences cut at a sentence end.
   const bodyMatchesSource =
     normalizedBody.length > 0 &&
-    candidateSources.some(
-      (source) => source.includes(normalizedBody) || (strippedBuiltBody.length > 0 && source.includes(strippedBuiltBody)),
-    );
+    (exactSources.includes(normalizedBody) ||
+      paragraphs.some(
+        (paragraph) =>
+          paragraph === normalizedBody || (/[.!?]$/.test(normalizedBody) && paragraph.startsWith(`${normalizedBody} `)),
+      ));
 
   if (!bodyMatchesSource) {
     problems.push('body: built body is not grounded in the article text');
@@ -348,6 +354,16 @@ export function verifyProvenance(article, built) {
   const expectedLink = `${CANONICAL_ORIGIN}/articles/${article.slug}`;
   if (built.link !== expectedLink) {
     problems.push(`link: expected canonical link ${expectedLink}`);
+  }
+
+  const expectedText = composeText({
+    title: article.title,
+    body: built.body ?? '',
+    link: expectedLink,
+    hashtags: built.hashtags ?? [],
+  });
+  if (built.text !== expectedText) {
+    problems.push('text: the draft has text that is not title, body, canonical link and hashtags');
   }
 
   const allowedHashtags = new Set((article.tags ?? []).map(formatHashtag).filter(Boolean));
@@ -404,7 +420,13 @@ export function main(argv, io = {}) {
     return 1;
   }
 
-  const built = buildTeaser(article, { hashtags: args.hashtags });
+  let built;
+  try {
+    built = buildTeaser(article, { hashtags: args.hashtags });
+  } catch (err) {
+    stderr(`Error: ${err instanceof Error ? err.message : String(err)}\n`);
+    return 1;
+  }
 
   const provenanceProblems = verifyProvenance(article, built);
   if (provenanceProblems.length > 0) {
@@ -420,17 +442,22 @@ export function main(argv, io = {}) {
 
   if (args.out) {
     const outPath = path.resolve(cwd, args.out);
-    if (args.dryRun) {
-      stdout(built.text);
-      stderr(`Dry run: would write draft to ${outPath}\n`);
-    } else {
+    try {
       if (fs.existsSync(outPath) && !args.force) {
         stderr(`Error: File already exists: ${outPath} (use --force to overwrite)\n`);
         return 1;
       }
-      fs.mkdirSync(path.dirname(outPath), { recursive: true });
-      fs.writeFileSync(outPath, built.text, 'utf8');
-      stderr(`Wrote draft to ${outPath}\n`);
+      if (args.dryRun) {
+        stdout(built.text);
+        stderr(`Dry run: would write draft to ${outPath}\n`);
+      } else {
+        fs.mkdirSync(path.dirname(outPath), { recursive: true });
+        fs.writeFileSync(outPath, built.text, 'utf8');
+        stderr(`Wrote draft to ${outPath}\n`);
+      }
+    } catch (err) {
+      stderr(`Error: Could not write ${outPath}: ${err instanceof Error ? err.message : String(err)}\n`);
+      return 1;
     }
   } else {
     stdout(built.text);
