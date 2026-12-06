@@ -80,12 +80,18 @@ describe('ProjectsPage (us-014-ac1)', () => {
       const mindbubbleRow = screen.getByTestId('project-mindbubble');
       expect(within(mindbubbleRow).queryByRole('link')).toBeNull();
 
-      // No vercel.app link and no /projects/<slug> link
+      // No vercel.app link; the five project page slugs each have one /projects/<id> link and mindbubble has none
+      const expectedPageSlugs = ['candata-mcp', 'eval-tools-for-agents', 'companion', 'nudgenode', 'skills'];
       for (const link of Array.from(container.querySelectorAll('a[href]'))) {
         const href = link.getAttribute('href') ?? '';
         expect(href).not.toContain('vercel.app');
-        expect(href).not.toContain('/projects/');
       }
+      for (const slug of expectedPageSlugs) {
+        const row = screen.getByTestId(`project-${slug}`);
+        const detailLinks = Array.from(row.querySelectorAll(`a[href="/projects/${slug}"]`));
+        expect(detailLinks).toHaveLength(1);
+      }
+      expect(mindbubbleRow.querySelector('a[href^="/projects/"]')).toBeNull();
 
       // Copy lint: no em dash, no banned words
       const pageText = container.textContent ?? '';

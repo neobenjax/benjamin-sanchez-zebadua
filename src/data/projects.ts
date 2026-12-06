@@ -12,11 +12,6 @@ export interface Project {
   name: string;
   why: string;
   whyDraft?: boolean;
-  /**
-   * Optional site-side summary for the project page (SIDE-51), for repos whose README is thin.
-   * Written from what the repo itself supports, never from invented results. Not rendered yet.
-   */
-  summary?: string;
   status: 'In progress' | 'Shipped v0.1.0' | 'Early stage' | 'Planning' | 'Archived';
   stack: string[];
   href?: string;

@@ -1,6 +1,7 @@
 import type { Metadata } from 'next';
 import SiteFooter from '@/components/v2/SiteFooter';
 import { TOP_PROJECTS } from '@/data/projects';
+import { listProjectPageSlugs } from '@/lib/projectContent';
 import { groupProjects, visibleWhy } from '@/lib/projects';
 
 export const metadata: Metadata = {
@@ -15,6 +16,7 @@ export const metadata: Metadata = {
 
 export default function ProjectsPage() {
   const groups = groupProjects(TOP_PROJECTS);
+  const pageSlugs = new Set(listProjectPageSlugs());
 
   return (
     <>
@@ -45,6 +47,11 @@ export default function ProjectsPage() {
                     <p className="v2-project-meta">
                       <span className="v2-status" data-shipped={p.status.startsWith('Shipped')}>{p.status}</span>
                       <span>{p.stack.join(', ')}</span>
+                      {pageSlugs.has(p.id) && (
+                        <a href={`/projects/${p.id}`} className="v2-link">
+                          Project notes<span className="sr-only"> for {p.name}</span>
+                        </a>
+                      )}
                       {whyInfo?.draft && <span className="v2-draft">Why line is a draft</span>}
                     </p>
                   </li>

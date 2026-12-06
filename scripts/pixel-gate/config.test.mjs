@@ -13,14 +13,25 @@ describe('pixel-gate.config.json', () => {
     const list = /const ROUTES = \[([^\]]*)\]/.exec(spec)?.[1] ?? '';
     const e2eRoutes = [...list.matchAll(/'([^']+)'/g)].map((m) => m[1]);
     expect(e2eRoutes.length).toBeGreaterThan(0);
-    // The v2 pages are listed in e2e/pages.spec.ts; a v2 page may be added to the gate (report-only) once it exists.
+    // The v2 pages are listed in e2e/pages.spec.ts; any other e2e spec may also cover routes via page.goto('...').
     const pagesSpec = fs.readFileSync(path.join(root, 'e2e/pages.spec.ts'), 'utf8');
     const v2Pages = [...pagesSpec.matchAll(/path:\s*'([^']+)'/g)].map((m) => m[1]);
     expect(v2Pages.length).toBeGreaterThan(0);
+
+    const e2eDir = path.join(root, 'e2e');
+    const gotoPaths = [];
+    for (const entry of fs.readdirSync(e2eDir)) {
+      if (!entry.endsWith('.spec.ts')) continue;
+      const content = fs.readFileSync(path.join(e2eDir, entry), 'utf8');
+      for (const m of content.matchAll(/page\.goto\(\s*['"]([^'"]+)['"]/g)) {
+        gotoPaths.push(m[1].split('?')[0]);
+      }
+    }
+
     // Compare query-stripped paths because multiple blocking routes (home, home-fold, home-footer) share '/'.
     const gated = new Set(cfg.routes.map((r) => r.path.split('?')[0]));
     for (const route of e2eRoutes) expect(gated.has(route), `smoke route ${route} is not gated`).toBe(true);
-    const allowed = new Set([...e2eRoutes, ...v2Pages]);
+    const allowed = new Set([...e2eRoutes, ...v2Pages, ...gotoPaths]);
     for (const route of gated) expect(allowed.has(route), `gated route ${route} has no e2e coverage`).toBe(true);
   });
 

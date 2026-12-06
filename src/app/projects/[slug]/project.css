@@ -1,0 +1,195 @@
+/* Project detail page (/projects/[slug], SIDE-51). Tokens only. */
+
+.v2-project-back {
+  display: inline-block;
+  margin-bottom: var(--space-4);
+  font-size: var(--step--1);
+  font-weight: 600;
+}
+
+.v2-project-detail-meta {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: var(--space-2) var(--space-5);
+  margin-top: var(--space-4);
+  font-size: var(--step--1);
+  color: var(--ink-muted);
+}
+
+.v2-project-source {
+  margin-top: var(--space-3);
+  font-size: var(--step--1);
+  color: var(--ink-subtle);
+  max-width: var(--measure);
+}
+
+.v2-readme {
+  max-width: var(--measure);
+  overflow-wrap: break-word;
+  --shiki-foreground: var(--ink);
+  --shiki-background: transparent;
+  --shiki-token-keyword: var(--accent-text);
+  --shiki-token-string: var(--ink);
+  --shiki-token-comment: var(--ink-subtle);
+  --shiki-token-function: var(--accent-text);
+  --shiki-token-constant: var(--ink);
+  --shiki-token-parameter: var(--ink-muted);
+  --shiki-token-punctuation: var(--ink-muted);
+  --shiki-token-link: var(--accent-text);
+}
+
+.v2-readme > :first-child {
+  margin-top: 0;
+}
+
+.v2-readme h2,
+.v2-readme h3,
+.v2-readme h4,
+.v2-readme h5,
+.v2-readme h6 {
+  font-family: var(--font-display);
+  font-weight: var(--weight-display);
+  letter-spacing: var(--tracking-display);
+  color: var(--ink);
+  line-height: 1.25;
+  margin-top: var(--space-6);
+  margin-bottom: var(--space-3);
+}
+
+.v2-readme h2 {
+  font-size: var(--step-3);
+}
+
+.v2-readme h3 {
+  font-size: var(--step-2);
+}
+
+.v2-readme h4 {
+  font-size: var(--step-1);
+}
+
+.v2-readme h5,
+.v2-readme h6 {
+  font-size: var(--step-0);
+}
+
+.v2-readme p {
+  margin-block: var(--space-4);
+  color: var(--ink);
+}
+
+.v2-readme a {
+  color: var(--ink);
+  text-decoration: underline;
+  text-decoration-color: var(--border-strong);
+  text-underline-offset: 0.25em;
+  transition: text-decoration-color var(--dur-2) var(--ease-out);
+}
+
+.v2-readme a:hover {
+  text-decoration-color: var(--accent);
+}
+
+.v2-readme ul,
+.v2-readme ol {
+  margin-block: var(--space-4);
+  padding-left: var(--space-5);
+}
+
+.v2-readme ul {
+  list-style: disc;
+}
+
+.v2-readme ol {
+  list-style: decimal;
+}
+
+.v2-readme li {
+  margin-block: var(--space-2);
+}
+
+.v2-readme blockquote {
+  margin-block: var(--space-4);
+  margin-inline: 0;
+  padding-left: var(--space-4);
+  border-left: 2px solid var(--border-strong);
+  color: var(--ink-muted);
+}
+
+.v2-readme hr {
+  border: 0;
+  border-top: 1px solid var(--border);
+  margin-block: var(--space-6);
+}
+
+.v2-readme code {
+  font-family: var(--font-mono);
+  font-size: 0.9em;
+  overflow-wrap: anywhere;
+}
+
+.v2-readme pre {
+  margin-block: var(--space-5);
+  padding: var(--space-4);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-1);
+  overflow-x: auto;
+  max-width: 100%;
+  font-family: var(--font-mono);
+  font-size: var(--step--1);
+  line-height: 1.6;
+}
+
+.v2-readme pre code {
+  font-size: inherit;
+  overflow-wrap: normal;
+}
+
+.v2-readme table {
+  display: block;
+  overflow-x: auto;
+  max-width: 100%;
+  margin-block: var(--space-5);
+  border-collapse: collapse;
+  font-size: var(--step--1);
+}
+
+.v2-readme th,
+.v2-readme td {
+  border: 1px solid var(--border);
+  padding: var(--space-2) var(--space-3);
+  text-align: left;
+  vertical-align: top;
+}
+
+.v2-readme th {
+  font-weight: 600;
+  color: var(--ink);
+  border-bottom-color: var(--border-strong);
+}
+
+.v2-readme img {
+  max-width: 100%;
+  height: auto;
+  display: block;
+  margin-block: var(--space-4);
+}
+
+.v2-readme details {
+  margin-block: var(--space-4);
+  padding: var(--space-3) var(--space-4);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-1);
+}
+
+.v2-readme summary {
+  cursor: pointer;
+  font-weight: 600;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .v2-readme a {
+    transition: none;
+  }
+}
