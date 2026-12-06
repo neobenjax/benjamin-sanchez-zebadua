@@ -22,7 +22,7 @@
 ## Not in this plan
 
 - Article pages, local media, attribution and the LinkedIn link (SIDE-53).
-- A pixel-gate `articles` route: it needs CI-captured references and the config test change that the SIDE-50 PR carries (D-045), so it is a one-line follow-up after that PR merges (D-046).
+- A report-only pixel-gate `articles` route (`blocking: false`, `maxDiff: 0.5`) is in this PR, same pattern as `/projects`. References are not committed yet; they should be copied from a later CI `actual.png` (D-046).
 - Held back until Benjamin answers: `001-vibecoding-workflow`, `000-welcome`, `000-template` (they stay in `content/posts/`).
 
 ## Verification
