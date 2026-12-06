@@ -61,4 +61,3 @@ As we move further into an era of **VibeCoding** and AI-driven workflows, the ab
 Stop treating your professional identity as an afterthought. Spend thirty minutes configuring your DNS records. The transition from a "user" to an "architect" starts at the `@` symbol.
 
 ---
-*Looking to optimize your own stack? Filter my [Insights](/insights) for #DevOps to see more infrastructure deep-dives.*
