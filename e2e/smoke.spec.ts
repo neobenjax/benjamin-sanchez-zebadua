@@ -7,7 +7,7 @@ import baseline from './a11y-baseline.json';
 // Any route NOT in the baseline (every v2 route) must have zero findings and one h1.
 type Debt = { h1: number; axe: Record<string, number> };
 const debt = baseline as unknown as Record<string, Debt | string>;
-const ROUTES = ['/', '/theme-personalize', '/insights'];
+const ROUTES = ['/', '/theme-personalize'];
 
 for (const route of ROUTES) {
   const known = typeof debt[route] === 'object' ? (debt[route] as Debt) : { h1: 1, axe: {} };

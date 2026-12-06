@@ -42,7 +42,7 @@ describe('visibleWhy production visibility (T703 / us-011-ac2)', () => {
     }
   });
 
-  it('shows the Benjamin-approved why lines for skills, mindbubble, companion and nudgenode in production (Q-03, D-048)', () => {
+  it('shows the Benjamin-approved why lines for skills, mindbubble, companion and nudgenode in production (Q-03, D-050)', () => {
     for (const id of ['skills', 'mindbubble', 'companion', 'nudgenode']) {
       const project = TOP_PROJECTS.find((p) => p.id === id);
       expect(project, `missing project ${id}`).toBeDefined();

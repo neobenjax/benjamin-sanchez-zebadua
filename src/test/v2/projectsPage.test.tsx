@@ -119,7 +119,7 @@ describe('ProjectsPage (us-014-ac1)', () => {
         expect(within(row).getByText(p.why)).toBeInTheDocument();
       }
 
-      // Previously drafted lines are now approved and visible in production (Q-03, D-048)
+      // Previously drafted lines are now approved and visible in production (Q-03, D-050)
       for (const id of ['candata-mcp', 'eval-tools-for-agents', 'companion', 'nudgenode', 'skills', 'mindbubble']) {
         const project = TOP_PROJECTS.find((p) => p.id === id)!;
         expect(within(screen.getByTestId(`project-${id}`)).getByText(project.why)).toBeInTheDocument();
