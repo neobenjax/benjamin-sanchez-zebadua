@@ -1,5 +1,4 @@
 import { getPostData, getSortedPostsData } from "@/lib/posts";
-import { getSortedContentByType } from "@/lib/content";
 import { notFound } from "next/navigation";
 import ReactMarkdown from "react-markdown";
 import remarkGfm from "remark-gfm";
@@ -11,8 +10,8 @@ import "react-medium-image-zoom/dist/styles.css";
 import SkillTag from "@/components/SkillTag";
 
 export async function generateStaticParams() {
-  // Posts and articles both render here until SIDE-53 moves articles to /articles/[slug].
-  const posts = [...getSortedPostsData(), ...getSortedContentByType("articles")];
+  // Articles moved to /articles/[slug] in SIDE-53; only legacy posts render here.
+  const posts = getSortedPostsData();
   return posts.map((post) => ({
     slug: post.slug,
   }));

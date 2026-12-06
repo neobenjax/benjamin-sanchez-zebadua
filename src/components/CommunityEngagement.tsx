@@ -3,6 +3,7 @@
 import { motion } from "framer-motion";
 import { ArrowUpRight, HeartHandshake } from "lucide-react";
 import Link from "next/link";
+import { articleHref } from "@/lib/articleHref";
 import { PostInfo } from "@/lib/posts";
 
 interface CommunityEngagementProps {
@@ -63,7 +64,7 @@ export default function CommunityEngagement({ stories }: CommunityEngagementProp
                 </p>
 
                 <div className="pt-4 border-t border-accent/10 mt-auto min-h-[40px]">
-                  <Link href={`/entry/${item.slug}`} className="inline-flex items-center text-sm font-semibold text-gray-300 group-hover:text-white transition-colors">
+                  <Link href={articleHref(item.slug)} className="inline-flex items-center text-sm font-semibold text-gray-300 group-hover:text-white transition-colors">
                     Read Story
                     <ArrowUpRight className="ml-1 w-4 h-4 text-accent group-hover:translate-x-0.5 group-hover:-translate-y-0.5 transition-transform" />
                   </Link>

@@ -2,6 +2,11 @@ import fs from 'node:fs';
 import path from 'node:path';
 import matter from 'gray-matter';
 import type { PostCard } from '@/data/posts';
+import { articleHref } from './articleHref';
+
+export { articleHref };
+
+export const ARTICLES_DIR = path.join(process.cwd(), 'content', 'articles');
 
 export interface ArticleSummary {
   slug: string;
@@ -23,9 +28,29 @@ export interface ArticleIndexEntry {
   linkedinUrl?: string;
 }
 
+export interface Article {
+  slug: string;
+  title: string;
+  description: string;
+  summary: string;
+  category: string;
+  date: string;
+  author?: string;
+  coverImage?: string;
+  coverAlt?: string;
+  linkedinUrl?: string;
+  content: string;
+}
+
 interface ParsedArticleFile extends ArticleSummary {
+  description: string;
+  category: string;
+  author?: string;
+  coverImage?: string;
+  coverAlt?: string;
   source: 'site' | 'linkedin';
   linkedinUrl?: string;
+  content: string;
 }
 
 const MATTER_OPTIONS = {
@@ -37,13 +62,10 @@ const MATTER_OPTIONS = {
 };
 
 const CARD_DATE_PREFIX = /^(\d{4}-\d{2}-\d{2})/;
+const SAFE_SLUG = /^[A-Za-z0-9][A-Za-z0-9_-]*$/;
 
-/**
- * Returns the internal route for a site-hosted article.
- * Uses the legacy `/entry/` route today; SIDE 53 will switch this single helper to `/articles/<slug>`.
- */
-export function articleHref(slug: string): string {
-  return `/entry/${slug}`;
+export function articleCanonicalPath(slug: string): string {
+  return articleHref(slug);
 }
 
 function normalizeDate(value: unknown): string {
@@ -56,6 +78,68 @@ function normalizeDate(value: unknown): string {
   return '';
 }
 
+function sanitizeCoverImage(value: unknown): string | undefined {
+  if (typeof value !== 'string') return undefined;
+  const trimmed = value.trim();
+  if (!trimmed.startsWith('/images/')) return undefined;
+  if (trimmed.includes('..') || trimmed.includes('://') || /licdn/i.test(trimmed)) {
+    return undefined;
+  }
+  return trimmed;
+}
+
+function sanitizeLinkedinUrl(value: unknown): string | undefined {
+  if (typeof value !== 'string') return undefined;
+  const trimmed = value.trim();
+  if (!trimmed) return undefined;
+  try {
+    const parsed = new URL(trimmed);
+    const host = parsed.hostname.toLowerCase();
+    if (parsed.protocol === 'https:' && (host === 'linkedin.com' || host.endsWith('.linkedin.com'))) {
+      return trimmed;
+    }
+  } catch {
+    return undefined;
+  }
+  return undefined;
+}
+
+function parsePublishedArticleFile(slug: string, filePath: string): ParsedArticleFile | null {
+  let stat: fs.Stats;
+  try {
+    stat = fs.statSync(filePath);
+  } catch {
+    return null;
+  }
+  if (!stat.isFile()) return null;
+
+  const raw = fs.readFileSync(filePath, 'utf8');
+  const { data, content } = matter(raw, MATTER_OPTIONS);
+
+  if (data.authorship === 'needs-verification') return null;
+  if (data.status === 'draft') return null;
+
+  const date = normalizeDate(data.date);
+  if (!date) return null;
+
+  return {
+    slug,
+    title: typeof data.title === 'string' && data.title.trim() !== '' ? data.title : slug,
+    description: typeof data.description === 'string' ? data.description : '',
+    summary: typeof data.summary === 'string' ? data.summary : '',
+    category: typeof data.category === 'string' ? data.category : '',
+    date,
+    author: typeof data.author === 'string' && data.author.trim() !== '' ? data.author : undefined,
+    coverImage: sanitizeCoverImage(data.coverImage),
+    coverAlt: typeof data.coverAlt === 'string' && data.coverAlt.trim() !== '' ? data.coverAlt : undefined,
+    authorship: typeof data.authorship === 'string' ? data.authorship : undefined,
+    status: typeof data.status === 'string' ? data.status : undefined,
+    source: data.source === 'linkedin' ? 'linkedin' : 'site',
+    linkedinUrl: sanitizeLinkedinUrl(data.linkedinUrl),
+    content,
+  };
+}
+
 function readPublishedArticleFiles(dir: string): ParsedArticleFile[] {
   if (!fs.existsSync(dir)) return [];
 
@@ -64,35 +148,43 @@ function readPublishedArticleFiles(dir: string): ParsedArticleFile[] {
 
   for (const entry of entries) {
     if (!entry.isFile() || !entry.name.endsWith('.md')) continue;
-    const raw = fs.readFileSync(path.join(dir, entry.name), 'utf8');
-    const { data } = matter(raw, MATTER_OPTIONS);
-
-    if (data.authorship === 'needs-verification') continue;
-    if (data.status === 'draft') continue;
-
     const slug = entry.name.replace(/\.md$/, '');
-    const date = normalizeDate(data.date);
-    if (!date) continue;
-
-    articles.push({
-      slug,
-      title: typeof data.title === 'string' ? data.title : slug,
-      date,
-      summary: typeof data.summary === 'string' ? data.summary : '',
-      authorship: typeof data.authorship === 'string' ? data.authorship : undefined,
-      status: typeof data.status === 'string' ? data.status : undefined,
-      source: data.source === 'linkedin' ? 'linkedin' : 'site',
-      linkedinUrl: typeof data.linkedinUrl === 'string' ? data.linkedinUrl : undefined,
-    });
+    const parsed = parsePublishedArticleFile(slug, path.join(dir, entry.name));
+    if (parsed) {
+      articles.push(parsed);
+    }
   }
 
   return articles;
 }
 
+export function listArticleSlugs(dir: string = ARTICLES_DIR): string[] {
+  return readPublishedArticleFiles(dir).map((article) => article.slug);
+}
+
+export function getArticle(slug: string, dir: string = ARTICLES_DIR): Article | null {
+  if (!SAFE_SLUG.test(slug)) return null;
+  const parsed = parsePublishedArticleFile(slug, path.join(dir, `${slug}.md`));
+  if (!parsed) return null;
+
+  return {
+    slug: parsed.slug,
+    title: parsed.title,
+    description: parsed.description,
+    summary: parsed.summary,
+    category: parsed.category,
+    date: parsed.date,
+    ...(parsed.author !== undefined ? { author: parsed.author } : {}),
+    ...(parsed.coverImage !== undefined ? { coverImage: parsed.coverImage } : {}),
+    ...(parsed.coverAlt !== undefined ? { coverAlt: parsed.coverAlt } : {}),
+    ...(parsed.linkedinUrl !== undefined ? { linkedinUrl: parsed.linkedinUrl } : {}),
+    content: parsed.content,
+  };
+}
+
 /**
  * Loads the newest `n` published articles from a directory of markdown files (T803 / us-012-ac1, ac2).
  * Excludes `authorship: needs-verification` and `status: draft`.
- * Wired to the page in SIDE-53.
  */
 export function loadLatestArticles(dir: string, n: number = 3): ArticleSummary[] {
   return readPublishedArticleFiles(dir)
