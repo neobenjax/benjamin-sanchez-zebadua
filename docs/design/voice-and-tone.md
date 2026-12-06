@@ -23,3 +23,8 @@ spearheaded/orchestrated -> led, ran, built, coordinated; leveraged -> used; sea
 
 - Main: "I like the part of the work where a business need becomes something a developer can build and a tester can check."
 - Supporting: "I sit between business and tech. I make sure both sides understand the problem, then I help build a tool people can use."
+
+## Quoting other people (imported posts, D-054)
+
+When a post quotes an external person, use their nickname, not their full legal name. Link the nickname to their profile when one exists (for example their LinkedIn or GitHub page). If there is no profile, use the nickname as plain text. Do not invent a nickname: use the one the person uses for themselves in public, or ask Benjamin.
+
