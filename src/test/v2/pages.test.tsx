@@ -7,6 +7,8 @@ import ExperiencePage, { metadata as experienceMeta } from '@/app/experience/pag
 import AboutPage, { metadata as aboutMeta } from '@/app/about/page';
 import { TOP_PROJECTS } from '@/data/projects';
 import { LATEST_POSTS } from '@/data/posts';
+import { loadArticleIndex } from '@/lib/articles';
+import path from 'node:path';
 
 function assertCommonPageRules(container: HTMLElement, expectedH1: string) {
   const headings = screen.getAllByRole('heading', { level: 1 });
@@ -49,19 +51,48 @@ describe('v2 route pages (D-038)', () => {
     }
   });
 
-  it('/articles renders h1 Articles and one item per LATEST_POSTS entry with its link', () => {
+  it('/articles renders h1 Articles and one row per index entry, newest first, with its link (us-016-ac1)', () => {
     const { container } = render(<ArticlesPage />);
     assertCommonPageRules(container, 'Articles');
 
+    const entries = loadArticleIndex(path.join(process.cwd(), 'content/articles'), LATEST_POSTS);
     const main = container.querySelector('main#main-content') as HTMLElement;
-    const articles = within(main).getAllByRole('article');
-    expect(articles).toHaveLength(LATEST_POSTS.length);
-    for (const post of LATEST_POSTS) {
-      const link = within(main)
-        .getAllByRole('link')
-        .find((a) => a.getAttribute('href') === post.url);
-      expect(link, `expected link to ${post.url}`).toBeDefined();
+    const list = within(main).getByRole('list', { name: /newest first/i });
+    const rows = within(list).getAllByRole('listitem');
+    expect(rows).toHaveLength(entries.length);
+
+    rows.forEach((row, i) => {
+      const entry = entries[i];
+      const link = within(row).getByRole('link');
+      expect(link.getAttribute('href'), entry.slug).toBe(entry.href);
+      expect(link).toHaveTextContent(entry.title);
+      expect(row.getAttribute('data-date'), entry.slug).toBe(entry.date);
+      expect(row.querySelector('time'), entry.slug).toBeNull();
+      expect(row.getAttribute('data-source'), entry.slug).toBe(entry.source);
+      if (entry.external) {
+        expect(link.getAttribute('target')).toBe('_blank');
+        expect(link.getAttribute('rel')).toContain('noopener');
+      } else {
+        expect(link.getAttribute('target')).toBeNull();
+      }
+    });
+
+    // LinkedIn posts first, revamped older site posts last.
+    expect(rows[0].getAttribute('data-source')).toBe('linkedin');
+    expect(rows[rows.length - 1].getAttribute('data-source')).toBe('site');
+  });
+
+  it('/articles names the source in plain text (site or LinkedIn), not in chips, and shows no counts', () => {
+    const { container } = render(<ArticlesPage />);
+    const main = container.querySelector('main#main-content') as HTMLElement;
+    const rows = within(main).getAllByRole('listitem');
+    for (const row of rows) {
+      const source = row.querySelector('.v2-article-source');
+      expect(source).not.toBeNull();
+      expect(source?.textContent).toBe(row.getAttribute('data-source') === 'linkedin' ? 'LinkedIn' : 'This site');
     }
+    expect(main.textContent ?? '').not.toMatch(/\b\d[\d,]*\s*(likes|reactions|comments|views)\b/i);
+    expect(container.innerHTML).not.toMatch(/licdn\.com/i);
   });
 
   it('/experience renders h1 Experience, an honest being-built note, and a link home', () => {

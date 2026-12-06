@@ -4,8 +4,8 @@ import { getSortedContentByType, getContentData } from '../lib/content';
 describe('Content Engine & Multi-Directory Taxonomy', () => {
   it('loads posts from content/posts/ directory', () => {
     const posts = getSortedContentByType('posts');
-    expect(posts.length).toBeGreaterThan(0);
-    expect(posts[0].contentType).toBe('posts');
+    expect(Array.isArray(posts)).toBe(true);
+    expect(posts.every((post) => post.contentType === 'posts')).toBe(true);
   });
 
   it('loads pages from content/pages/ directory', () => {

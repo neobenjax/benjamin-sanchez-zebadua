@@ -29,9 +29,9 @@ Test-first. Every `test` task is written and seen failing before its `impl` task
 
 ## SIDE-51: Project page from the repo README via the transpiler (US-015)
 
-**Scope**: User Story 2 (US-015, `/projects/[slug]`, FR-002 through FR-005). Decision recorded as D-047 (SIDE-52 holds D-046).
+**Scope**: User Story 2 (US-015, `/projects/[slug]`, FR-002 through FR-005). Decision recorded as D-053 (D-046 to D-052 are held by SIDE-52 and other M2 PRs).
 
-### README-or-override rule (D-047)
+### README-or-override rule (D-053)
 
 - Each project with a public GitHub repo gets a committed snapshot under `content/projects/<slug>/README.md` and `content/projects/<slug>/meta.json` (`repo`, `branch`, `sha`, `fetchedAt`), refreshed manually with `pnpm sync:readmes`. `mindbubble` has no repo and gets no page (Q-04).
 - An optional site-side `content/projects/<slug>/override.md` replaces `README.md` when the repo README is not suitable to port directly. It requires frontmatter `reason` (string) and `basedOn` (commit sha string) and is written only from facts the repo supports. Missing required frontmatter throws at build and test time.
@@ -49,4 +49,4 @@ Test-first. Every `test` task is written and seen failing before its `impl` task
 - `src/app/projects/[slug]/page.tsx`, `src/app/projects/[slug]/project.css`, and `src/test/v2/projectPage.test.tsx`
 - `src/app/projects/page.tsx` and `src/test/v2/projectsPage.test.tsx` (Project notes links for page-backed projects)
 - `content/projects/{eval-tools-for-agents,nudgenode}/override.md`
-- `e2e/project-page.spec.ts`, `pixel-gate/pixel-gate.config.json`, `scripts/pixel-gate/config.test.mjs`, and `docs/decision-log.md` (D-047)
+- `e2e/project-page.spec.ts`, `pixel-gate/pixel-gate.config.json`, `scripts/pixel-gate/config.test.mjs`, and `docs/decision-log.md` (D-053)
