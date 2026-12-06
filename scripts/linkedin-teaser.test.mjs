@@ -192,7 +192,7 @@ describe('buildTeaser', () => {
   it('has the link exactly once, no date, and no first-comment text', () => {
     const t = buildTeaser(loadArticle('2026-12-10-with-summary', FIXTURES));
     expect(t.text.match(/https?:\/\//g)).toHaveLength(1);
-    expect(t.text).not.toMatch(/\b\d{4}-\d{2}-\d{2}\b/);
+    expect(t.text.replace(t.link, '')).not.toMatch(/\b\d{4}-\d{2}-\d{2}\b/);
     expect(t.text).not.toMatch(/first comment/i);
   });
 });

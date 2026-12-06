@@ -60,3 +60,4 @@ telemetry.jsonl
 playwright-report/
 test-results/
 .lighthouseci/
+.linkedin-drafts/
