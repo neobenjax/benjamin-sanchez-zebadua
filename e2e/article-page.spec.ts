@@ -34,22 +34,22 @@ test.describe('article pages', () => {
       await expect(page.locator('meta[property="og:url"]')).toHaveAttribute('content', `${SITE}/articles/${slug}`);
       await expect(page.locator('meta[property="og:type"]')).toHaveAttribute('content', 'article');
       const ogImage = await page.locator('meta[property="og:image"]').first().getAttribute('content');
-      expect(ogImage ?? '').toMatch(new RegExp(`^${SITE}/images/posts/`));
+      expect(ogImage ?? '').toMatch(new RegExp(`^${SITE}/(images/posts/|og-image\\.png$)`));
 
       const html = await (await request.get(`/articles/${slug}`)).text();
       expect(html).not.toMatch(/media\.licdn\.com/i);
 
-      // Every image on the page is served from this site and actually loads.
-      await page.evaluate(() => Promise.all([...document.images].map((i) => (i.complete ? null : new Promise((r) => { i.onload = i.onerror = r; })))));
-      const imgs = await page.locator('main img').evaluateAll((els) =>
-        els.map((e) => ({
-          src: (e as HTMLImageElement).currentSrc || (e as HTMLImageElement).src,
-          ok: (e as HTMLImageElement).naturalWidth > 0,
-        })),
-      );
-      for (const img of imgs) {
-        expect(new URL(img.src).origin, img.src).toBe(new URL(page.url()).origin);
-        expect(img.ok, `image failed to load: ${img.src}`).toBe(true);
+      // Every image on the page is served from this site and actually loads (lazy images load once scrolled to).
+      const imgs = page.locator('main img');
+      const count = await imgs.count();
+      for (let i = 0; i < count; i++) {
+        const img = imgs.nth(i);
+        await img.scrollIntoViewIfNeeded();
+        await expect.poll(() => img.evaluate((e) => (e as HTMLImageElement).complete && (e as HTMLImageElement).naturalWidth > 0), {
+          message: `image ${i} did not load`,
+        }).toBe(true);
+        const src = await img.evaluate((e) => (e as HTMLImageElement).currentSrc || (e as HTMLImageElement).src);
+        expect(new URL(src).origin, src).toBe(new URL(page.url()).origin);
       }
 
       // Dates stay in the data and out of the page (same rule as /articles).

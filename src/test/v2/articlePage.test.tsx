@@ -36,6 +36,19 @@ describe('article page helpers (SIDE 53)', () => {
     ]);
   });
 
+  it('listArticleSlugs skips file names that could not be served as a safe slug', () => {
+    const tmp = fs.mkdtempSync(path.join(os.tmpdir(), 'article-slugs-'));
+    try {
+      const body = '---\ntitle: T\ndate: 2026-12-01\n---\nBody\n';
+      fs.writeFileSync(path.join(tmp, 'good-one.md'), body, 'utf8');
+      fs.writeFileSync(path.join(tmp, 'has space.md'), body, 'utf8');
+      fs.writeFileSync(path.join(tmp, '.hidden.md'), body, 'utf8');
+      expect(listArticleSlugs(tmp)).toEqual(['good-one']);
+    } finally {
+      fs.rmSync(tmp, { recursive: true, force: true });
+    }
+  });
+
   it('getArticle returns front matter and body for a published slug', () => {
     const a = getArticle('2026-12-01-with-linkedin', FIXTURES);
     expect(a).not.toBeNull();
@@ -214,6 +227,22 @@ describe('/articles/[slug] route module', () => {
     const meta = await generateMetadata({ params: Promise.resolve({ slug }) });
     const images = (meta.openGraph as { images?: Array<{ url: string }> }).images ?? [];
     expect(images[0]?.url).toBe('/images/posts/cn-cycle-2026/cn-cycle-2026-cover-and-headline.jpg');
+  });
+
+  it('uses the site default preview image when a post has no image of its own, and repeats it for twitter', async () => {
+    const meta = await generateMetadata({ params: Promise.resolve({ slug: 'mutchmor-2025' }) });
+    const images = (meta.openGraph as { images?: Array<{ url: string }> }).images ?? [];
+    expect(images).toHaveLength(1);
+    expect(images[0].url).toBe('/og-image.png');
+    const tw = meta.twitter as { card: string; images: string[] };
+    expect(tw.card).toBe('summary_large_image');
+    expect(tw.images).toEqual(['/og-image.png']);
+  });
+
+  it('repeats the article image in the twitter card', async () => {
+    const meta = await generateMetadata({ params: Promise.resolve({ slug: '002-digital-identity-infrastructure' }) });
+    const tw = meta.twitter as { images: string[] };
+    expect(tw.images).toEqual(['/images/posts/002-digital-identity-infrastructure/cover.png']);
   });
 
   it('marks an unknown slug as not found and noindex', async () => {

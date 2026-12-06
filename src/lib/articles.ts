@@ -159,7 +159,9 @@ function readPublishedArticleFiles(dir: string): ParsedArticleFile[] {
 }
 
 export function listArticleSlugs(dir: string = ARTICLES_DIR): string[] {
-  return readPublishedArticleFiles(dir).map((article) => article.slug);
+  return readPublishedArticleFiles(dir)
+    .map((article) => article.slug)
+    .filter((slug) => SAFE_SLUG.test(slug));
 }
 
 export function getArticle(slug: string, dir: string = ARTICLES_DIR): Article | null {
