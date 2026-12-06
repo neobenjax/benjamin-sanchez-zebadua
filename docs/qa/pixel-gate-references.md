@@ -6,13 +6,15 @@ References live under `pixel-gate/references/<route.id>/<viewport.name>.png` (de
 
 **References must come from CI runs from now on.** A reference captured on another machine (the agent box included) fails on CI, because Chromium draws text slightly differently between machines. Cropped captures suffer most: on the first CI run, the box references gave 0.105% (desktop) and 0.412% (mobile) on `home-fold`, with about 3,700 pixels differing, all in the nav bar text.
 
-All six current references are the `actual.png` files from the `pixel-gate-reports` artifact of CI run `47437034445` (job `pixel-perfect-gate (Linux, pinned; home blocking)`, commit `a44b753`, branch `feat/SIDE-40-blocking-gate`, which includes PR #6 at `52cce18`: the nav links to real routes and the mobile tab-order fix). They replace the earlier sets from runs `47434160666` (commit `180da23`) and `47426955647` (commit `7fc25b8`), because those PR #6 changes altered home. The desktop images did not change in this last round (0% against the previous set); only the mobile nav moved. That job ran on `ubuntu-latest` with the pinned gate and a fresh `next build`.
+Three of the six references are unchanged: `home-fold` desktop, `home-fold` mobile, and `home-footer` desktop. They are still the `actual.png` files from the `pixel-gate-reports` artifact of CI run `47437034445` (job `pixel-perfect-gate (Linux, pinned; home blocking)`, commit `a44b753`, branch `feat/SIDE-40-blocking-gate`, which includes PR #6 at `52cce18`: the nav links to real routes and the mobile tab-order fix). That set replaced earlier captures from runs `47434160666` (commit `180da23`) and `47426955647` (commit `7fc25b8`).
+
+The other three references (`home` desktop, `home` mobile, and `home-footer` mobile) were replaced with the `actual.png` files from CI run `47595057550` (same job name, commit `c15f644`, branch `neobenjax/side-50-approved-why-lines`). Benjamin approved the four project why lines and they now show on the front page, which shortened the home page, so those three captures changed. On that run, the three references left in place were byte-identical to CI (0%). This update did not change thresholds, routes, config, or the gate pin. The job ran on `ubuntu-latest` with the pinned gate and a fresh `next build`.
 
 | Field | Value |
 |---|---|
-| Captured on | GitHub Actions `ubuntu-latest`, 2026-12-04 |
-| Source commit | `a44b753` |
-| Re-verified | CI run `47442741626` (commit `20eaa09`, gate `2ce8c75`, D-041). CI run `47457281636` (commit `b6869b3`, gate `b9370f8`, D-042): every `actual.png` is byte-identical to the committed reference (same sha256), so the gate bump did not change them. CI run `47464389000` (commit `827aab5`, SIDE 69, D-043): self-hosted fonts via `next/font/local`; again every `actual.png` is byte-identical to the committed reference (same sha256), so no reference was recaptured. |
+| Captured on | GitHub Actions `ubuntu-latest`. The three unchanged references: 2026-12-04. The three replaced references: 2026-12-05, CI run `47595057550`. |
+| Source commit | Unchanged references: `a44b753`. Replaced references (`home` desktop, `home` mobile, `home-footer` mobile): `c15f644`. |
+| Re-verified | CI run `47442741626` (commit `20eaa09`, gate `2ce8c75`, D-041). CI run `47457281636` (commit `b6869b3`, gate `b9370f8`, D-042): every `actual.png` is byte-identical to the committed reference (same sha256), so the gate bump did not change them. CI run `47464389000` (commit `827aab5`, SIDE 69, D-043): self-hosted fonts via `next/font/local`; again every `actual.png` is byte-identical to the committed reference (same sha256), so no reference was recaptured. CI run `47595057550` (commit `c15f644`, SIDE 50): `home-fold` desktop, `home-fold` mobile, and `home-footer` desktop were byte-identical (0%); `home` desktop, `home` mobile, and `home-footer` mobile were recaptured from that run's `actual.png` files. |
 | Chromium | `159.0.8154.6` (Playwright's bundled build) |
 | Playwright | `1.65.1` |
 | Gate commit | `b9370f837447aa3f4046b08add576a36ce40c6e8` (`neobenjax/eval-tools-for-agents`), the same pin as `PIXEL_GATE_SHA` in `ci.yml` |
@@ -20,7 +22,7 @@ All six current references are the `actual.png` files from the `pixel-gate-repor
 
 | Route ID | Size (desktop / mobile) | Captured by |
 |---|---|---|
-| `home` | 1440x3741 / 390x5960 | `pixel-gate --url http://127.0.0.1:3311/?pg=1 --viewport <W>x<H> --full-page --dpr 1 ...` (run by `scripts/pixel-gate/run.mjs`) |
+| `home` | 1440x3717 / 390x5956 | `pixel-gate --url http://127.0.0.1:3311/?pg=1 --viewport <W>x<H> --full-page --dpr 1 ...` (run by `scripts/pixel-gate/run.mjs`) |
 | `home-fold` | 1440x900 / 390x844 | same, without `--full-page` |
 | `home-footer` | 1440x87 / 390x192 | same, with `--full-page --selector footer` |
 
@@ -35,7 +37,7 @@ Do this again after any change that alters home on purpose (copy, colours, layou
 
 ### Why the gate build does not set VERCEL_ENV=production
 
-The CI `build` job is shared with the `e2e` job, which asserts the draft "why" lines that production hides. The front page grid keeps project meta in the same column with or without those lines (PR #6, covered by its tests), so the layout the gate captures matches the production layout. Revisit this if production-only markup is added.
+The CI `build` job is shared with the `e2e` job. The four why lines that used to be drafts are now approved and shown in production (D-050), so the front-page why text the gate captures matches production. Revisit this if production-only markup is added.
 
 ## Regression proof
 
