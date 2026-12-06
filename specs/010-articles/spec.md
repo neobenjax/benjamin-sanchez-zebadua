@@ -71,7 +71,7 @@ Article layout with local images (never licdn URLs), compressed or externally ho
 ## Assumptions
 
 - SIDE-52: older site posts ready for the index live in `content/articles/` with `summary` and `source: site` front matter; the held-back posts were deleted after Q-A1 and Q-A2 (D-047).
-- SIDE-53 (D-048): site rows link to `/articles/<slug>` through `articleHref()`; `/entry/<slug>` for article slugs is a 308 to it (FR-007, SC-002). Canonical is `https://benjaminsz.com/articles/<slug>`. Dates are not shown on the page. Video and quote attribution have no content yet (Q-05, Q-B2).
+- SIDE-53 (D-048): site rows link to `/articles/<slug>` through `articleHref()`; `/entry/<slug>` for article slugs is a 308 to it (FR-007, SC-002). Canonical is `https://benjaminsz.com/articles/<slug>`. Dates are not shown on the page. `/insights` is a 308 to `/articles` (D-049). Video and quote attribution have no content yet (Q-05, Q-B2).
 - Otherwise none beyond the constitution.
 
 ## Next Spec Kit steps

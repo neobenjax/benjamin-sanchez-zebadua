@@ -16,5 +16,6 @@ Order: every `test` task before the `impl` task it covers. `[decide]` items need
 - [x] **T1010** [test] Unit and e2e tests: local media only (no licdn, no hotlinked image), every image exists with a webp twin, alt text rules, one h1, no dates, canonical and Open Graph, 308 from `/entry` (us-017-ac1, SC-001, SC-002).
 - [x] **T1011** [impl] `/articles/[slug]`, `articleHref` switch, `/entry/[slug]` 308 redirect (FR-007).
 - [x] **T1012** [impl] report-only pixel-gate route `article-002`. References still need a later CI capture.
-- [ ] **T1013** [decide] Q-B1 (003 cover alt text), Q-B2 (quote attribution), Q-B3 (`/insights`).
+- [x] **T1013** [impl] `/insights` 308 to `/articles` (D-049, Q-B3); retire the `insights` gate route, smoke route and a11y ratchet entry.
+- [ ] **T1015** [decide] Q-B1 (003 cover alt text), Q-B2 (quote attribution), Q-B4 (002's "Filter my Insights" line).
 - [ ] **T1014** [later] Video with a poster frame (Q-05) and quote attribution (us-017-ac2) once imported posts need them.
