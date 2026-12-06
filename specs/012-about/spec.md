@@ -47,7 +47,8 @@ Short plain-voice bio, Mexico to Canada, how he works, hobbies (snowboard, cycli
 
 ## Assumptions
 
-- None beyond the constitution.
+- Benjamin wants the classroom photo from post 003 (`/images/posts/003-intentionality-and-milestones/final-day-cover.jpg`) reused on the About page (SIDE-56, M3, Q-B1). It is his own photo, so FR-003 does not apply to it; reuse its alt text "Benjamin seated in a classroom, resting an arm on the back of a chair." unless he changes it.
+- Otherwise none beyond the constitution.
 
 ## Next Spec Kit steps
 
