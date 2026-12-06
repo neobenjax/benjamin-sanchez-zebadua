@@ -66,7 +66,8 @@ describe('v2 route pages (D-038)', () => {
       const link = within(row).getByRole('link');
       expect(link.getAttribute('href'), entry.slug).toBe(entry.href);
       expect(link).toHaveTextContent(entry.title);
-      expect(row.querySelector('time')?.getAttribute('datetime'), entry.slug).toBe(entry.date);
+      expect(row.getAttribute('data-date'), entry.slug).toBe(entry.date);
+      expect(row.querySelector('time'), entry.slug).toBeNull();
       expect(row.getAttribute('data-source'), entry.slug).toBe(entry.source);
       if (entry.external) {
         expect(link.getAttribute('target')).toBe('_blank');

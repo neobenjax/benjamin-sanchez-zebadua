@@ -23,7 +23,7 @@
 
 - Article pages, local media, attribution and the LinkedIn link (SIDE-53).
 - A report-only pixel-gate `articles` route (`blocking: false`, `maxDiff: 0.5`) is in this PR, same pattern as `/projects`. References are not committed yet; they should be copied from a later CI `actual.png` (D-046).
-- Held back until Benjamin answers: `001-vibecoding-workflow`, `000-welcome`, `000-template` (they stay in `content/posts/`).
+- Retired after Q-A1 and Q-A2: `001-vibecoding-workflow`, `000-welcome`, and `000-template` are deleted from the tree (D-047).
 
 ## Verification
 

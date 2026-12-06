@@ -134,7 +134,7 @@ describe('real content for the articles index (SIDE 52)', () => {
     expect(dates).toEqual([...dates].sort().reverse());
   });
 
-  it('includes exactly the older site posts that are ready, and holds back the ones that need Benjamin first', () => {
+  it('includes exactly the older site posts that stay on the site', () => {
     const slugs = entries.filter((e) => e.source === 'site').map((e) => e.slug);
     expect(slugs).toEqual([
       'cn-cycle-2026',
@@ -143,8 +143,10 @@ describe('real content for the articles index (SIDE 52)', () => {
       'cn-cycle-2025',
       'mutchmor-2025',
     ]);
-    for (const held of ['000-template', '000-welcome', '001-vibecoding-workflow']) {
-      expect(entries.map((e) => e.slug)).not.toContain(held);
+    for (const removed of ['000-template', '000-welcome', '001-vibecoding-workflow']) {
+      expect(entries.map((e) => e.slug)).not.toContain(removed);
+      expect(fs.existsSync(path.join(process.cwd(), 'content/posts', `${removed}.md`))).toBe(false);
+      expect(fs.existsSync(path.join(CONTENT_DIR, `${removed}.md`))).toBe(false);
     }
   });
 

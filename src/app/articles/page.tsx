@@ -16,15 +16,6 @@ export const metadata: Metadata = {
   },
 };
 
-function formatDate(date: string): string {
-  return new Date(`${date}T00:00:00Z`).toLocaleDateString('en-CA', {
-    year: 'numeric',
-    month: 'long',
-    day: 'numeric',
-    timeZone: 'UTC',
-  });
-}
-
 export default function ArticlesPage() {
   const entries = loadArticleIndex(path.join(process.cwd(), 'content', 'articles'), LATEST_POSTS);
 
@@ -39,9 +30,8 @@ export default function ArticlesPage() {
         </header>
         <ol className="v2-articles" aria-label="Articles, newest first">
           {entries.map((entry) => (
-            <li key={entry.slug} className="v2-article" data-source={entry.source}>
+            <li key={entry.slug} className="v2-article" data-source={entry.source} data-date={entry.date}>
               <p className="v2-article-meta">
-                <time dateTime={entry.date}>{formatDate(entry.date)}</time>
                 <span className="v2-article-source">
                   {entry.source === 'linkedin' ? 'LinkedIn' : 'This site'}
                 </span>

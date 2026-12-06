@@ -12,8 +12,10 @@ test.describe('articles index', () => {
     expect(await rows.count()).toBeGreaterThanOrEqual(8);
 
     const dates = await rows.evaluateAll((els) =>
-      els.map((el) => el.querySelector('time')?.getAttribute('datetime') ?? ''),
+      els.map((el) => el.getAttribute('data-date') ?? ''),
     );
+    const visible = (await rows.allTextContents()).join(' ');
+    expect(visible).not.toMatch(/December|November|October|April|March|May \d/);
     expect(dates.every((d) => /^\d{4}-\d{2}-\d{2}$/.test(d))).toBe(true);
     expect(dates).toEqual([...dates].sort().reverse());
 
