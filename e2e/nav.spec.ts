@@ -1,4 +1,5 @@
 import { test, expect } from '@playwright/test';
+import { openNavIfCollapsed } from './helpers/nav';
 
 const NAV_ROUTES = ['/', '/projects', '/articles', '/experience', '/about'] as const;
 
@@ -31,7 +32,8 @@ test.describe('SiteNav overflow, route links, and keyboard Tab order (T304 / us-
     expect(scrollWidth).toBeLessThanOrEqual(clientWidth);
   });
 
-  test('Tab order from the top is skip link, home link, Projects, Articles, Experience, About, Feeling lucky', async ({ page }) => {
+  test('Tab order from the top at 1440px is skip link, home link, Projects, Articles, Experience, About, Feeling lucky', async ({ page }) => {
+    await page.setViewportSize({ width: 1440, height: 900 });
     await page.goto('/');
 
     const expected: Array<{ role: 'link' | 'button'; name: RegExp }> = [
@@ -52,42 +54,67 @@ test.describe('SiteNav overflow, route links, and keyboard Tab order (T304 / us-
 
   test('clicking Projects navigates to /projects, not a front-page anchor (us-008-ac2)', async ({ page }) => {
     await page.goto('/');
+    await openNavIfCollapsed(page);
     await page.getByRole('navigation', { name: /main/i }).getByRole('link', { name: 'Projects' }).click();
     await expect(page).toHaveURL(/\/projects$/);
     expect(new URL(page.url()).hash).toBe('');
   });
 
   for (const route of ['/projects', '/?pg=1'] as const) {
-    test(`focus order matches visual order in the nav at 390x844 on ${route} (WCAG 2.4.3)`, async ({ page }) => {
+    test(`focus order matches visual order in the nav at 390x844 on ${route}, closed and open (WCAG 2.4.3)`, async ({ page }) => {
       await page.setViewportSize({ width: 390, height: 844 });
       await page.goto(route);
 
-      // First Tab lands on the skip link; the next 6 Tabs traverse the visible nav controls.
+      const tabThrough = async (count: number) => {
+        const tabbed: Array<{ label: string; top: number; left: number }> = [];
+        for (let i = 0; i < count; i++) {
+          await page.keyboard.press('Tab');
+          const info = await page.evaluate(() => {
+            const el = document.activeElement as HTMLElement | null;
+            if (!el) return null;
+            const rect = el.getBoundingClientRect();
+            return {
+              label: (el.getAttribute('aria-label') || el.textContent || '').trim(),
+              top: rect.top,
+              left: rect.left,
+            };
+          });
+          expect(info).not.toBeNull();
+          tabbed.push(info!);
+        }
+        return tabbed;
+      };
+      const visual = (items: Array<{ label: string; top: number; left: number }>) =>
+        [...items].sort((a, b) => (Math.abs(a.top - b.top) <= 8 ? a.left - b.left : a.top - b.top));
+
+      // Closed: skip link, then brand, Menu and Feeling lucky only (the links are not reachable).
       await page.keyboard.press('Tab');
       await expect(page.getByRole('link', { name: /skip to content/i })).toBeFocused();
+      const closed = await tabThrough(3);
+      expect(closed.map((i) => i.label)).toEqual([
+        expect.stringMatching(/benjamin sanchez zebadua.*home/i),
+        'Menu',
+        expect.stringMatching(/feeling lucky/i),
+      ]);
+      expect(closed.map((i) => i.label)).toEqual(visual(closed).map((i) => i.label));
 
-      const tabbed: Array<{ label: string; top: number; left: number }> = [];
-      for (let i = 0; i < 6; i++) {
-        await page.keyboard.press('Tab');
-        const info = await page.evaluate(() => {
-          const el = document.activeElement as HTMLElement | null;
-          if (!el) return null;
-          const rect = el.getBoundingClientRect();
-          return {
-            label: (el.getAttribute('aria-label') || el.textContent || '').trim(),
-            top: rect.top,
-            left: rect.left,
-          };
-        });
-        expect(info).not.toBeNull();
-        tabbed.push(info!);
-      }
-
-      const visualOrder = [...tabbed].sort((a, b) =>
-        Math.abs(a.top - b.top) <= 8 ? a.left - b.left : a.top - b.top,
-      );
-
-      expect(tabbed.map((item) => item.label)).toEqual(visualOrder.map((item) => item.label));
+      // Open: skip link, brand, Menu, the four links, then Feeling lucky, in visual order.
+      await page.reload();
+      await page.keyboard.press('Tab');
+      await page.keyboard.press('Tab');
+      await page.keyboard.press('Tab');
+      await expect(page.getByRole('button', { name: /^menu$/i })).toBeFocused();
+      await page.keyboard.press('Enter');
+      await expect(page.getByRole('button', { name: /^menu$/i })).toHaveAttribute('aria-expanded', 'true');
+      const open = await tabThrough(5);
+      expect(open.map((i) => i.label)).toEqual([
+        'Projects',
+        'Articles',
+        'Experience',
+        'About',
+        expect.stringMatching(/feeling lucky/i),
+      ]);
+      expect(open.map((i) => i.label)).toEqual(visual(open).map((i) => i.label));
     });
   }
 });

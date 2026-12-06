@@ -1,5 +1,6 @@
 import { test, expect } from '@playwright/test';
 import AxeBuilder from '@axe-core/playwright';
+import { openNavIfCollapsed } from './helpers/nav';
 
 const V2_PAGES = [
   { path: '/projects', navLabel: 'Projects' },
@@ -21,6 +22,7 @@ for (const { path: route, navLabel } of V2_PAGES) {
       await expect(page.locator('h1')).toHaveCount(1);
       await expect(page.locator('main#main-content')).toHaveCount(1);
 
+      await openNavIfCollapsed(page);
       const nav = page.getByRole('navigation', { name: /main/i });
       await expect(nav.getByRole('link', { name: navLabel })).toHaveAttribute('aria-current', 'page');
 
