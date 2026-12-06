@@ -2,6 +2,8 @@
 title: "General Support: CN Cycle for CHEO 2025"
 date: "2025-05-04"
 description: "Foundational community engagement focusing on site integrity and athlete logistics."
+summary: "What I learned in General Support at the CN Cycle for CHEO 2025: setting up and taking down event structures and guiding early-arriving participants at registration."
+source: site
 category: "Community Impact"
 type: "article"
 ---

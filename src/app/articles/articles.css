@@ -1,0 +1,112 @@
+/* Articles index list (SIDE 52 / us-016-ac1). Tokens only. */
+
+.v2-articles {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+
+.v2-article {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--space-2) var(--space-6);
+  padding-block: var(--space-5);
+  border-top: 1px solid var(--border);
+}
+
+.v2-article:first-child {
+  border-top: 0;
+  padding-top: 0;
+}
+
+.v2-article-meta {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: var(--space-2) var(--space-3);
+  margin: 0;
+  font-family: var(--font-mono);
+  font-size: 0.8125rem;
+  color: var(--ink-subtle);
+  font-variant-numeric: tabular-nums;
+}
+
+.v2-article-source {
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  color: var(--ink-subtle);
+}
+
+.v2-article[data-source="linkedin"] .v2-article-source {
+  color: var(--accent-text);
+}
+
+.v2-article-title {
+  margin: 0;
+  font-family: var(--font-display);
+  font-weight: var(--weight-display);
+  letter-spacing: var(--tracking-display);
+  font-size: var(--step-1);
+  line-height: 1.25;
+  overflow-wrap: anywhere;
+  text-wrap: balance;
+}
+
+.v2-link-plain {
+  color: var(--ink);
+  text-decoration: none;
+  text-underline-offset: 0.25em;
+  transition: text-decoration-color var(--dur-2) var(--ease-out);
+}
+
+.v2-link-plain:hover,
+.v2-link-plain:focus-visible {
+  text-decoration: underline;
+  text-decoration-color: var(--accent);
+}
+
+.v2-link-plain:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 3px;
+  border-radius: var(--radius-1);
+}
+
+.v2-article-summary {
+  margin: 0;
+  color: var(--ink-muted);
+  max-width: var(--measure);
+  text-wrap: pretty;
+  font-size: 0.9375rem;
+}
+
+@media (min-width: 64rem) {
+  .v2-article {
+    grid-template-columns: 12.5rem minmax(0, 1fr);
+    column-gap: var(--space-6);
+    row-gap: var(--space-2);
+    align-items: baseline;
+  }
+
+  .v2-article-meta {
+    grid-column: 1;
+    grid-row: 1 / span 2;
+    flex-direction: column;
+    gap: var(--space-1);
+  }
+
+  .v2-article-title {
+    grid-column: 2;
+    grid-row: 1;
+  }
+
+  .v2-article-summary {
+    grid-column: 2;
+    grid-row: 2;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .v2-link-plain {
+    transition: none;
+  }
+}

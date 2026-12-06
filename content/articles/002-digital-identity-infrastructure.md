@@ -2,15 +2,18 @@
 title: "The Architecture of Trust: Beyond the @gmail.com Safety Net"
 date: "2026-04-23"
 description: "Why your email domain is your first line of architectural defense and how to build a professional identity without the enterprise price tag."
+summary: "Why a domain email address beats a free one, and how to set one up with Cloudflare Email Routing plus SPF, DKIM and DMARC for the cost of a domain registration."
+source: site
+coverImage: "/images/posts/002-digital-identity-infrastructure/cover.png"
+coverAlt: "Diagram of a custom domain stamp routing several aliases into one envelope."
 category: "Engineering Protocol"
 author: "Benjamin Sanchez Zebadua"
-coverImage: "/images/posts/002-digital-identity-infrastructure/cover.png"
 tags: ["Branding", "DevOps", "SoftwareArchitecture", "Cloudflare", "Identity"]
 ---
 
 In the digital economy, your email address is the handshake before the meeting. While `myname@gmail.com` says "I am a user," `hello@benjaminsz.com` says "I am an entity." 
 
-As a Senior Systems Engineer and Content Strategist, I look at digital identity through two lenses: **Perceived Authority** and **Systemic Ownership**. If you are building in the FinTech or Software space, relying on a third-party domain is a technical debt you can't afford to carry.
+As a software engineer, I look at digital identity through two lenses: **Perceived Authority** and **Systemic Ownership**. If you are building in the FinTech or Software space, relying on a third-party domain is a technical debt you can't afford to carry.
 
 ## The "Why": Authority is Non-Negotiable
 
@@ -52,7 +55,7 @@ To ensure your formal email doesn't end up in spam, you must configure the "Holy
 ## Why Stop at Just One?
 Once your infrastructure is configured through a tool like Cloudflare, the cost of adding a second, third, or tenth alias is exactly zero. You are no longer paying for "seats"; you are managing a **Namespace**.
 
-As we move further into an era of **VibeCoding** and AI-driven workflows, the ability to spin up professional entry points for different projects—without waiting for a procurement department or a credit card charge—is a competitive advantage.
+As we move further into an era of **VibeCoding** and AI-driven workflows, the ability to spin up professional entry points for different projects, without waiting for a procurement department or a credit card charge, is a competitive advantage.
 
 ## Final Protocol
 Stop treating your professional identity as an afterthought. Spend thirty minutes configuring your DNS records. The transition from a "user" to an "architect" starts at the `@` symbol.
