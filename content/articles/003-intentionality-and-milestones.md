@@ -7,6 +7,7 @@ source: site
 category: "Thought Leadership"
 author: "Benjamin Sanchez Zebadua"
 coverImage: "/images/posts/003-intentionality-and-milestones/final-day-cover.jpg"
+coverAlt: "Benjamin seated in a classroom, resting an arm on the back of a chair."
 tags: ["WealthManagement", "CareerGrowth", "Leadership", "FinTech", "SoftwareArchitecture"]
 ---
 
