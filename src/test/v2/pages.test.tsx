@@ -41,9 +41,11 @@ describe('v2 route pages (D-038)', () => {
       const prodMain = prod.container.querySelector('main#main-content') as HTMLElement;
       expect(within(prodMain).getAllByRole('listitem')).toHaveLength(TOP_PROJECTS.length);
       expect(prodMain.querySelectorAll('.v2-project-meta')).toHaveLength(TOP_PROJECTS.length);
-      for (const p of TOP_PROJECTS.filter((proj) => proj.whyDraft)) {
+      for (const p of TOP_PROJECTS) {
         const row = screen.getByTestId(`project-${p.id}`);
-        expect(row.querySelector('.v2-project-why')).toBeNull();
+        expect(row.querySelector('.v2-project-why')).not.toBeNull();
+        expect(within(row).getByText(p.why)).toBeInTheDocument();
+        expect(within(row).queryByText(/draft/i)).toBeNull();
       }
     } finally {
       if (prevEnv === undefined) delete process.env.VERCEL_ENV;

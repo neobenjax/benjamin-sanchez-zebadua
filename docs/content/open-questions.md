@@ -6,7 +6,7 @@ Until Benjamin answers, the rule in the "Until confirmed" column applies (D-017)
 |---|---|---|---|
 | Q-01 | Which six projects go in the front-page top 6, and in what order? Candidates: Canadian Open Data Agentic Platform (CanData-MCP), eval-tools-for-agents / pixel-perfect-gate, codiagram-studio, this portfolio, companion, nudgenode, skills, mindbubble, not-the-ocarina-playing-simulator, sound-machine-generator. | Fatha | Fatha proposes in M1 from Cody's and Atlas's inputs; Benjamin approves in the M1 PR. |
 | Q-02 | Licences: eval-tools, the portfolio, `skills`, companion and nudgenode have no GitHub-detected licence file. | Cody | Show no licences anywhere on the site. |
-| Q-03 | "Why I built it" lines tagged as inferred (companion, nudgenode, and the mindbubble and skills pitches). | Cody | Render as `status: draft`, hidden in production. |
+| Q-03 | "Why I built it" lines tagged as inferred (companion, nudgenode, and the mindbubble and skills pitches). | Cody | RESOLVED 2026-12-05 (Benjamin, D-050): the four approved lines are shown in production, with no draft flag. |
 | Q-04 | mindbubble repo returns 404 (private, not created, or renamed?). May it be mentioned without a repo link? | Cody | No repo link. |
 | Q-05 | `candata-mcp.mp4` is 53 MB. Compress for the site (<= 8 MB + poster) or host externally (YouTube / Vercel Blob)? | pos-t-er, Fatha | Not committed. Article shows the poster image only. |
 | Q-06 | Post of 2026-11-17 ("A green verified banner") is in another person's voice. Is it Benjamin's or a co-authored/tagged post? | pos-t-er | Excluded from the site. |
