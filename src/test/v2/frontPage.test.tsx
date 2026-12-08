@@ -87,7 +87,7 @@ describe('Hero (SIDE-45)', () => {
     expect(screen.getByRole('link', { name: /email/i })).toHaveAttribute('href', 'mailto:benjaminsz.work@gmail.com');
     expect(screen.getByRole('link', { name: /linkedin/i })).toHaveAttribute('href', 'https://www.linkedin.com/in/benjaminsanchezzebadua/');
     // CV is a pluggable asset: with no file configured it is not a link
-    expect(SITE.cv).toBeNull();
+    expect(SITE.cv.status).toBe('todo');
     expect(screen.queryByRole('link', { name: /cv/i })).toBeNull();
     expect(screen.getByText(/CV.*soon/i)).toBeInTheDocument();
   });
