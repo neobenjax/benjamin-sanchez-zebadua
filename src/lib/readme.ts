@@ -304,6 +304,9 @@ function rewriteHastChildren(
 
 function transformHeadingsInHast(tree: HastRoot) {
   let sawFirstHeading = false;
+  // The page already renders an h1, so README headings start at h2 and may
+  // never skip a level (axe heading-order), e.g. a "###" right after the title.
+  let prevLevel = 1;
 
   const walk = (children: HastNode[]): HastNode[] => {
     const out: HastNode[] = [];
@@ -316,8 +319,9 @@ function transformHeadingsInHast(tree: HastRoot) {
             continue;
           }
         }
-        const nextLevel = Math.min(level + 1, 6);
+        const nextLevel = Math.max(2, Math.min(level + 1, prevLevel + 1, 6));
         child.tagName = `h${nextLevel}`;
+        prevLevel = nextLevel;
       }
       if (isHastElement(child) && Array.isArray(child.children)) {
         child.children = walk(child.children);
@@ -369,6 +373,13 @@ function rehypePostSanitize() {
           alt,
           loading: 'lazy',
         };
+        return;
+      }
+
+      if (node.tagName === 'table') {
+        // Tables scroll sideways on narrow screens (display: block; overflow-x: auto),
+        // so keyboard users need to be able to focus them (axe scrollable-region-focusable).
+        node.properties = { ...node.properties, tabIndex: 0 };
         return;
       }
 

@@ -10,6 +10,8 @@ vi.mock('next/navigation', () => ({
   notFound: () => notFoundMock(),
 }));
 
+import { TOP_PROJECTS } from '@/data/projects';
+import { visibleWhy } from '@/lib/projects';
 import ProjectPage, { generateStaticParams, generateMetadata } from '@/app/projects/[slug]/page';
 
 beforeEach(() => {
@@ -93,20 +95,32 @@ describe('ProjectPage (/projects/[slug])', () => {
     }
   });
 
-  it('hides draft why line in production mode and passes axe', async () => {
+  it('in production, shows the why line only when visibleWhy allows it (drafts hidden) and passes axe', async () => {
     const prevEnv = process.env.VERCEL_ENV;
     process.env.VERCEL_ENV = 'production';
 
     try {
-      const ui = await ProjectPage({ params: Promise.resolve({ slug: 'companion' }) });
-      const { container } = render(ui);
+      for (const { slug } of generateStaticParams()) {
+        const project = TOP_PROJECTS.find((p) => p.id === slug)!;
+        const why = visibleWhy(project, { VERCEL_ENV: 'production' });
+        const ui = await ProjectPage({ params: Promise.resolve({ slug }) });
+        const { container, unmount } = render(ui);
 
-      expect(container.querySelector('.v2-page-lead')).toBeNull();
-      const meta = await generateMetadata({ params: Promise.resolve({ slug: 'companion' }) });
-      expect(meta.description).toBe('Project notes for companion.');
+        const lead = container.querySelector('.v2-page-lead');
+        const meta = await generateMetadata({ params: Promise.resolve({ slug }) });
+        if (why) {
+          expect(lead?.textContent, slug).toBe(why.text);
+          expect(meta.description, slug).toBe(why.text);
+        } else {
+          expect(lead, slug).toBeNull();
+          expect(meta.description, slug).toBe(`Project notes for ${project.name}.`);
+        }
+        expect(container.textContent ?? '', slug).not.toMatch(/why line is a draft/i);
 
-      const results = await axe(container);
-      expect(results).toHaveNoViolations();
+        const results = await axe(container);
+        expect(results).toHaveNoViolations();
+        unmount();
+      }
     } finally {
       if (prevEnv === undefined) delete process.env.VERCEL_ENV;
       else process.env.VERCEL_ENV = prevEnv;

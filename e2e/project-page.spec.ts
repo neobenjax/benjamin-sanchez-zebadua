@@ -61,6 +61,24 @@ test.describe('Project detail page (/projects/[slug])', () => {
     await expect(page.locator('h1')).toHaveCount(1);
   });
 
+  for (const slug of ['candata-mcp', 'eval-tools-for-agents', 'companion', 'nudgenode', 'skills']) {
+    test(`/projects/${slug} responds 200 with one h1, ordered headings and zero severe axe issues`, async ({
+      page,
+    }) => {
+      const res = await page.goto(`/projects/${slug}`);
+      expect(res?.status()).toBe(200);
+      await expect(page.locator('h1')).toHaveCount(1);
+
+      const results = await new AxeBuilder({ page })
+        .withTags(['wcag2a', 'wcag2aa', 'wcag21aa', 'wcag22aa', 'best-practice'])
+        .analyze();
+      const blocking = results.violations
+        .filter((v) => v.impact === 'serious' || v.impact === 'critical' || v.id === 'heading-order')
+        .map((v) => `${v.id}: ${v.nodes.length} node(s)`);
+      expect(blocking).toEqual([]);
+    });
+  }
+
   test('/projects/mindbubble and /projects/nope return 404', async ({ request }) => {
     const mindbubbleRes = await request.get('/projects/mindbubble');
     expect(mindbubbleRes.status()).toBe(404);

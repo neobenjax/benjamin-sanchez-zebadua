@@ -113,7 +113,7 @@ describe('renderReadme', () => {
     expect(html).toContain('href="https://github.com/neobenjax/skills"');
   });
 
-  it('removes the first heading if it is h1 and demotes remaining headings by one level (h6 stays h6)', async () => {
+  it('removes the first heading if it is h1, demotes the rest by one level and never skips a level', async () => {
     const md = [
       '# Main Title',
       '',
@@ -129,8 +129,22 @@ describe('renderReadme', () => {
     expect(html).not.toContain('Main Title');
     expect(html).toContain('<h2>Second H1</h2>');
     expect(html).toContain('<h3>Level Two</h3>');
-    expect(html).toContain('<h6>Level Five</h6>');
-    expect(html).toContain('<h6>Level Six</h6>');
+    expect(html).toContain('<h4>Level Five</h4>');
+    expect(html).toContain('<h5>Level Six</h5>');
+  });
+
+  it('starts at h2 when a deeper heading follows the title, even inside a blockquote', async () => {
+    const md = ['# Title', '', '> ### Callout', '', '## Section', '### Sub'].join('\n');
+    const html = await renderReadme(md, CTX);
+
+    expect(html).toContain('<h2>Callout</h2>');
+    expect(html).toContain('<h3>Section</h3>');
+    expect(html).toContain('<h4>Sub</h4>');
+  });
+
+  it('makes tables keyboard focusable because they scroll sideways on small screens', async () => {
+    const html = await renderReadme('| a | b |\n| - | - |\n| 1 | 2 |', CTX);
+    expect(html).toMatch(/<table tabindex="0">/);
   });
 
   it('adds loading="lazy" to images and sets missing alt to empty string', async () => {
@@ -189,6 +203,13 @@ describe('renderReadme', () => {
       expect(html, `${slug}: onerror=`).not.toContain('onerror=');
       expect(html, `${slug}: <iframe`).not.toContain('<iframe');
       expect(html, `${slug}: img.shields.io`).not.toContain('img.shields.io');
+      let prev = 1;
+      for (const m of html.matchAll(/<h([1-6])\b/g)) {
+        const level = Number(m[1]);
+        expect(level, `${slug}: heading h${level} skips after h${prev}`).toBeLessThanOrEqual(prev + 1);
+        expect(level, `${slug}: README must not render an h1`).toBeGreaterThan(1);
+        prev = level;
+      }
       expect(html, `${slug}: vercel.app`).not.toContain('vercel.app');
       expect(html, `${slug}: License heading`).not.toMatch(/<h[1-6][^>]*>[^<]*\blicen[cs](?:e|ing)\b/i);
       expect(html, `${slug}: h1`).not.toContain('<h1');
