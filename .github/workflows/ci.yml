@@ -148,7 +148,7 @@ jobs:
           pnpm start --port 3311 > next-start.log 2>&1 &
           npx --yes wait-on@8.0.5 -t 60000 http-get://127.0.0.1:3311/
       - name: Run gates for every route x viewport
-        # 25m leaves room for 7 routes x 2 viewports x 90s worst case (21m).
+        # 25m leaves room for 8 routes x 2 viewports x 90s worst case (24m).
         timeout-minutes: 25
         env:
           PIXEL_GATE_BASE_URL: http://127.0.0.1:3311

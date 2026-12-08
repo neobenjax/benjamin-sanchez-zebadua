@@ -24,3 +24,29 @@ Test-first. Every `test` task is written and seen failing before its `impl` task
 
 - `pnpm lint`, `pnpm lint:css`, `pnpm lint:docs`, `pnpm typecheck`, `pnpm test`
 - `pnpm build && pnpm test:e2e -- e2e/projects.spec.ts e2e/pages.spec.ts`
+
+---
+
+## SIDE-51: Project page from the repo README via the transpiler (US-015)
+
+**Scope**: User Story 2 (US-015, `/projects/[slug]`, FR-002 through FR-005). Decision recorded as D-053 (D-046 to D-052 are held by SIDE-52 and other M2 PRs).
+
+### README-or-override rule (D-053)
+
+- Each project with a public GitHub repo gets a committed snapshot under `content/projects/<slug>/README.md` and `content/projects/<slug>/meta.json` (`repo`, `branch`, `sha`, `fetchedAt`), refreshed manually with `pnpm sync:readmes`. `mindbubble` has no repo and gets no page (Q-04).
+- An optional site-side `content/projects/<slug>/override.md` replaces `README.md` when the repo README is not suitable to port directly. It requires frontmatter `reason` (string) and `basedOn` (commit sha string) and is written only from facts the repo supports. Missing required frontmatter throws at build and test time.
+- Pages read committed files only and never fetch from the network at build or render time.
+- The transpiler (`src/lib/readme.ts`) runs `remark-parse -> remark-gfm -> remark-rehype -> rehype-raw -> URL rewriting and filters -> rehype-sanitize -> Shiki CSS-variables highlighting -> rehype-stringify`. Relative images resolve to `raw.githubusercontent.com`, relative and fragment links resolve to `github.com/.../blob/...`, unsafe HTML/schemes are stripped, licence sections and `img.shields.io` badges are dropped, `vercel.app` links are unwrapped, and headings are demoted so the page owns the sole `h1`.
+- Overrides today: `eval-tools-for-agents` (the root README is written for agents and contributors: milestone status and the contract each change must keep) and `nudgenode` (the README has health statistics and research claims the repo does not source, and lists iOS and Kotlin Multiplatform while the code is Android only). `candata-mcp`, `companion` and `skills` use their README. Each override records its reason and the commit it was written from.
+- The unused optional `summary` field on `Project` in `src/data/projects.ts` is removed because `override.md` replaces it.
+
+### Files (SIDE-51)
+
+- `scripts/projects/sync-readmes.mjs` and `scripts/projects/sync-readmes.test.mjs`
+- `content/projects/<slug>/{README.md,meta.json}` for the five GitHub-backed projects
+- `src/lib/readme.ts` and `src/test/v2/readme.test.ts`
+- `src/lib/projectContent.ts` and `src/test/v2/projectContent.test.ts`
+- `src/app/projects/[slug]/page.tsx`, `src/app/projects/[slug]/project.css`, and `src/test/v2/projectPage.test.tsx`
+- `src/app/projects/page.tsx` and `src/test/v2/projectsPage.test.tsx` (Project notes links for page-backed projects)
+- `content/projects/{eval-tools-for-agents,nudgenode}/override.md`
+- `e2e/project-page.spec.ts`, `pixel-gate/pixel-gate.config.json`, `scripts/pixel-gate/config.test.mjs`, and `docs/decision-log.md` (D-053)
