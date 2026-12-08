@@ -399,8 +399,8 @@ describe('findExistingIssue', () => {
       repo: 'o/r',
       get: async (p) => {
         seenPaths.push(p);
-        if (p.includes('page=1')) return { status: 200, json: page1 };
-        if (p.includes('page=2')) return { status: 200, json: page2 };
+        if (/[?&]page=1$/.test(p)) return { status: 200, json: page1 };
+        if (/[?&]page=2$/.test(p)) return { status: 200, json: page2 };
         return { status: 200, json: [] };
       },
     };

@@ -424,9 +424,13 @@ describe('hard rules: no posting and no network', () => {
     }
   });
 
-  it('is not wired into any workflow', () => {
+  it('is wired into no workflow except the draft-only issue workflow', () => {
+    // The one allowed workflow opens a GitHub issue with the draft. Its own hard rules
+    // (permissions, triggers, no posting) are tested in linkedin-teaser-issue.test.mjs.
+    const allowed = new Set(['linkedin-teaser-issue.yml']);
     const dir = path.join(root, '.github', 'workflows');
     for (const f of fs.readdirSync(dir)) {
+      if (allowed.has(f)) continue;
       expect(fs.readFileSync(path.join(dir, f), 'utf8'), f).not.toMatch(/linkedin-teaser|teaser:draft/);
     }
   });
