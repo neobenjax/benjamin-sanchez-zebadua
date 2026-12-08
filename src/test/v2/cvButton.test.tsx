@@ -27,13 +27,15 @@ describe('Hero CV slot, todo config (SIDE-57, us-021-ac1)', () => {
     expect(document.querySelector('a[download]')).toBeNull();
   });
 
-  it('the default config renders exactly what version2 renders today: the plain text "CV available soon"', () => {
+  it('the default config renders nothing in the CV slot: no link, no "soon" text, no empty element (D-058, Benjamin chose to hide it)', () => {
     render(<Hero />);
     expect(SITE.cv.status).toBe('todo');
     expect(screen.queryByRole('link', { name: /cv/i })).toBeNull();
-    const slot = screen.getByText('CV available soon');
-    expect(slot.tagName).toBe('SPAN');
-    expect(slot).toHaveClass('v2-cv-slot');
+    expect(screen.queryByText(/cv/i)).toBeNull();
+    expect(document.querySelector('.v2-cv-slot')).toBeNull();
+    const row = document.querySelector('.v2-cta-row')!;
+    expect(row.children).toHaveLength(2);
+    expect(Array.from(row.querySelectorAll('a')).map((a) => a.textContent)).toEqual(['Email me', 'LinkedIn']);
   });
 });
 
@@ -44,7 +46,8 @@ describe('Hero CV slot, ready config (SIDE-57, us-021-ac2)', () => {
     const link = screen.getByRole('link', { name: /cv/i });
     expect(link).toHaveAttribute('href', publicFile);
     expect(link).toHaveAttribute('download');
-    expect(screen.queryByText('CV available soon')).toBeNull();
+    expect(screen.queryByText(/soon/i)).toBeNull();
+    expect(document.querySelector('.v2-cv-slot')).toBeNull();
   });
 
   it('accepts a file in a public/ subfolder', () => {
@@ -84,7 +87,7 @@ describe('CV href is limited to same-origin files in public/ (SIDE-57)', () => {
     '',
   ];
 
-  it.each(unsafe)('rejects %j and falls back to the todo slot (no link)', (href) => {
+  it.each(unsafe)('rejects %j and shows nothing in the CV slot', (href) => {
     expect(resolveCvLink({ href, status: 'ready' })).toBeNull();
     render(<Hero cv={{ href, status: 'ready' }} />);
     expect(screen.queryByRole('link', { name: /cv/i })).toBeNull();
