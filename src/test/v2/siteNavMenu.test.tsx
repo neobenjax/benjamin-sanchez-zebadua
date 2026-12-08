@@ -257,7 +257,7 @@ describe('nav links only point at pages that exist (SIDE-66)', () => {
 describe('nav menu stylesheet contract (SIDE-66)', () => {
   const css = fs.readFileSync(path.join(process.cwd(), 'src', 'app', 'v2.css'), 'utf8');
 
-  it('hides the Menu button by default, so wide widths and no-JS visitors see only the link row', () => {
+  it('hides the menu button by default, so wide widths and no-JS visitors see only the link row', () => {
     expect(css).toMatch(/\.v2-nav-toggle\s*\{[^}]*display:\s*none/);
   });
 

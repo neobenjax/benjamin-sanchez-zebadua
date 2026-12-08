@@ -87,7 +87,7 @@ test.describe('SiteNav overflow, route links, and keyboard Tab order (T304 / us-
       const visual = (items: Array<{ label: string; top: number; left: number }>) =>
         [...items].sort((a, b) => (Math.abs(a.top - b.top) <= 8 ? a.left - b.left : a.top - b.top));
 
-      // Closed: skip link, then brand, Menu and Feeling lucky only (the links are not reachable).
+      // Closed: skip link, then brand, menu button and Feeling lucky only (the links are not reachable).
       await page.keyboard.press('Tab');
       await expect(page.getByRole('link', { name: /skip to content/i })).toBeFocused();
       const closed = await tabThrough(3);
@@ -98,7 +98,7 @@ test.describe('SiteNav overflow, route links, and keyboard Tab order (T304 / us-
       ]);
       expect(closed.map((i) => i.label)).toEqual(visual(closed).map((i) => i.label));
 
-      // Open: skip link, brand, Menu, the four links, then Feeling lucky, in visual order.
+      // Open: skip link, brand, menu button, the four links, then Feeling lucky, in visual order.
       await page.reload();
       await page.keyboard.press('Tab');
       await page.keyboard.press('Tab');

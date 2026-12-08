@@ -13,7 +13,7 @@ test.describe('nav disclosure menu at 390px (SIDE-66, us-008-ac3)', () => {
     await page.setViewportSize({ width: 390, height: 844 });
   });
 
-  test('starts collapsed behind a Menu button with aria-expanded and aria-controls', async ({ page }) => {
+  test('starts collapsed behind an icon-only menu button with aria-expanded and aria-controls', async ({ page }) => {
     await page.goto('/projects');
     const toggle = page.getByRole('button', { name: /^(open|close) menu$/i });
     await expect(toggle).toBeVisible();
@@ -165,7 +165,7 @@ test.describe('nav at 1440px (SIDE-66)', () => {
     await page.setViewportSize({ width: 1440, height: 900 });
   });
 
-  test('shows the four links on one line and no Menu button', async ({ page }) => {
+  test('shows the four links on one line and no menu button', async ({ page }) => {
     await page.goto('/projects');
     await expect(page.getByRole('button', { name: /^(open|close) menu$/i })).toBeHidden();
     const nav = page.getByRole('navigation', { name: /main/i });
@@ -198,7 +198,7 @@ test.describe('nav at 1440px (SIDE-66)', () => {
 test.describe('nav without JavaScript at 390px (SIDE-66)', () => {
   test.use({ javaScriptEnabled: false, viewport: { width: 390, height: 844 } });
 
-  test('keeps the plain link row, hides the inert Menu button, and the links work', async ({ page }) => {
+  test('keeps the plain link row, hides the inert menu button, and the links work', async ({ page }) => {
     await page.goto('/projects');
     await expect(page.getByRole('button', { name: /^(open|close) menu$/i })).toBeHidden();
     const nav = page.getByRole('navigation', { name: /main/i });

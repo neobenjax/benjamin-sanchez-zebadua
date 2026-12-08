@@ -13,7 +13,7 @@ Test-first. Each task marked `test` is written and seen failing before its `impl
 ## Files
 
 - `src/components/v2/BMark.tsx` (single-path SVG + CSS accent node), `SiteNav.tsx` (skip link, two rows under 48rem, `aria-current` on the active link).
-- SIDE-66: `SiteNavLinks.tsx` adds the `Menu` disclosure button; `v2.css` collapses the list under 48rem only when `(scripting: enabled)`.
+- SIDE-66: `SiteNavLinks.tsx` adds the icon-only hamburger disclosure button; `v2.css` collapses the list under 48rem only when `(scripting: enabled)`.
 - `SiteFooter.tsx`; replace `HeaderFragment` with `SiteNav` in `layout.tsx`.
 
 ## Verification

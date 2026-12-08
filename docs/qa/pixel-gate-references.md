@@ -10,6 +10,8 @@ Three of the six references are unchanged: `home-fold` desktop, `home-fold` mobi
 
 The other three references (`home` desktop, `home` mobile, and `home-footer` mobile) were replaced with the `actual.png` files from CI run `47595057550` (same job name, commit `c15f644`, branch `neobenjax/side-50-approved-why-lines`). Benjamin approved the four project why lines and they now show on the front page, which shortened the home page, so those three captures changed. On that run, the three references left in place were byte-identical to CI (0%). This update did not change thresholds, routes, config, or the gate pin. The job ran on `ubuntu-latest` with the pinned gate and a fresh `next build`.
 
+On 2026-12-08, for SIDE 66 (the nav disclosure menu, D-052), Benjamin approved replacing two mobile references, `home` mobile and `home-fold` mobile, with the `actual.png` files from the `pixel-gate-reports` artifact of CI run `48178991478` (commit `901ae8f`, branch `neobenjax/side-66-disclosure-menu-for-the-nav-at-narrow`). The icon-only menu button puts the mobile links behind the button and "Feeling lucky" on its own row, so the closed mobile header is 21px shorter and the full mobile home capture is now 390x5935. Benjamin accepted the 1px border rounding difference in the hero figure. The other four references (`home` desktop, `home-fold` desktop, and `home-footer` desktop and mobile) are unchanged. Thresholds, routes, config, and the gate pin did not change.
+
 | Field | Value |
 |---|---|
 | Captured on | GitHub Actions `ubuntu-latest`. The three unchanged references: 2026-12-04. The three replaced references: 2026-12-05, CI run `47595057550`. |
@@ -22,7 +24,7 @@ The other three references (`home` desktop, `home` mobile, and `home-footer` mob
 
 | Route ID | Size (desktop / mobile) | Captured by |
 |---|---|---|
-| `home` | 1440x3717 / 390x5956 | `pixel-gate --url http://127.0.0.1:3311/?pg=1 --viewport <W>x<H> --full-page --dpr 1 ...` (run by `scripts/pixel-gate/run.mjs`) |
+| `home` | 1440x3717 / 390x5935 | `pixel-gate --url http://127.0.0.1:3311/?pg=1 --viewport <W>x<H> --full-page --dpr 1 ...` (run by `scripts/pixel-gate/run.mjs`) |
 | `home-fold` | 1440x900 / 390x844 | same, without `--full-page` |
 | `home-footer` | 1440x87 / 390x192 | same, with `--full-page --selector footer` |
 
