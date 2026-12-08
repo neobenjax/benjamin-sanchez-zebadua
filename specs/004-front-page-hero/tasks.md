@@ -6,3 +6,6 @@ Order: every `test` task before the `impl` task it covers. `[decide]` items need
 - [x] **T452** [test] Copy lint over `src/data/*`: no em dash, banned-word list from voice-and-tone.md, no "Product Manager", no licence names, no engagement words (us-009-ac3).
 - [x] **T453** [impl] `src/data/site.ts` (copy + `cv: null` with TODO SIDE-57) and `src/components/v2/Hero.tsx` with the `mood-code` plate.
 - [ ] **T454** [decide] Copy location (D-024, proposed): typed data files in `src/data/` instead of `content/`, so tests import them directly. Update the spec wording if accepted.
+- [x] **T455** [test] `cvButton.test.tsx`: `SITE.cv` is `{ href, status }` and defaults to todo; no CV link while todo, with the todo text unchanged (us-021-ac1); a ready config renders a download link to the file in `public/` (us-021-ac2); unsafe hrefs are rejected; a guard fails if any tracked file or config names the employer a tailored CV was written for (SIDE-57, D-058).
+- [x] **T456** [impl] `src/lib/cv.ts` (`resolveCvLink`), `cv: { href, status }` in `src/data/site.ts`, and the `cv` prop on `Hero.tsx` (SIDE-57, D-058).
+- [ ] **T457** [decide] Hide the todo text instead of showing "CV available soon" (D-018 vs D-025)? Asked to Benjamin; D-025 stays until he answers. Hiding it changes the home pixel references.

@@ -14,7 +14,7 @@ Until Benjamin answers, the rule in the "Until confirmed" column applies (D-017)
 | Q-08 | Project status: Linear shows every Side Project as Backlog because the stage sync never ran. | Cody | Never derive status from Linear; use GitHub activity or the curated `status` field. |
 | Q-09 | Profile repo automation needs a token or GitHub App that can write to `neobenjax/neobenjax`. | Fatha | M4; not needed now. |
 | Q-10 | CanData: user counts, "4 hours vs 12 seconds" and token savings are unconfirmed. | Atlas | Not presented as measured results. CanData shown as in progress; public launch (deploy, PyPI, MCP registry, docs) is paused; no Vercel link. |
-| Q-11 | Master CV: there is no current general CV PDF. | Jobber | CV button hidden (`cv.status: todo`). A CV tailored to one specific employer is never published. |
+| Q-11 | Master CV: there is no current general CV PDF. | Jobber | No CV download link while `cv.status` is `todo`; the plain text "CV available soon" stays (D-025, D-058) until Benjamin says to hide it. A CV tailored to one specific employer is never published. |
 | Q-12 | Experience v1 is partial (Full Work History Intake not filled). | Jobber | Build against a replaceable `experience.yaml`; unconfirmed items excluded. |
 | Q-13 | Which non-SIDE repos belong on the site (ocarina playground, Sound Machine, MapleLeaf Resume, job-hunt-engine, Smart Outlet, WordPress POCs)? | Cody | Only curated projects appear; none of these by default. |
 | Q-14 | companion's public one-liner and nudgenode's "desktop alerts" meaning. | Cody | Drafts only. |
