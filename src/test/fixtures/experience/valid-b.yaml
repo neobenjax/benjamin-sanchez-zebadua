@@ -1,0 +1,32 @@
+version: 1
+roles:
+  - id: harbor-systems
+    title: "Principal Backend Developer"
+    company: "Harbor Systems"
+    location: "Montreal"
+    start: "2021-05"
+    end: "2025-01"
+    nature: employment
+    confirm: true
+    summary: "Payment clearing services and audit logging."
+    achievements:
+      - text: "Reduced reconciliation errors by 25% after rewriting the settlement worker."
+        metric: "25%"
+        source: "Annual reliability audit, 2024"
+        confirm: true
+    skills:
+      - "Go"
+      - "PostgreSQL"
+    links:
+      - label: "Architecture overview"
+        href: "https://example.com/harbor-arch"
+  - id: maple-university
+    title: "BSc Computer Science"
+    company: "Maple University"
+    start: "2016-09"
+    end: "2020-04"
+    nature: education
+    confirm: true
+    achievements: []
+    skills: []
+    links: []

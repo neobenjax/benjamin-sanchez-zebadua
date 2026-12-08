@@ -1,0 +1,49 @@
+version: 1
+roles:
+  - id: northstar-labs
+    title: "Staff Platform Engineer"
+    company: "Northstar Labs"
+    location: "Toronto"
+    start: "2022-03"
+    end: "present"
+    nature: employment
+    confirm: true
+    summary: "Core developer platform for internal service teams."
+    acting:
+      - title: "Platform Lead"
+        start: "2023-06"
+        end: "2024-05"
+        approximate: false
+    achievements:
+      - text: "Cut CI pipeline wait time by 40% across 12 services."
+        metric: "40%"
+        source: "Internal engineering review, Q4 2023"
+        confirm: true
+      - text: "Standardized deployment templates using GitHub Copilot workflows."
+        confirm: true
+    skills:
+      - "TypeScript"
+      - "Docker"
+      - "CI/CD"
+    links:
+      - label: "Engineering notes"
+        href: "https://example.com/northstar-notes"
+  - id: civic-tools
+    title: "Maintainer"
+    company: "Civic Tools"
+    start: "2020-01"
+    end: "2022-02"
+    nature: open-source
+    confirm: true
+    achievements:
+      - text: "Shipped accessible form primitives used by three municipal portals."
+        confirm: true
+    skills:
+      - "HTML"
+      - "CSS"
+    links:
+      - label: "Repository"
+        href: "https://github.com/example/civic-tools"
+languages:
+  - name: "French"
+    level: "Introductory"

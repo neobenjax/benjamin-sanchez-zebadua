@@ -47,6 +47,17 @@ describe('pixel-gate.config.json', () => {
     expect(route.maxDiff).toBe(0.5);
   });
 
+  it('gates /experience?pg=1 report-only with no reference image folder yet', () => {
+    const route = cfg.routes.find((r) => r.id === 'experience');
+    expect(route).toBeDefined();
+    expect(route.path).toBe('/experience?pg=1');
+    expect(route.blocking).toBe(false);
+    expect(route.maxDiff).toBe(0.5);
+
+    const refDir = path.join(root, 'pixel-gate', cfg.references || 'references', 'experience');
+    expect(fs.existsSync(refDir), 'pixel-gate/references/experience must not exist without Benjamin approval').toBe(false);
+  });
+
   it('captures the home route with the deterministic ?pg=1 query string', () => {
     const home = cfg.routes.find((r) => r.path.split('?')[0] === '/');
     expect(home).toBeDefined();

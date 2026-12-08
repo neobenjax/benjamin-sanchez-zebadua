@@ -8,6 +8,7 @@ import AboutPage, { metadata as aboutMeta } from '@/app/about/page';
 import { TOP_PROJECTS } from '@/data/projects';
 import { LATEST_POSTS } from '@/data/posts';
 import { loadArticleIndex } from '@/lib/articles';
+import { loadExperience, buildTimeline } from '@/lib/experience/load';
 import path from 'node:path';
 
 function assertCommonPageRules(container: HTMLElement, expectedH1: string) {
@@ -97,16 +98,18 @@ describe('v2 route pages (D-038)', () => {
     expect(container.innerHTML).not.toMatch(/licdn\.com/i);
   });
 
-  it('/experience renders h1 Experience, an honest being-built note, and a link home', () => {
+  it('/experience renders h1 Experience and the timeline list with one item per visible role', () => {
     const { container } = render(<ExperiencePage />);
     assertCommonPageRules(container, 'Experience');
 
     const main = container.querySelector('main#main-content') as HTMLElement;
-    expect(main.textContent).toMatch(/being built|in progress/i);
-    const homeLink = within(main)
-      .getAllByRole('link')
-      .find((a) => a.getAttribute('href') === '/');
-    expect(homeLink).toBeDefined();
+    expect(main.textContent).not.toMatch(/being built/i);
+
+    const view = buildTimeline(loadExperience(), process.env);
+    const list = main.querySelector('ol.v2-xp');
+    expect(list).not.toBeNull();
+    const roleItems = Array.from(list!.children).filter((el) => el.tagName === 'LI');
+    expect(roleItems).toHaveLength(view.roles.length);
   });
 
   it('/about renders h1 About, an honest being-built note, and a link home', () => {
@@ -125,7 +128,7 @@ describe('v2 route pages (D-038)', () => {
     const cases = [
       { route: '/projects', meta: projectsMeta, stub: false },
       { route: '/articles', meta: articlesMeta, stub: false },
-      { route: '/experience', meta: experienceMeta, stub: true },
+      { route: '/experience', meta: experienceMeta, stub: false },
       { route: '/about', meta: aboutMeta, stub: true },
     ] as const;
 
