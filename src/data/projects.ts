@@ -12,11 +12,6 @@ export interface Project {
   name: string;
   why: string;
   whyDraft?: boolean;
-  /**
-   * Optional site-side summary for the project page (SIDE-51), for repos whose README is thin.
-   * Written from what the repo itself supports, never from invented results. Not rendered yet.
-   */
-  summary?: string;
   status: 'In progress' | 'Shipped v0.1.0' | 'Early stage' | 'Planning' | 'Archived';
   stack: string[];
   href?: string;
@@ -52,7 +47,7 @@ export const TOP_PROJECTS: Project[] = [
     name: 'nudgenode',
     why: 'Bad posture builds up slowly, and most of us only notice once it hurts. This app is built to watch posture on the phone itself, so video stays private, and to nudge early.',
     status: 'Early stage',
-    stack: ['Kotlin', 'MediaPipe'],
+    stack: ['Kotlin', 'ML Kit'],
     href: 'https://github.com/neobenjax/nudgenode',
   },
   {

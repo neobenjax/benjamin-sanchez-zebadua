@@ -24,7 +24,8 @@
     "issue:render": "node scripts/product/render-issue.mjs",
     "ci:quality": "pnpm lint && pnpm lint:css && pnpm lint:docs && pnpm typecheck && pnpm test",
     "lint:docs": "node scripts/check-doc-links.mjs",
-    "teaser:draft": "node scripts/linkedin-teaser.mjs"
+    "teaser:draft": "node scripts/linkedin-teaser.mjs",
+    "sync:readmes": "node scripts/projects/sync-readmes.mjs"
   },
   "lint-staged": {
     "public/images/**/*.{jpg,jpeg,png}": [
@@ -44,8 +45,16 @@
     "react-markdown": "^10.1.0",
     "react-medium-image-zoom": "^5.4.3",
     "recharts": "^3.8.1",
+    "rehype-raw": "^7.0.0",
+    "rehype-sanitize": "^6.0.0",
+    "rehype-stringify": "^10.0.1",
     "remark-gfm": "^4.0.1",
-    "tailwind-merge": "^3.5.0"
+    "remark-parse": "^11.0.0",
+    "remark-rehype": "^11.1.2",
+    "shiki": "^4.6.0",
+    "tailwind-merge": "^3.5.0",
+    "unified": "^11.0.5",
+    "unist-util-visit": "^5.2.0"
   },
   "devDependencies": {
     "@axe-core/playwright": "^4.14.1",
