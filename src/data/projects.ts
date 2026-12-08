@@ -47,7 +47,7 @@ export const TOP_PROJECTS: Project[] = [
     name: 'nudgenode',
     why: 'Bad posture builds up slowly, and most of us only notice once it hurts. This app is built to watch posture on the phone itself, so video stays private, and to nudge early.',
     status: 'Early stage',
-    stack: ['Kotlin', 'MediaPipe'],
+    stack: ['Kotlin', 'ML Kit'],
     href: 'https://github.com/neobenjax/nudgenode',
   },
   {

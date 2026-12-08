@@ -113,6 +113,52 @@ describe('renderReadme', () => {
     expect(html).toContain('href="https://github.com/neobenjax/skills"');
   });
 
+  it('applies shields.io and vercel.app filters to protocol-relative URLs while keeping other protocol-relative hosts unchanged', async () => {
+    const md = [
+      '![Badge](//img.shields.io/badge/x-y-green)',
+      '![Other](//cdn.example.com/pic.png)',
+      '[Preview](//foo.vercel.app/x)',
+      '[Docs](//docs.example.com/guide)',
+    ].join('\n\n');
+
+    const html = await renderReadme(md, CTX);
+
+    expect(html).not.toContain('img.shields.io');
+    expect(html).not.toContain('vercel.app');
+    expect(html).toContain('Preview');
+    expect(html).toContain('src="//cdn.example.com/pic.png"');
+    expect(html).toContain('href="//docs.example.com/guide"');
+  });
+
+  it('rewrites and filters srcset on source and img elements, preserving descriptors and dropping empty sources', async () => {
+    const md = [
+      '<picture>',
+      '  <source media="(prefers-color-scheme: dark)" srcset="docs/dark.png 1x, ./docs/dark@2x.png 2x, //img.shields.io/badge/x-y-green 3x, javascript:alert(1) 4x, data:image/png;base64,abc 5x">',
+      '  <source media="(prefers-color-scheme: light)" srcset="https://img.shields.io/badge/only-badge-blue 1x, file:///etc/passwd 2x, vbscript:msgbox(1) 3x">',
+      '  <img src="docs/fallback.png" srcset="docs/sm.png 480w, ../lg.png 800w, //img.shields.io/badge/a-b-red 1200w, javascript:alert(2) 1600w" alt="Demo">',
+      '</picture>',
+    ].join('\n');
+
+    const html = await renderReadme(md, CTX);
+
+    expect(html).not.toContain('img.shields.io');
+    expect(html).not.toContain('javascript:');
+    expect(html).not.toContain('data:image/png');
+    expect(html).not.toContain('file:///');
+    expect(html).not.toContain('vbscript:');
+
+    // First <source> kept with relative paths rewritten and descriptors preserved
+    expect(html).toContain(
+      'srcset="https://raw.githubusercontent.com/neobenjax/demo-repo/main/docs/dark.png 1x, https://raw.githubusercontent.com/neobenjax/demo-repo/main/docs/dark@2x.png 2x"',
+    );
+    // Second <source> had no surviving candidates and must be removed
+    expect(html).not.toContain('prefers-color-scheme: light');
+    // <img> srcset rewritten with width descriptors preserved
+    expect(html).toContain(
+      'srcset="https://raw.githubusercontent.com/neobenjax/demo-repo/main/docs/sm.png 480w, https://raw.githubusercontent.com/neobenjax/demo-repo/main/lg.png 800w"',
+    );
+  });
+
   it('removes the first heading if it is h1, demotes the rest by one level and never skips a level', async () => {
     const md = [
       '# Main Title',

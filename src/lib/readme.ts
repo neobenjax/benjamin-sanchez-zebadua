@@ -72,7 +72,9 @@ const SHIKI_LANGS = [
 
 const LICENSE_HEADING_RE = /^(license|licence|licensing)$/;
 const HEADING_TAG_RE = /^h([1-6])$/;
-const UNSAFE_SCHEME_RE = /^(javascript|file):/i;
+const UNSAFE_SCHEME_RE = /^(javascript|data|file|vbscript):/i;
+const ANY_SCHEME_RE = /^[a-z][a-z0-9+.-]*:/i;
+const HTTP_SCHEME_RE = /^https?:/i;
 const EXTERNAL_SCHEME_RE = /^(https?:|mailto:|tel:)/i;
 
 let highlighterPromise: Promise<Highlighter> | null = null;
@@ -200,8 +202,10 @@ function resolveRepoRelativePath(target: string, readmePath: string): { repoPath
 }
 
 function parseUrlHost(raw: string): string | null {
+  const trimmed = raw.trim();
+  const normalized = trimmed.startsWith('//') ? `https:${trimmed}` : trimmed;
   try {
-    return new URL(raw).hostname.toLowerCase();
+    return new URL(normalized).hostname.toLowerCase();
   } catch {
     return null;
   }
@@ -230,6 +234,71 @@ function isEffectivelyEmpty(node: HastElement): boolean {
   return true;
 }
 
+function parseSrcsetCandidates(srcset: string): Array<{ url: string; descriptor: string }> {
+  const candidates: Array<{ url: string; descriptor: string }> = [];
+  let i = 0;
+  const len = srcset.length;
+
+  while (i < len) {
+    while (i < len && /[\s,]/.test(srcset[i])) i++;
+    if (i >= len) break;
+
+    const urlStart = i;
+    while (i < len && !/\s/.test(srcset[i])) i++;
+    let url = srcset.slice(urlStart, i);
+
+    if (url.endsWith(',')) {
+      url = url.replace(/,+$/, '');
+      if (url) {
+        candidates.push({ url, descriptor: '' });
+      }
+      continue;
+    }
+
+    const descStart = i;
+    while (i < len && srcset[i] !== ',') i++;
+    const descriptor = srcset.slice(descStart, i).trim();
+    if (i < len && srcset[i] === ',') i++;
+
+    if (url) {
+      candidates.push({ url, descriptor });
+    }
+  }
+
+  return candidates;
+}
+
+function rewriteSrcset(
+  rawSrcset: string,
+  ctx: Required<ReadmeContext>,
+): { value: string; removedBadge: boolean } {
+  const kept: string[] = [];
+  let removedBadge = false;
+
+  for (const { url, descriptor } of parseSrcsetCandidates(rawSrcset)) {
+    const trimmed = url.trim();
+    if (!trimmed || isUnsafeScheme(trimmed)) {
+      continue;
+    }
+    if (isShieldsBadge(trimmed)) {
+      removedBadge = true;
+      continue;
+    }
+    let rewrittenUrl = trimmed;
+    if (ANY_SCHEME_RE.test(trimmed)) {
+      if (!HTTP_SCHEME_RE.test(trimmed)) {
+        continue;
+      }
+    } else if (!trimmed.startsWith('//') && !trimmed.startsWith('#')) {
+      const { repoPath, suffix } = resolveRepoRelativePath(trimmed, ctx.readmePath);
+      rewrittenUrl = `https://raw.githubusercontent.com/${ctx.owner}/${ctx.repo}/${ctx.branch}/${repoPath}${suffix}`;
+    }
+    kept.push(descriptor ? `${rewrittenUrl} ${descriptor}` : rewrittenUrl);
+  }
+
+  return { value: kept.join(', '), removedBadge };
+}
+
 function rewriteHastChildren(
   children: HastNode[],
   ctx: Required<ReadmeContext>,
@@ -239,6 +308,28 @@ function rewriteHastChildren(
 
   for (const child of children) {
     if (!isHastElement(child)) {
+      out.push(child);
+      continue;
+    }
+
+    if (child.tagName === 'source') {
+      const rawSrcset =
+        typeof child.properties?.srcSet === 'string'
+          ? child.properties.srcSet
+          : typeof child.properties?.srcset === 'string'
+            ? child.properties.srcset
+            : '';
+      if (!rawSrcset.trim()) {
+        continue;
+      }
+      const rewritten = rewriteSrcset(rawSrcset, ctx);
+      if (rewritten.removedBadge) removedBadge = true;
+      if (!rewritten.value) {
+        continue;
+      }
+      const nextProps: Record<string, unknown> = { ...child.properties, srcSet: rewritten.value };
+      delete nextProps.srcset;
+      child.properties = nextProps;
       out.push(child);
       continue;
     }
@@ -258,6 +349,24 @@ function rewriteHastChildren(
           ...child.properties,
           src: `https://raw.githubusercontent.com/${ctx.owner}/${ctx.repo}/${ctx.branch}/${repoPath}${suffix}`,
         };
+      }
+      const rawSrcset =
+        typeof child.properties?.srcSet === 'string'
+          ? child.properties.srcSet
+          : typeof child.properties?.srcset === 'string'
+            ? child.properties.srcset
+            : '';
+      if (rawSrcset) {
+        const rewritten = rewriteSrcset(rawSrcset, ctx);
+        if (rewritten.removedBadge) removedBadge = true;
+        const nextProps: Record<string, unknown> = { ...child.properties };
+        delete nextProps.srcset;
+        if (rewritten.value) {
+          nextProps.srcSet = rewritten.value;
+        } else {
+          delete nextProps.srcSet;
+        }
+        child.properties = nextProps;
       }
       out.push(child);
       continue;
@@ -292,7 +401,7 @@ function rewriteHastChildren(
       continue;
     }
 
-    if (child.tagName === 'p' && inner.removedBadge && isEffectivelyEmpty(child)) {
+    if ((child.tagName === 'p' || child.tagName === 'picture') && inner.removedBadge && isEffectivelyEmpty(child)) {
       continue;
     }
 
@@ -347,6 +456,7 @@ const SANITIZE_SCHEMA: Parameters<typeof rehypeSanitize>[0] = {
   attributes: {
     ...defaultSchema.attributes,
     code: [...(defaultSchema.attributes?.code ?? []), ['className', /^language-[\w-]+$/]],
+    img: [...(defaultSchema.attributes?.img ?? []), 'srcSet'],
   },
 };
 

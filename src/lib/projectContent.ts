@@ -87,12 +87,14 @@ export function getProjectContent(slug: string, root: string = process.cwd()): P
 }
 
 /**
- * Returns `TOP_PROJECTS` ids that have a GitHub href and a committed content folder with `meta.json`.
+ * Returns `TOP_PROJECTS` ids that have a GitHub href and a committed content folder with `meta.json`
+ * and either `override.md` or `README.md`.
  */
 export function listProjectPageSlugs(root: string = process.cwd()): string[] {
   return TOP_PROJECTS.filter((project) => {
     if (!project.href || !GITHUB_HREF_RE.test(project.href)) return false;
-    const metaPath = path.join(root, 'content', 'projects', project.id, 'meta.json');
-    return fs.existsSync(metaPath);
+    const dir = path.join(root, 'content', 'projects', project.id);
+    if (!fs.existsSync(path.join(dir, 'meta.json'))) return false;
+    return fs.existsSync(path.join(dir, 'override.md')) || fs.existsSync(path.join(dir, 'README.md'));
   }).map((project) => project.id);
 }

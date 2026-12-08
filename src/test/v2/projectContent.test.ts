@@ -47,6 +47,31 @@ describe('projectContent', () => {
     expect(getProjectContent('no-meta', root)).toBeNull();
   });
 
+  it('returns null for invalid or unsafe slugs', () => {
+    const root = makeTempRoot();
+    expect(getProjectContent('../x', root)).toBeNull();
+    expect(getProjectContent('foo/bar', root)).toBeNull();
+    expect(getProjectContent('Foo', root)).toBeNull();
+    expect(getProjectContent('', root)).toBeNull();
+  });
+
+  it('listProjectPageSlugs requires README.md or override.md in addition to meta.json', () => {
+    const root = makeTempRoot();
+    writeMeta(root, 'candata-mcp');
+    const dirWithReadme = writeMeta(root, 'companion');
+    fs.writeFileSync(path.join(dirWithReadme, 'README.md'), '# Companion\n', 'utf8');
+    const dirWithOverride = writeMeta(root, 'nudgenode');
+    fs.writeFileSync(
+      path.join(dirWithOverride, 'override.md'),
+      '---\nreason: Custom\nbasedOn: 1111111111111111111111111111111111111111\n---\nBody\n',
+      'utf8',
+    );
+
+    const slugs = listProjectPageSlugs(root);
+    expect(slugs).toEqual(['companion', 'nudgenode']);
+    expect(slugs).not.toContain('candata-mcp');
+  });
+
   it('falls back to README.md when no override.md exists', () => {
     const root = makeTempRoot();
     const dir = writeMeta(root, 'demo');
