@@ -11,7 +11,7 @@ Raw inputs are kept outside this public repo (D-009). This file records who owns
 | LinkedIn posts | pos-t-er | `content/articles/<date>-<slug>.md` + local media | Published wording kept; local media only (licdn URLs expire); no engagement counts; Samir Ibrahim attributed on the 2026-10-21 quote post; 2026-11-17 post excluded; video not committed as-is. |
 | Older site posts | Fatha (revamp) | `content/articles/` (oldest) | Finance-themed posts revamped to the new components; wording reviewed by Benjamin. |
 | About page | Fatha (page copy and layout, site-native) | `content/pages/about-me.md` | Hobbies (snowboard, cycling, kayak, FPV) are Benjamin-sourced: he supplies or confirms them; only the images are generated (Antigravity). Nothing else about his life is added without his confirmation. |
-| CV | Jobber | `public/cv/<file>.pdf` + `SITE.cv` in `src/data/site.ts` | No download link until a master CV exists (`status: todo`, text "CV available soon", D-058). |
+| CV | Jobber | `public/cv/<file>.pdf` + `SITE.cv` in `src/data/site.ts` | Nothing shows in the hero until a master CV exists (`status: todo`, D-058). |
 
 ## Initial latest 3 posts (front page, M1)
 
