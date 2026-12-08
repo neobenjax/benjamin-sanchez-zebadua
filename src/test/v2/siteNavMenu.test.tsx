@@ -22,7 +22,7 @@ function renderNav() {
 }
 
 function getToggle() {
-  return screen.getByRole('button', { name: /^menu$/i });
+  return screen.getByRole('button', { name: /^(open|close) menu$/i });
 }
 
 describe('SiteNav disclosure menu (SIDE-66, spec 003 FR-003)', () => {
@@ -30,7 +30,7 @@ describe('SiteNav disclosure menu (SIDE-66, spec 003 FR-003)', () => {
     mockPathname = '/';
   });
 
-  it('renders a Menu button that is collapsed by default and controls the link list', () => {
+  it('renders an icon-only menu button that is collapsed by default and controls the link list', () => {
     renderNav();
     const toggle = getToggle();
     expect(toggle.tagName).toBe('BUTTON');
@@ -163,7 +163,7 @@ describe('SiteNav disclosure menu (SIDE-66, spec 003 FR-003)', () => {
     }
   });
 
-  it('keeps DOM order equal to visual and tab order: brand, Menu, links, Feeling lucky', () => {
+  it('keeps DOM order equal to visual and tab order: brand, menu button, links, Feeling lucky', () => {
     renderNav();
     const nav = screen.getByRole('navigation', { name: /main/i });
     const focusables = Array.from(nav.querySelectorAll<HTMLElement>('a[href], button')).map((el) =>
@@ -171,13 +171,53 @@ describe('SiteNav disclosure menu (SIDE-66, spec 003 FR-003)', () => {
     );
     expect(focusables).toEqual([
       expect.stringMatching(/benjamin sanchez zebadua.*home/i),
-      'Menu',
+      'Open menu',
       'Projects',
       'Articles',
       'Experience',
       'About',
       expect.stringMatching(/feeling lucky/i),
     ]);
+  });
+
+  it('is icon-only: no visible "Menu" text, and the accessible name is "Open menu" when closed and "Close menu" when open', async () => {
+    const user = userEvent.setup();
+    renderNav();
+    const toggle = screen.getByRole('button', { name: 'Open menu' });
+    expect(toggle).toHaveAttribute('aria-label', 'Open menu');
+    expect(toggle).toHaveAttribute('aria-expanded', 'false');
+    expect((toggle.textContent || '').trim()).toBe('');
+    expect(toggle.querySelector('.v2-nav-toggle-label')).toBeNull();
+    expect(screen.queryByText(/^menu$/i)).toBeNull();
+    const icons = toggle.querySelectorAll('svg');
+    expect(icons.length).toBeGreaterThan(0);
+    for (const icon of icons) {
+      expect(icon).toHaveAttribute('aria-hidden', 'true');
+    }
+    await user.click(toggle);
+    expect(toggle).toHaveAttribute('aria-label', 'Close menu');
+    expect(toggle).toHaveAttribute('aria-expanded', 'true');
+    expect(screen.getByRole('button', { name: 'Close menu' })).toBe(toggle);
+    expect((toggle.textContent || '').trim()).toBe('');
+    await user.keyboard('{Escape}');
+    expect(toggle).toHaveAttribute('aria-label', 'Open menu');
+  });
+
+  it('shows a hamburger icon when closed and a close (X) icon when open, both hidden from assistive tech', async () => {
+    const user = userEvent.setup();
+    renderNav();
+    const toggle = screen.getByRole('button', { name: 'Open menu' });
+    const bars = toggle.querySelector('svg[data-icon="menu"]');
+    const close = toggle.querySelector('svg[data-icon="close"]');
+    expect(bars).not.toBeNull();
+    expect(close).not.toBeNull();
+    expect(bars).toHaveAttribute('aria-hidden', 'true');
+    expect(close).toHaveAttribute('aria-hidden', 'true');
+    expect(toggle).toHaveAttribute('data-state', 'closed');
+    await user.click(toggle);
+    expect(toggle).toHaveAttribute('data-state', 'open');
+    await user.click(toggle);
+    expect(toggle).toHaveAttribute('data-state', 'closed');
   });
 
   it('has no axe violations closed, and none when open', async () => {
@@ -228,6 +268,29 @@ describe('nav menu stylesheet contract (SIDE-66)', () => {
     expect(body).toMatch(/\.v2-nav-toggle\s*\{[^}]*display:\s*(inline-)?flex/);
     expect(body).toMatch(/\.v2-nav-links\s*\{[^}]*display:\s*none/);
     expect(body).toMatch(/\.v2-nav-links\[data-open="true"\]\s*\{[^}]*display:\s*flex/);
+  });
+
+  it('gives the icon button a tap target of at least 44x44px (2.75rem)', () => {
+    const rule = css.match(/\n\.v2-nav-toggle\s*\{([^}]*)\}/);
+    expect(rule, 'missing .v2-nav-toggle rule').not.toBeNull();
+    const body = rule![1];
+    const rem = (prop: string) => {
+      const m = body.match(new RegExp(`${prop}:\\s*([0-9.]+)rem`));
+      return m ? parseFloat(m[1]) : NaN;
+    };
+    expect(rem('min-width')).toBeGreaterThanOrEqual(2.75);
+    expect(rem('min-height')).toBeGreaterThanOrEqual(2.75);
+  });
+
+  it('keeps a visible focus ring on the icon button', () => {
+    expect(css).toMatch(/\.v2 :focus-visible\s*\{[^}]*outline:\s*2px solid var\(--focus\)/);
+    expect(css).not.toMatch(/\.v2-nav-toggle[^{]*:focus[^{]*\{[^}]*outline:\s*(none|0)/);
+  });
+
+  it('swaps the hamburger for the close icon through the button state, without rotating a chevron', () => {
+    expect(css).not.toMatch(/\.v2-nav-toggle\[aria-expanded="true"\] svg\s*\{[^}]*rotate/);
+    expect(css).toMatch(/\.v2-nav-toggle\[data-state="open"\][^{]*\.v2-nav-icon-menu\s*\{[^}]*display:\s*none/);
+    expect(css).toMatch(/\.v2-nav-toggle\[data-state="closed"\][^{]*\.v2-nav-icon-close\s*\{[^}]*display:\s*none/);
   });
 
   it('uses no !important and no raw hex colours in the nav rules', () => {

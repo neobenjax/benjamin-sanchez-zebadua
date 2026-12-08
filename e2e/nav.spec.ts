@@ -93,7 +93,7 @@ test.describe('SiteNav overflow, route links, and keyboard Tab order (T304 / us-
       const closed = await tabThrough(3);
       expect(closed.map((i) => i.label)).toEqual([
         expect.stringMatching(/benjamin sanchez zebadua.*home/i),
-        'Menu',
+        'Open menu',
         expect.stringMatching(/feeling lucky/i),
       ]);
       expect(closed.map((i) => i.label)).toEqual(visual(closed).map((i) => i.label));
@@ -103,9 +103,9 @@ test.describe('SiteNav overflow, route links, and keyboard Tab order (T304 / us-
       await page.keyboard.press('Tab');
       await page.keyboard.press('Tab');
       await page.keyboard.press('Tab');
-      await expect(page.getByRole('button', { name: /^menu$/i })).toBeFocused();
+      await expect(page.getByRole('button', { name: /^(open|close) menu$/i })).toBeFocused();
       await page.keyboard.press('Enter');
-      await expect(page.getByRole('button', { name: /^menu$/i })).toHaveAttribute('aria-expanded', 'true');
+      await expect(page.getByRole('button', { name: /^(open|close) menu$/i })).toHaveAttribute('aria-expanded', 'true');
       const open = await tabThrough(5);
       expect(open.map((i) => i.label)).toEqual([
         'Projects',
