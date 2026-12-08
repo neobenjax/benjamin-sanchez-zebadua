@@ -25,9 +25,7 @@ export default function Hero({ cv = SITE.cv }: { cv?: CvConfig }) {
           <a className="v2-cta" href={SITE.linkedin} rel="me noopener" target="_blank">LinkedIn</a>
           {cvHref !== null ? (
             <a className="v2-cta" href={cvHref} download>Download CV</a>
-          ) : (
-            <span className="v2-cv-slot">CV available soon</span>
-          )}
+          ) : null}
         </div>
       </div>
       <figure className="v2-plate v2-art v2-hud">
