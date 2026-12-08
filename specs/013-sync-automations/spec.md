@@ -94,6 +94,7 @@ linear-sync.yml with the LINEAR_API_KEY secret: opened/reopened (non-draft) and 
 ## Assumptions
 
 - pos-t-er can read GitHub issues on this repo or is notified by the parent bot.
+- SIDE-54 (D-051): the first slice is the local command `pnpm teaser:draft` that prints a teaser draft from an article. The workflow that opens the `linkedin-teaser` issue and the pos-t-er handoff (through Fatha) are not built yet (Q-C1).
 
 ## Next Spec Kit steps
 

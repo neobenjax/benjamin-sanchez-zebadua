@@ -1,0 +1,42 @@
+# Opens a GitHub issue with a LinkedIn teaser draft when a new article is merged.
+# Drafts only. Never posts anywhere. Uses only the built-in GITHUB_TOKEN with issues write.
+name: LinkedIn teaser issue
+
+on:
+  push:
+    branches: [version2, main]
+    paths:
+      - 'content/articles/**'
+
+permissions:
+  contents: read
+  issues: write
+
+concurrency:
+  group: linkedin-teaser-issue
+  cancel-in-progress: false
+
+jobs:
+  teaser-issue:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - uses: pnpm/action-setup@b906affcce14559ad1aafd4ab0e942779e9f58b1 # v4.3.0
+        with:
+          version: '10.34.6'
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4.4.0
+        with:
+          node-version: '22'
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile --ignore-scripts
+      - name: Open LinkedIn teaser draft issue
+        env:
+          BEFORE_SHA: ${{ github.event.before }}
+          AFTER_SHA: ${{ github.sha }}
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          GITHUB_REPOSITORY: ${{ github.repository }}
+        run: node scripts/linkedin-teaser-issue.mjs
