@@ -377,6 +377,24 @@ describe('ensureLabel', () => {
       }),
     ).rejects.toThrow();
   });
+
+  it('includes GitHub message on GET 403 and throws with message when POST /labels returns non-2xx', async () => {
+    await expect(
+      ensureLabel({
+        repo: 'o/r',
+        get: async () => ({ status: 403, json: { message: 'Resource not accessible by integration' } }),
+        post: async () => ({ status: 201, json: {} }),
+      }),
+    ).rejects.toThrow(/403[\s\S]*Resource not accessible by integration/);
+
+    await expect(
+      ensureLabel({
+        repo: 'o/r',
+        get: async () => ({ status: 404, json: { message: 'Not Found' } }),
+        post: async () => ({ status: 422, json: { message: 'Validation Failed' } }),
+      }),
+    ).rejects.toThrow(/422[\s\S]*Validation Failed/);
+  });
 });
 
 describe('findExistingIssue', () => {
@@ -412,8 +430,38 @@ describe('findExistingIssue', () => {
     expect(seenPaths[0]).toContain('state=all');
     expect(seenPaths[0]).toContain('per_page=100');
 
+    const beforeMissing = seenPaths.length;
     const missing = await findExistingIssue(api, 'missing-slug');
     expect(missing).toBeNull();
+    expect(seenPaths.length - beforeMissing).toBe(2);
+  });
+
+  it('includes GitHub message when listing issues returns 403', async () => {
+    const api = {
+      repo: 'o/r',
+      get: async () => ({ status: 403, json: { message: 'rate limit exceeded' } }),
+    };
+
+    await expect(findExistingIssue(api, 'any-slug')).rejects.toThrow(/403[\s\S]*rate limit exceeded/);
+  });
+
+  it('throws an error mentioning the page limit when all 20 pages are full without a match', async () => {
+    let pagesFetched = 0;
+    const fullPage = Array.from({ length: 100 }, (_, i) => ({
+      number: i + 1,
+      state: 'open',
+      body: `unrelated issue ${i + 1}`,
+    }));
+    const api = {
+      repo: 'o/r',
+      get: async () => {
+        pagesFetched += 1;
+        return { status: 200, json: fullPage };
+      },
+    };
+
+    await expect(findExistingIssue(api, 'missing-slug')).rejects.toThrow(/page limit/i);
+    expect(pagesFetched).toBe(20);
   });
 });
 
@@ -448,6 +496,7 @@ describe('processSlugs', () => {
     expect(first.existing).toEqual([]);
     expect(first.skipped).toHaveLength(1);
     expect(first.skipped[0].slug).toBe('2026-12-13-draft');
+    expect(gh.state.labels).toContain(LABEL);
     expect(gh.state.issues).toHaveLength(1);
     expect(gh.state.issues[0].title).toBe(issueTitle('2026-12-10-with-summary'));
     expect(gh.state.issues[0].labels).toEqual([LABEL]);
@@ -472,6 +521,76 @@ describe('processSlugs', () => {
       expect(req.url).not.toContain(fakeToken);
       expect(req.body ?? '').not.toContain(fakeToken);
     }
+  });
+
+  it('creates the label and only fetches the label once across two slugs', async () => {
+    const fakeToken = 'test-fake-token-label-cache-11111';
+    const gh = makeInMemoryGitHub({ repo: 'o/r', labelExists: false });
+    const api = createApi({ token: fakeToken, repo: 'o/r', fetchImpl: gh.fetchImpl });
+
+    const res = await processSlugs({
+      slugs: ['2026-12-10-with-summary', '2026-12-11-description-only'],
+      api,
+      articlesDir: FIXTURES,
+      dryRun: false,
+    });
+
+    expect(res.created).toEqual(['2026-12-10-with-summary', '2026-12-11-description-only']);
+    expect(gh.state.labels).toContain(LABEL);
+    expect(gh.state.issues).toHaveLength(2);
+
+    const labelGets = gh.state.requests.filter(
+      (req) => req.method === 'GET' && req.url === `${API_ORIGIN}/repos/o/r/labels/${LABEL}`,
+    );
+    const labelPosts = gh.state.requests.filter(
+      (req) => req.method === 'POST' && req.url === `${API_ORIGIN}/repos/o/r/labels`,
+    );
+    expect(labelGets).toHaveLength(1);
+    expect(labelPosts).toHaveLength(1);
+  });
+
+  it('continues creating remaining slugs when the first POST /issues fails with 422, then rejects with slug, status, and GitHub message', async () => {
+    const fakeToken = 'test-fake-token-partial-fail-22222';
+    const gh = makeInMemoryGitHub({ repo: 'o/r', labelExists: false });
+    let issuePostCount = 0;
+
+    const wrappedFetch = async (url, init = {}) => {
+      const method = (init.method ?? 'GET').toUpperCase();
+      if (method === 'POST' && String(url) === `${API_ORIGIN}/repos/o/r/issues`) {
+        issuePostCount += 1;
+        if (issuePostCount === 1) {
+          return {
+            status: 422,
+            ok: false,
+            json: async () => ({ message: 'Validation Failed' }),
+          };
+        }
+      }
+      return gh.fetchImpl(url, init);
+    };
+
+    const api = createApi({ token: fakeToken, repo: 'o/r', fetchImpl: wrappedFetch });
+
+    let caught = null;
+    try {
+      await processSlugs({
+        slugs: ['2026-12-10-with-summary', '2026-12-11-description-only'],
+        api,
+        articlesDir: FIXTURES,
+        dryRun: false,
+      });
+    } catch (err) {
+      caught = err;
+    }
+
+    expect(caught).toBeInstanceOf(Error);
+    expect(caught.message).toContain('2026-12-10-with-summary');
+    expect(caught.message).toContain('422');
+    expect(caught.message).toContain('Validation Failed');
+
+    expect(gh.state.issues).toHaveLength(1);
+    expect(gh.state.issues[0].title).toBe(issueTitle('2026-12-11-description-only'));
+    expect(gh.state.issues[0].body).toContain(markerFor('2026-12-11-description-only'));
   });
 });
 
@@ -545,6 +664,97 @@ describe('listAddedFiles and cli with a real temporary git repo', () => {
       );
       expect(code2).toBe(0);
       expect(out2).toMatch(/no new articles/i);
+    } finally {
+      fs.rmSync(tmp, { recursive: true, force: true });
+    }
+  });
+
+  it('creates an issue in real (non dry-run) cli mode and redacts token in stderr on 403 failure', async () => {
+    const tmp = fs.mkdtempSync(path.join(os.tmpdir(), 'teaser-issue-cli-real-'));
+    try {
+      git(tmp, ['init']);
+      fs.writeFileSync(path.join(tmp, 'README.md'), '# test repo\n', 'utf8');
+      git(tmp, ['add', 'README.md']);
+      git(tmp, ['commit', '-m', 'initial']);
+      const firstSha = git(tmp, ['rev-parse', 'HEAD']);
+
+      const articlesDir = path.join(tmp, 'content', 'articles');
+      fs.mkdirSync(articlesDir, { recursive: true });
+      const fixtureSrc = path.join(FIXTURES, '2026-12-10-with-summary.md');
+      fs.copyFileSync(fixtureSrc, path.join(articlesDir, '2026-12-10-with-summary.md'));
+      git(tmp, ['add', 'content/articles/2026-12-10-with-summary.md']);
+      git(tmp, ['commit', '-m', 'add article']);
+      const secondSha = git(tmp, ['rev-parse', 'HEAD']);
+
+      const fakeToken = 'test-fake-token-cli-real-77777';
+      const gh = makeInMemoryGitHub({ repo: 'o/r', labelExists: false });
+
+      let outOk = '';
+      let errOk = '';
+      const codeOk = await cli(
+        [],
+        {
+          BEFORE_SHA: firstSha,
+          AFTER_SHA: secondSha,
+          GITHUB_REPOSITORY: 'o/r',
+          GITHUB_TOKEN: fakeToken,
+        },
+        {
+          cwd: tmp,
+          articlesDir,
+          fetchImpl: gh.fetchImpl,
+          stdout: (s) => {
+            outOk += s;
+          },
+          stderr: (s) => {
+            errOk += s;
+          },
+        },
+      );
+
+      expect(codeOk).toBe(0);
+      expect(errOk).toBe('');
+      expect(outOk).not.toContain(fakeToken);
+      expect(gh.state.labels).toContain(LABEL);
+      expect(gh.state.issues).toHaveLength(1);
+      expect(gh.state.issues[0].title).toBe(issueTitle('2026-12-10-with-summary'));
+      expect(gh.state.issues[0].body).toContain(markerFor('2026-12-10-with-summary'));
+
+      let outFail = '';
+      let errFail = '';
+      const failingFetch = async () => ({
+        status: 403,
+        ok: false,
+        json: async () => ({ message: `Forbidden for token ${fakeToken}` }),
+      });
+
+      const codeFail = await cli(
+        [],
+        {
+          BEFORE_SHA: firstSha,
+          AFTER_SHA: secondSha,
+          GITHUB_REPOSITORY: 'o/r',
+          GITHUB_TOKEN: fakeToken,
+        },
+        {
+          cwd: tmp,
+          articlesDir,
+          fetchImpl: failingFetch,
+          stdout: (s) => {
+            outFail += s;
+          },
+          stderr: (s) => {
+            errFail += s;
+          },
+        },
+      );
+
+      expect(codeFail).toBe(1);
+      expect(outFail).toBe('');
+      expect(errFail).not.toContain(fakeToken);
+      expect(errFail).toContain('403');
+      expect(errFail).toContain('Forbidden for token');
+      expect(errFail).toContain('[REDACTED]');
     } finally {
       fs.rmSync(tmp, { recursive: true, force: true });
     }
