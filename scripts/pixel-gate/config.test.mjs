@@ -17,7 +17,11 @@ describe('pixel-gate.config.json', () => {
     const pagesSpec = fs.readFileSync(path.join(root, 'e2e/pages.spec.ts'), 'utf8');
     const v2Pages = [...pagesSpec.matchAll(/path:\s*'([^']+)'/g)].map((m) => m[1]);
     expect(v2Pages.length).toBeGreaterThan(0);
-
+    // Article pages are covered by e2e/article-page.spec.ts (GATED_ARTICLE_PATHS); one may be gated report-only (SIDE 53).
+    const articleSpec = fs.readFileSync(path.join(root, 'e2e/article-page.spec.ts'), 'utf8');
+    const articleList = /const GATED_ARTICLE_PATHS = \[([^\]]*)\]/.exec(articleSpec)?.[1] ?? '';
+    const articlePaths = [...articleList.matchAll(/'([^']+)'/g)].map((m) => m[1]);
+    expect(articlePaths.length).toBeGreaterThan(0);
     const e2eDir = path.join(root, 'e2e');
     const gotoPaths = [];
     for (const entry of fs.readdirSync(e2eDir)) {
@@ -31,8 +35,16 @@ describe('pixel-gate.config.json', () => {
     // Compare query-stripped paths because multiple blocking routes (home, home-fold, home-footer) share '/'.
     const gated = new Set(cfg.routes.map((r) => r.path.split('?')[0]));
     for (const route of e2eRoutes) expect(gated.has(route), `smoke route ${route} is not gated`).toBe(true);
-    const allowed = new Set([...e2eRoutes, ...v2Pages, ...gotoPaths]);
+    const allowed = new Set([...e2eRoutes, ...v2Pages, ...articlePaths, ...gotoPaths]);
     for (const route of gated) expect(allowed.has(route), `gated route ${route} has no e2e coverage`).toBe(true);
+  });
+
+  it('gates one article page report-only (SIDE 53)', () => {
+    const route = cfg.routes.find((r) => r.id === 'article-002');
+    expect(route).toBeDefined();
+    expect(route.path).toBe('/articles/002-digital-identity-infrastructure');
+    expect(route.blocking).toBe(false);
+    expect(route.maxDiff).toBe(0.5);
   });
 
   it('captures the home route with the deterministic ?pg=1 query string', () => {
