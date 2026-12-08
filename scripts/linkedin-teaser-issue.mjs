@@ -19,6 +19,18 @@ const LABEL_COLOR = 'FBCA04';
 const LABEL_DESCRIPTION = 'LinkedIn teaser draft for a new article. Draft only, nothing is posted.';
 const MAX_ISSUE_PAGES = 20;
 const PER_PAGE = 100;
+const MAX_ERROR_MESSAGE_CHARS = 300;
+
+function formatApiError(res) {
+  const status = res?.status;
+  const rawMessage = typeof res?.json?.message === 'string' ? res.json.message.trim() : '';
+  if (!rawMessage) {
+    return `HTTP ${status}`;
+  }
+  const message =
+    rawMessage.length > MAX_ERROR_MESSAGE_CHARS ? rawMessage.slice(0, MAX_ERROR_MESSAGE_CHARS) : rawMessage;
+  return `HTTP ${status}: ${message}`;
+}
 
 export function addedArticleSlugs(nameStatusText) {
   if (typeof nameStatusText !== 'string' || nameStatusText.trim() === '') {
@@ -172,11 +184,11 @@ export async function ensureLabel(api) {
       description: LABEL_DESCRIPTION,
     });
     if (postRes.status < 200 || postRes.status >= 300) {
-      throw new Error(`Failed to create label ${LABEL}: HTTP ${postRes.status}`);
+      throw new Error(`Failed to create label ${LABEL}: ${formatApiError(postRes)}`);
     }
     return;
   }
-  throw new Error(`Failed to check label ${LABEL}: HTTP ${getRes.status}`);
+  throw new Error(`Failed to check label ${LABEL}: ${formatApiError(getRes)}`);
 }
 
 export async function findExistingIssue(api, slug) {
@@ -187,7 +199,7 @@ export async function findExistingIssue(api, slug) {
       `/repos/${api.repo}/issues?labels=${encodeURIComponent(LABEL)}&state=all&per_page=${PER_PAGE}&page=${page}`,
     );
     if (res.status < 200 || res.status >= 300) {
-      throw new Error(`Failed to list issues: HTTP ${res.status}`);
+      throw new Error(`Failed to list issues: ${formatApiError(res)}`);
     }
     const items = Array.isArray(res.json) ? res.json : [];
     for (const item of items) {
@@ -198,17 +210,18 @@ export async function findExistingIssue(api, slug) {
       }
     }
     if (items.length < PER_PAGE) {
-      break;
+      return null;
     }
   }
 
-  return null;
+  throw new Error(`Exceeded issue search page limit (${MAX_ISSUE_PAGES} pages) while checking ${slug}`);
 }
 
 export async function processSlugs({ slugs, api, articlesDir, dryRun = false, log = () => {} }) {
   const created = [];
   const skipped = [];
   const existing = [];
+  const failures = [];
   let labelEnsured = false;
 
   for (const slug of slugs) {
@@ -227,28 +240,38 @@ export async function processSlugs({ slugs, api, articlesDir, dryRun = false, lo
       continue;
     }
 
-    const found = await findExistingIssue(api, slug);
-    if (found) {
-      log(`exists ${slug}: #${found.number}`);
-      existing.push(slug);
-      continue;
-    }
+    try {
+      const found = await findExistingIssue(api, slug);
+      if (found) {
+        log(`exists ${slug}: #${found.number}`);
+        existing.push(slug);
+        continue;
+      }
 
-    if (!labelEnsured) {
-      await ensureLabel(api);
-      labelEnsured = true;
-    }
+      if (!labelEnsured) {
+        await ensureLabel(api);
+        labelEnsured = true;
+      }
 
-    const postRes = await api.post(`/repos/${api.repo}/issues`, {
-      title,
-      body,
-      labels: [LABEL],
-    });
-    if (postRes.status < 200 || postRes.status >= 300) {
-      throw new Error(`Failed to create issue for ${slug}: HTTP ${postRes.status}`);
+      const postRes = await api.post(`/repos/${api.repo}/issues`, {
+        title,
+        body,
+        labels: [LABEL],
+      });
+      if (postRes.status < 200 || postRes.status >= 300) {
+        throw new Error(`Failed to create issue for ${slug}: ${formatApiError(postRes)}`);
+      }
+      log(`created ${slug}: #${postRes.json?.number}`);
+      created.push(slug);
+    } catch (err) {
+      const message = err instanceof Error ? err.message : String(err);
+      failures.push({ slug, message });
     }
-    log(`created ${slug}: #${postRes.json?.number}`);
-    created.push(slug);
+  }
+
+  if (failures.length > 0) {
+    const details = failures.map((f) => `Failed for ${f.slug}: ${f.message}`).join('; ');
+    throw new Error(details);
   }
 
   return { created, skipped, existing };
