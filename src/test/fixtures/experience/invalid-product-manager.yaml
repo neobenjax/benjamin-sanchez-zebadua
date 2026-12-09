@@ -1,0 +1,15 @@
+version: 1
+roles:
+  - id: acme-corp
+    title: "Product Manager"
+    company: "Acme Corp"
+    start: "2021-01"
+    end: "2023-06"
+    nature: employment
+    confirm: true
+    achievements:
+      - text: "Ran weekly backlog refinement with engineering and QA."
+        confirm: true
+    skills:
+      - "Backlog management"
+    links: []

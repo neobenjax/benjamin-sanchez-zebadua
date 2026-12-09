@@ -1,0 +1,13 @@
+version: 1
+roles:
+  - id: bbva
+    title: "Tech Lead"
+    company: "BBVA"
+    location: "Mexico"
+    start: "2019-10"
+    end: "2024-10"
+    nature: employment
+    confirm: true
+    achievements: []
+    skills: []
+    links: []

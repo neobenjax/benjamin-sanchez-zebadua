@@ -1,0 +1,60 @@
+# Experience data for /experience (US-019, spec 011, D-056). Jobber owns this file and may replace it as a whole.
+# DRAFT: every role below has `confirm: false`, so none of it is shown on a production build, a preview or `next start`.
+# It is only visible in `next dev`, flagged "Not confirmed yet". The facts come from rules already in the repo
+# (docs/content/sources.md, spec 011 FR-002/FR-003, src/data/profile.ts). Benjamin has not confirmed the final
+# experience yet (open questions Q-D0 to Q-D6). Replace this file with his confirmed data, then set `confirm: true`.
+version: 1
+roles:
+  - id: canadian-open-data
+    title: "Project Lead & Solutions Architect"
+    company: "Canadian Open Data Agentic Platform (CanData-MCP)"
+    start: "2026-10"
+    end: "present"
+    nature: open-source
+    confirm: false
+    summary: "Open-source project, in progress, not launched. AI agents write the code against my requirements."
+    achievements: []
+    skills: []
+    links:
+      - label: "Repository"
+        href: "https://github.com/neobenjax/Canadian-Open-Data-Agentic-Platform"
+  - id: bbva
+    title: "Senior Software Developer"
+    company: "BBVA"
+    location: "Mexico"
+    start: "2019-10"
+    end: "2024-10"
+    nature: employment
+    confirm: false
+    acting:
+      - title: "Jr Tech Lead"
+        start: "2020-03"
+        end: "2022-02"
+        approximate: true
+      - title: "Tech Lead"
+        start: "2023-05"
+        end: "2024-10"
+        approximate: false
+    achievements:
+      - text: "Led AI tool integration to speed up coding and cut manual errors."
+        confirm: false
+      - text: "Led performance work that raised application reliability and speed in high-traffic environments."
+        metric: "30%"
+        source: "TO CONFIRM with Benjamin (v1 site claim, src/data/profile.ts)"
+        confirm: false
+      - text: "Set team best practices that cut defect rates."
+        metric: "20%"
+        source: "TO CONFIRM with Benjamin (v1 site claim, src/data/profile.ts)"
+        confirm: false
+    skills: []
+    links: []
+  - id: lambton-pg
+    title: "PG Financial Planning & Wealth Management"
+    company: "Lambton College"
+    start: "2024-09"
+    end: "2026-04"
+    nature: education
+    confirm: false
+    achievements: []
+    skills: []
+    links: []

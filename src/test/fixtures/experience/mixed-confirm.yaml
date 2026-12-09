@@ -1,0 +1,32 @@
+version: 1
+roles:
+  - id: confirmed-role
+    title: "Senior Developer"
+    company: "Riverbank Tech"
+    location: "Ottawa"
+    start: "2022-01"
+    end: "2024-06"
+    nature: employment
+    confirm: true
+    achievements:
+      - text: "Automated nightly schema checks for core APIs."
+        confirm: true
+      - text: "Cut support tickets by 18% after onboarding docs update."
+        metric: "18%"
+        source: "TO CONFIRM with team lead"
+        confirm: false
+    skills:
+      - "TypeScript"
+    links: []
+  - id: unconfirmed-role
+    title: "Advisor"
+    company: "Stealth Co"
+    start: "2024-07"
+    end: "present"
+    nature: employment
+    confirm: false
+    achievements:
+      - text: "Reviewed early architecture drafts."
+        confirm: false
+    skills: []
+    links: []
