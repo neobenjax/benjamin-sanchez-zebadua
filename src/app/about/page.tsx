@@ -12,18 +12,15 @@ import {
   type AboutDraftSection,
 } from '@/data/about';
 import { articleHref, getArticle } from '@/lib/articles';
+import { buildPageMetadata } from '@/lib/seo';
 import './about.css';
 
-export const metadata: Metadata = {
+export const metadata: Metadata = buildPageMetadata({
+  path: '/about',
   title: 'About | Benjamin Sanchez Zebadua',
   description: 'How I work and what I spend time on away from the keyboard.',
-  alternates: { canonical: '/about' },
-  openGraph: {
-    url: '/about',
-    title: 'About | Benjamin Sanchez Zebadua',
-  },
-  robots: { index: false, follow: true },
-};
+  noindex: true,
+});
 
 function AboutDrafts({ section, visible }: { section: AboutDraftSection; visible: boolean }) {
   if (!visible) return null;

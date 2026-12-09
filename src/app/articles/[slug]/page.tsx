@@ -10,8 +10,6 @@ import {
 import './article-page.css';
 
 const SITE_NAME = 'Benjamin Sanchez Zebadua';
-// The same default preview image the site layout uses, for posts that have no image of their own.
-const DEFAULT_SOCIAL_IMAGE = { url: '/og-image.png', width: 1200, height: 630, alt: SITE_NAME };
 const FIRST_MARKDOWN_IMAGE = /!\[([^\]]*)\]\(([^)\s]+)\)/;
 
 export const dynamicParams = false;
@@ -20,7 +18,9 @@ export async function generateStaticParams() {
   return listArticleSlugs().map((slug) => ({ slug }));
 }
 
-function resolveSocialImage(article: NonNullable<ReturnType<typeof getArticle>>): { url: string; alt?: string; width?: number; height?: number } {
+function resolveSocialImage(
+  article: NonNullable<ReturnType<typeof getArticle>>,
+): { url: string; alt?: string; width?: number; height?: number } | null {
   if (article.coverImage) {
     return article.coverAlt
       ? { url: article.coverImage, alt: article.coverAlt }
@@ -28,12 +28,12 @@ function resolveSocialImage(article: NonNullable<ReturnType<typeof getArticle>>)
   }
 
   const match = FIRST_MARKDOWN_IMAGE.exec(article.content);
-  if (!match) return DEFAULT_SOCIAL_IMAGE;
+  if (!match) return null;
 
   const alt = match[1].trim();
   const src = match[2].trim();
   if (!src.startsWith('/images/') || src.includes('..') || src.includes('://') || /licdn/i.test(src)) {
-    return DEFAULT_SOCIAL_IMAGE;
+    return null;
   }
 
   return alt ? { url: src, alt } : { url: src };
@@ -56,7 +56,13 @@ export async function generateMetadata({
 
   const description = article.description || article.summary;
   const canonical = articleCanonicalPath(slug);
-  const image = resolveSocialImage(article);
+  const articleImage = resolveSocialImage(article);
+  const ogImages = articleImage
+    ? [articleImage]
+    : [{ url: `${canonical}/opengraph-image`, width: 1200, height: 630, alt: article.title }];
+  const twitterImages = articleImage
+    ? [articleImage.url]
+    : [`${canonical}/twitter-image`];
 
   return {
     title: `${article.title} | ${SITE_NAME}`,
@@ -73,13 +79,13 @@ export async function generateMetadata({
       locale: 'en_CA',
       publishedTime: article.date,
       authors: [article.author ?? SITE_NAME],
-      images: [image],
+      images: ogImages,
     },
     twitter: {
       card: 'summary_large_image',
       title: article.title,
       description,
-      images: [image.url],
+      images: twitterImages,
     },
   };
 }

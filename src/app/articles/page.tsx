@@ -4,17 +4,14 @@ import Link from 'next/link';
 import SiteFooter from '@/components/v2/SiteFooter';
 import { LATEST_POSTS } from '@/data/posts';
 import { loadArticleIndex } from '@/lib/articles';
+import { buildPageMetadata } from '@/lib/seo';
 import './articles.css';
 
-export const metadata: Metadata = {
+export const metadata: Metadata = buildPageMetadata({
+  path: '/articles',
   title: 'Articles | Benjamin Sanchez Zebadua',
   description: 'Posts and articles by Benjamin Sanchez Zebadua, newest first.',
-  alternates: { canonical: '/articles' },
-  openGraph: {
-    url: '/articles',
-    title: 'Articles | Benjamin Sanchez Zebadua',
-  },
-};
+});
 
 export default function ArticlesPage() {
   const entries = loadArticleIndex(path.join(process.cwd(), 'content', 'articles'), LATEST_POSTS);

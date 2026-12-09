@@ -6,6 +6,7 @@ import { TOP_PROJECTS } from '@/data/projects';
 import { visibleWhy } from '@/lib/projects';
 import { getProjectContent, listProjectPageSlugs } from '@/lib/projectContent';
 import { renderReadme } from '@/lib/readme';
+import { buildPageMetadata } from '@/lib/seo';
 import './project.css';
 
 export const dynamicParams = false;
@@ -30,15 +31,11 @@ export async function generateMetadata({
   const whyInfo = visibleWhy(project, process.env);
   const description = whyInfo?.text ?? `Project notes for ${project.name}.`;
 
-  return {
+  return buildPageMetadata({
+    path: `/projects/${slug}`,
     title,
     description,
-    alternates: { canonical: `/projects/${slug}` },
-    openGraph: {
-      url: `/projects/${slug}`,
-      title,
-    },
-  };
+  });
 }
 
 export default async function ProjectPage({
