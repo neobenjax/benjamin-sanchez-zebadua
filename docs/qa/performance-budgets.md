@@ -2,7 +2,7 @@
 
 Configuration: [lighthouserc.json](../../lighthouserc.json), [scripts/perf/js-budget.mjs](../../scripts/perf/js-budget.mjs), [scripts/perf/lighthouse.mjs](../../scripts/perf/lighthouse.mjs).
 Constitution target: [Principle VII](../../.specify/memory/constitution.md#vii-accessibility-and-performance-budgets).
-Decision record: [D-060](../decision-log.md).
+Decision record: [D-063](../decision-log.md).
 
 ## Two-tier enforcement
 
