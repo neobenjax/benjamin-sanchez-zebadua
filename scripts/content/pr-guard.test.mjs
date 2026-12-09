@@ -311,6 +311,7 @@ describe('pr-guard CLI', () => {
 
     // Fix svg to png, but pass unticked checklist
     git(repo, ['rm', 'public/images/posts/new-article/diagram.svg']);
+    fs.mkdirSync(path.join(repo, 'public/images/posts/new-article'), { recursive: true });
     fs.writeFileSync(path.join(repo, 'public/images/posts/new-article/diagram.png'), 'png');
     git(repo, ['add', '.']);
     git(repo, ['commit', '-m', 'replace svg with png']);
