@@ -32,10 +32,11 @@ test.describe('about page (SIDE 56, us-020-ac1)', () => {
       await expect(img).toHaveAttribute('srcset', /640w/);
       await expect(img).toHaveAttribute('width', '1264');
       await expect(img).toHaveAttribute('height', '848');
-      const imgLoaded = await img.evaluate(
-        (el) => (el as HTMLImageElement).complete && (el as HTMLImageElement).naturalWidth > 0,
-      );
-      expect(imgLoaded).toBe(true);
+      await expect
+        .poll(() =>
+          img.evaluate((el) => (el as HTMLImageElement).complete && (el as HTMLImageElement).naturalWidth > 0),
+        )
+        .toBe(true);
     }
   });
 
