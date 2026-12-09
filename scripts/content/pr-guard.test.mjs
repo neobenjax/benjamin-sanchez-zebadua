@@ -9,6 +9,7 @@ import {
   checkChangedFiles,
   checkPrBody,
   changedArticleSlugs,
+  findUnsafeModes,
 } from './pr-guard.mjs';
 
 const REPO_ROOT = path.resolve(import.meta.dirname, '../..');
@@ -196,11 +197,11 @@ describe('checkChangedFiles', () => {
 
 describe('checkPrBody', () => {
   it('accepts a filled content PR template with all checklist boxes ticked', () => {
-    expect(checkPrBody(VALID_PR_BODY, 'experience')).toEqual([]);
+    expect(checkPrBody(VALID_PR_BODY)).toEqual([]);
   });
 
   it('rejects missing sections, comment-only sections, and unticked checklist boxes', () => {
-    const missing = checkPrBody('## What changed\nUpdated role.\n', 'experience');
+    const missing = checkPrBody('## What changed\nUpdated role.\n');
     expect(missing.length).toBeGreaterThan(0);
     expect(missing.join('\n').toLowerCase()).toContain('template');
 
@@ -214,7 +215,6 @@ Verified source.
 ## Checklist
 - [x] Done
 `,
-      'post',
     );
     expect(commentOnly.length).toBeGreaterThan(0);
 
@@ -229,9 +229,27 @@ Notes from session.
 - [x] First item
 - [ ] Second item
 `,
-      'post',
     );
     expect(unticked.length).toBeGreaterThan(0);
+  });
+});
+
+describe('findUnsafeModes', () => {
+  it('detects 120000 (symlink) and 160000 (submodule) new modes in git diff --raw -M output', () => {
+    const raw = [
+      ':000000 120000 0000000 1111111 A\tpublic/images/posts/my-post/cover.png',
+      ':000000 160000 0000000 2222222 A\tsubmodules/helper',
+      ':100644 100644 3333333 4444444 M\tcontent/experience/experience.yaml',
+      ':100644 000000 5555555 0000000 D\tcontent/articles/old.md',
+      ':100644 120000 6666666 7777777 R100\told/link\tpublic/images/posts/my-post/renamed-link.png',
+    ].join('\n');
+
+    expect(findUnsafeModes(raw)).toEqual([
+      { path: 'public/images/posts/my-post/cover.png', mode: '120000' },
+      { path: 'submodules/helper', mode: '160000' },
+      { path: 'public/images/posts/my-post/renamed-link.png', mode: '120000' },
+    ]);
+    expect(findUnsafeModes('')).toEqual([]);
   });
 });
 
@@ -333,5 +351,41 @@ describe('pr-guard CLI', () => {
       PR_BODY: VALID_PR_BODY,
     });
     expect(renameRes.status).toBe(1);
+  });
+
+  it('rejects a symlink committed in a content PR', () => {
+    const repo = makeTempRepo();
+    git(repo, ['checkout', '-b', 'content/post/symlink-post']);
+    fs.mkdirSync(path.join(repo, 'public/images/posts/symlink-post'), { recursive: true });
+    fs.writeFileSync(path.join(repo, 'content/articles/symlink-post.md'), '---\ntitle: Symlink\n---\nBody\n');
+    fs.symlinkSync('/etc/passwd', path.join(repo, 'public/images/posts/symlink-post/cover.png'));
+    git(repo, ['add', '.']);
+    git(repo, ['commit', '-m', 'add symlink image']);
+
+    const res = runGuardCli(repo, {
+      CONTENT_PR_HEAD_REF: 'content/post/symlink-post',
+      CONTENT_PR_BASE_REF: 'origin/version2',
+      PR_BODY: VALID_PR_BODY,
+    });
+    expect(res.status).toBe(1);
+    expect(res.stdout + res.stderr).toContain('120000');
+  });
+
+  it('computes changed article slugs for non-content branches when CONTENT_PR_BASE_REF is set', () => {
+    const repo = makeTempRepo();
+    git(repo, ['checkout', '-b', 'feature/edit-article']);
+    fs.writeFileSync(path.join(repo, 'content/articles/existing-post.md'), '---\ntitle: Updated\n---\nNew body\n');
+    fs.writeFileSync(path.join(repo, 'src/index.ts'), 'export const x = 3;\n');
+    git(repo, ['add', '.']);
+    git(repo, ['commit', '-m', 'edit article and src on feature branch']);
+
+    const res = runGuardCli(repo, {
+      CONTENT_PR_HEAD_REF: 'feature/edit-article',
+      CONTENT_PR_BASE_REF: 'origin/version2',
+      PR_BODY: '',
+    });
+    expect(res.status, res.stderr + res.stdout).toBe(0);
+    expect(res.stdout).toContain('Not a content PR: only the normal checks apply.');
+    expect(res.stdout).toContain('Changed articles: existing-post');
   });
 });

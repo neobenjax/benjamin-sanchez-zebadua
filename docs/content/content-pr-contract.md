@@ -88,9 +88,11 @@ Run `pnpm content:check` locally before pushing.
 
 ## What CI checks
 
-The `content-intake` job in [ci.yml](../../.github/workflows/ci.yml) runs `pnpm content:check` (`scripts/content/pr-guard.mjs`):
-1. Validates the `content/` branch name, changed-file allowlist against `origin/<base_ref>`, and PR body template sections.
-2. Runs `pnpm exec vitest run src/test/contentIntake` with `CONTENT_CHANGED_ARTICLES` set to the changed article slugs.
+The `content-intake` job in [content-intake.yml](../../.github/workflows/content-intake.yml) runs `pnpm content:check` (`scripts/content/pr-guard.mjs`) on `pull_request` (`opened`, `synchronize`, `reopened`, `edited`) targeting `version2`:
+1. Validates the `content/` branch name, changed-file allowlist (no symlinks or submodules) against `origin/<base_ref>`, and PR body template sections.
+2. Runs `pnpm exec vitest run src/test/contentIntake` with `CONTENT_CHANGED_ARTICLES` set to the changed article slugs (computed for every PR, not only `content/` branches).
+
+If the PR template check fails, edit the PR description to fix the template and the check re-runs by itself; "Re-run jobs" replays the old description.
 
 Sample failure output from running the article validator on a deliberately invalid file:
 

@@ -36,7 +36,7 @@ function makeMarkdown(frontMatterLines: string[], body = 'Plain engineering note
 }
 
 describe('ArticleFrontMatterSchema', () => {
-  it('accepts minimal valid front matter with string date or YAML Date object', () => {
+  it('accepts minimal valid front matter with quoted string date', () => {
     const withString = ArticleFrontMatterSchema.safeParse({
       title: 'Testing Content Intake',
       date: '2026-12-01',
@@ -44,14 +44,19 @@ describe('ArticleFrontMatterSchema', () => {
       summary: 'One-sentence summary of the post.',
     });
     expect(withString.success).toBe(true);
+  });
 
+  it('rejects Date objects (unquoted YAML dates) with a quote reminder', () => {
     const withDateObj = ArticleFrontMatterSchema.safeParse({
       title: 'Testing Content Intake',
       date: new Date('2026-12-01T00:00:00.000Z'),
       description: 'Short description for metadata.',
       summary: 'One-sentence summary of the post.',
     });
-    expect(withDateObj.success).toBe(true);
+    expect(withDateObj.success).toBe(false);
+    if (!withDateObj.success) {
+      expect(withDateObj.error.issues[0]?.message).toBe('date must be quoted text like "2026-04-29".');
+    }
   });
 
   it('accepts all supported optional fields and valid coverImage extensions', () => {
@@ -114,6 +119,7 @@ describe('ArticleFrontMatterSchema', () => {
       '/images/../secret.png',
       '/images/posts/sample/cover\\win.png',
       '/images/posts/sample/cover.gif',
+      '/images/posts/sample/licdn-preview.png',
     ];
     for (const coverImage of badCoverImages) {
       const parsed = ArticleFrontMatterSchema.safeParse({
@@ -165,7 +171,7 @@ describe('validateArticleFile', () => {
     const raw = makeMarkdown(
       [
         'title: "Reliable Content Intake"',
-        'date: 2026-12-01',
+        'date: "2026-12-01"',
         'description: "How automated checks validate content PRs."',
         'summary: "We validate schemas and wording before merge."',
         'source: site',
@@ -368,6 +374,76 @@ describe('validateArticleFile', () => {
       checkBody: false,
     });
     expect(passingProblems).toEqual([]);
+  });
+
+  it('rejects unquoted YAML dates (including impossible dates like 2026-13-45 and 2026-02-30) and accepts quoted valid dates', () => {
+    const publicDir = makePublicDir();
+    for (const unquotedDate of ['2026-13-45', '2026-02-30', '2026-12-01']) {
+      const raw = makeMarkdown([
+        'title: "Date Quoting Test"',
+        `date: ${unquotedDate}`,
+        'description: "Checking unquoted YAML dates."',
+        'summary: "Summary text."',
+      ]);
+      const problems = validateArticleFile({
+        slug: 'date-quote-test',
+        raw,
+        publicDir,
+        checkBody: false,
+      });
+      expect(problems.some((p) => p.path === 'date' && p.message === 'date must be quoted text like "2026-04-29".')).toBe(
+        true,
+      );
+    }
+
+    const quotedRaw = makeMarkdown([
+      'title: "Date Quoting Test"',
+      'date: "2026-12-01"',
+      'description: "Checking quoted YAML dates."',
+      'summary: "Summary text."',
+    ]);
+    expect(
+      validateArticleFile({
+        slug: 'date-quote-test',
+        raw: quotedRaw,
+        publicDir,
+        checkBody: false,
+      }),
+    ).toEqual([]);
+  });
+
+  it('refuses symlinked cover or body images pointing outside publicDir', () => {
+    const publicDir = makePublicDir();
+    const outsideDir = fs.mkdtempSync(path.join(os.tmpdir(), 'content-intake-outside-'));
+    tempDirs.push(outsideDir);
+    const secretTarget = path.join(outsideDir, 'secret.png');
+    fs.writeFileSync(secretTarget, 'secret-bytes');
+
+    const postImgDir = path.join(publicDir, 'images/posts/symlink-test');
+    fs.mkdirSync(postImgDir, { recursive: true });
+    fs.symlinkSync(secretTarget, path.join(postImgDir, 'cover.png'));
+    fs.symlinkSync(secretTarget, path.join(postImgDir, 'diagram.png'));
+
+    const raw = makeMarkdown(
+      [
+        'title: "Symlink Test"',
+        'date: "2026-12-01"',
+        'description: "Checking symlink traversal."',
+        'summary: "Summary text."',
+        'coverImage: /images/posts/symlink-test/cover.png',
+        'coverAlt: "Cover alt"',
+      ],
+      '![Diagram](/images/posts/symlink-test/diagram.png)\n',
+    );
+
+    const problems = validateArticleFile({
+      slug: 'symlink-test',
+      raw,
+      publicDir,
+      checkBody: false,
+    });
+    expect(problems.some((p) => p.path === 'coverImage')).toBe(true);
+    expect(problems.some((p) => p.path === 'body' && p.message.includes('diagram.png'))).toBe(true);
   });
 });
 

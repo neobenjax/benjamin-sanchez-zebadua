@@ -68,6 +68,29 @@ export function parseNameStatus(text) {
   return changes;
 }
 
+const UNSAFE_GIT_MODES = new Set(['120000', '160000']);
+
+export function findUnsafeModes(rawText) {
+  if (typeof rawText !== 'string' || !rawText.trim()) {
+    return [];
+  }
+
+  const findings = [];
+  for (const line of rawText.split(/\r?\n/)) {
+    if (!line.startsWith(':')) continue;
+    const tabParts = line.split('\t');
+    if (tabParts.length < 2) continue;
+
+    const meta = tabParts[0].slice(1).trim().split(/\s+/);
+    const newMode = meta[1] ?? '';
+    if (!UNSAFE_GIT_MODES.has(newMode)) continue;
+
+    const filePath = tabParts.length >= 3 ? tabParts[2] : tabParts[1];
+    findings.push({ path: filePath, mode: newMode });
+  }
+  return findings;
+}
+
 function extractArticleSlug(filePath) {
   if (!filePath.startsWith(ARTICLES_PREFIX)) return null;
   const rel = filePath.slice(ARTICLES_PREFIX.length);
@@ -298,7 +321,6 @@ export function main() {
 
   if (kind === null) {
     console.log('Not a content PR: only the normal checks apply.');
-    process.exit(runContentTests([]));
   }
 
   if (!baseRef) {
@@ -320,19 +342,39 @@ export function main() {
   }
 
   const changes = parseNameStatus(diff.stdout);
-  const problems = [
-    ...checkChangedFiles({ kind, changes }),
-    ...checkPrBody(prBody, kind),
-  ];
 
-  if (problems.length > 0) {
-    for (const problem of problems) {
-      console.error(`- ${problem}`);
+  if (kind !== null) {
+    const rawDiff = spawnSync('git', ['diff', '--raw', '-M', `${baseRef}...HEAD`], {
+      encoding: 'utf8',
+    });
+    if (rawDiff.status !== 0) {
+      console.error(`- git diff --raw failed: ${(rawDiff.stderr ?? '').trim()}`);
+      process.exit(1);
     }
-    process.exit(1);
+
+    const unsafeModeProblems = findUnsafeModes(rawDiff.stdout).map(({ path: filePath, mode }) => {
+      const label = mode === '120000' ? 'symlink' : 'submodule';
+      return `Path "${filePath}" has disallowed git mode ${mode} (${label}). Symlinks and submodules are not allowed in content PRs.`;
+    });
+
+    const problems = [
+      ...unsafeModeProblems,
+      ...checkChangedFiles({ kind, changes }),
+      ...checkPrBody(prBody),
+    ];
+
+    if (problems.length > 0) {
+      for (const problem of problems) {
+        console.error(`- ${problem}`);
+      }
+      process.exit(1);
+    }
   }
 
   const slugs = changedArticleSlugs(changes);
+  if (slugs.length > 0) {
+    console.log(`Changed articles: ${slugs.join(',')}`);
+  }
   process.exit(runContentTests(slugs));
 }
 

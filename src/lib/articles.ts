@@ -78,6 +78,10 @@ function normalizeDate(value: unknown): string {
   return '';
 }
 
+export function isRuntimeCoverImagePath(value: unknown): boolean {
+  return sanitizeCoverImage(value) !== undefined;
+}
+
 function sanitizeCoverImage(value: unknown): string | undefined {
   if (typeof value !== 'string') return undefined;
   const trimmed = value.trim();

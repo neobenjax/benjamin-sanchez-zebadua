@@ -2,7 +2,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import matter from 'gray-matter';
 import { z } from 'zod';
-import { MATTER_OPTIONS, SAFE_SLUG } from '@/lib/articles';
+import { isRuntimeCoverImagePath, MATTER_OPTIONS, SAFE_SLUG } from '@/lib/articles';
 import { CANDATA_RE, hasDisallowedAiTool, type RuleProblem } from '@/lib/experience/rules';
 import { lintVoice } from '@/lib/voiceLint';
 
@@ -12,13 +12,7 @@ const DASH_RE = /[\u2013\u2014]/;
 const UNPAID_RE = /\bun-?paid\b/i;
 const MARKDOWN_IMAGE_RE = /!\[([^\]]*)\]\(([^)\s]+)(?:\s+"[^"]*")?\)/g;
 
-function parseCalendarDate(value: unknown): string | null {
-  if (value instanceof Date) {
-    if (Number.isNaN(value.getTime())) return null;
-    return value.toISOString().slice(0, 10);
-  }
-  if (typeof value !== 'string') return null;
-
+function parseCalendarDate(value: string): string | null {
   const trimmed = value.trim();
   const match = YYYY_MM_DD_RE.exec(trimmed);
   if (!match) return null;
@@ -41,10 +35,8 @@ function parseCalendarDate(value: unknown): string | null {
 
 function isValidCoverImagePath(value: string): boolean {
   const trimmed = value.trim();
-  if (!trimmed.startsWith('/images/')) return false;
-  if (trimmed.includes('..') || trimmed.includes('://') || trimmed.includes('\\')) {
-    return false;
-  }
+  if (!isRuntimeCoverImagePath(trimmed)) return false;
+  if (trimmed.includes('\\')) return false;
   return ALLOWED_IMAGE_EXT_RE.test(trimmed);
 }
 
@@ -66,6 +58,13 @@ export const ArticleFrontMatterSchema = z
     date: z
       .union([z.string(), z.date()])
       .transform((val, ctx) => {
+        if (val instanceof Date) {
+          ctx.addIssue({
+            code: 'custom',
+            message: 'date must be quoted text like "2026-04-29".',
+          });
+          return z.NEVER;
+        }
         const parsed = parseCalendarDate(val);
         if (!parsed) {
           ctx.addIssue({
@@ -87,7 +86,7 @@ export const ArticleFrontMatterSchema = z
       .string()
       .refine(
         isValidCoverImagePath,
-        'coverImage must start with /images/, contain no "..", "://", or "\\", and end with .jpg, .jpeg, .png, .webp, or .avif.',
+        'coverImage must start with /images/, contain no "..", "://", "\\", or "licdn", and end with .jpg, .jpeg, .png, .webp, or .avif.',
       )
       .optional(),
     coverAlt: z.string().optional(),
@@ -166,7 +165,12 @@ function publicImageExists(publicDir: string, imagePath: string): boolean {
     return false;
   }
   try {
-    return fs.statSync(resolvedFile).isFile();
+    const realRoot = fs.realpathSync(resolvedRoot);
+    const realFile = fs.realpathSync(resolvedFile);
+    if (!realFile.startsWith(realRoot + path.sep)) {
+      return false;
+    }
+    return fs.statSync(realFile).isFile();
   } catch {
     return false;
   }
