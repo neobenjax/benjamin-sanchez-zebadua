@@ -23,9 +23,9 @@ Short plain-voice bio, Mexico to Canada, how he works, hobbies (snowboard, cycli
 
 ### Edge Cases
 
-- No illustrations yet: typographic layout with no placeholders in production. Labelled draft blocks (hidden when `VERCEL_ENV` is `production`) stand in for the copy and the art Benjamin has not supplied (D-057).
-- Production shows only facts already in the repo (Ottawa and "From Mexico to Canada", post 003, the role and headline lines, the six hobbies). Everything else is a draft block with a question for Benjamin (Q-D1 and Q-D3 still pending). The page stays `noindex` until the PR that lands his final copy (Q-D5).
-- Illustrations (Q-D4): a new set of six in the art direction of the front page plates, each approved by Benjamin one by one. Until then the slot is a hidden draft and no image is committed.
+- Approved illustrations (D-059): all six hobby illustrations are approved and shown publicly on `/about` as WebP files. Labelled draft blocks (hidden when `VERCEL_ENV` is `production`) stand in for the copy Benjamin has not supplied (D-057).
+- Production shows only facts already in the repo (Ottawa and "From Mexico to Canada", post 003, the role and headline lines, the six hobbies and their approved illustrations). Everything else is a draft block with a question for Benjamin (Q-D1 and Q-D3 still pending). The page stays `noindex` until the PR that lands his final copy (Q-D5).
+- Illustrations (Q-D4, D-059): a new set of six in the art direction of the front page plates, all six approved by Benjamin on Dec 8-9, 2026 and committed as WebP files (`public/art/about-<id>.webp` and `-640.webp`); source PNGs are not committed.
 - The page quotes no external person. If it ever does, the nickname rule applies (D-054).
 
 ## Requirements *(mandatory)*

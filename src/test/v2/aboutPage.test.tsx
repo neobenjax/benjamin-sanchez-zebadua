@@ -56,21 +56,28 @@ describe('/about page (SIDE 56, us-020-ac1)', () => {
     },
   );
 
-  it('passes the voice lint for every draft line and every draft question', () => {
+  it('passes the voice lint for every draft line, draft question, and hobby alt text', () => {
     expect(ABOUT_DRAFTS.length).toBeGreaterThan(0);
     for (const d of ABOUT_DRAFTS) {
       expect(lintVoice(d.text), d.id).toEqual([]);
       expect(lintVoice(d.question), d.id).toEqual([]);
     }
+    for (const h of ABOUT_HOBBIES) {
+      expect(lintVoice(h.alt), h.id).toEqual([]);
+      expect(h.alt, h.id).not.toContain('\u2014');
+    }
   });
 
-  it('gives every image alt text, and the photo uses post 003 cover with the exact alt text', () => {
+  it('shows 7 images (photo + 6 hobbies) in production and preview with alt, dimensions, srcset, and files on disk', () => {
     for (const env of ['production', 'preview'] as const) {
       const { container, unmount } = renderAbout(env);
       const imgs = Array.from(container.querySelectorAll('img'));
-      expect(imgs.length).toBeGreaterThanOrEqual(1);
+      expect(imgs).toHaveLength(1 + ABOUT_HOBBIES.length);
+      expect(container.querySelectorAll('svg image, canvas, video')).toHaveLength(0);
       for (const img of imgs) {
         expect((img.getAttribute('alt') ?? '').trim(), img.getAttribute('src') ?? '').not.toBe('');
+        expect(img.getAttribute('width')).toBeTruthy();
+        expect(img.getAttribute('height')).toBeTruthy();
       }
       const photo = within(screen.getByTestId('about-photo')).getByRole('img');
       expect(photo).toHaveAttribute('alt', ALT);
@@ -79,14 +86,27 @@ describe('/about page (SIDE 56, us-020-ac1)', () => {
       expect(photo.getAttribute('height')).toBe(String(ABOUT_PHOTO.height));
       const source = screen.getByTestId('about-photo').querySelector('source[type="image/webp"]');
       expect(source?.getAttribute('srcset')).toBe(ABOUT_PHOTO.webp);
+
+      const list = screen.getByRole('list', { name: /hobbies/i });
+      const hobbyImgs = Array.from(list.querySelectorAll('img'));
+      expect(hobbyImgs).toHaveLength(ABOUT_HOBBIES.length);
+      for (const hobby of ABOUT_HOBBIES) {
+        const img = hobbyImgs.find((el) => el.getAttribute('src') === hobby.src);
+        expect(img, hobby.id).toBeDefined();
+        expect(img).toHaveAttribute('alt', hobby.alt);
+        expect(img).toHaveAttribute('srcset', hobby.srcSet);
+        expect(img?.getAttribute('width')).toBe(String(hobby.width));
+        expect(img?.getAttribute('height')).toBe(String(hobby.height));
+      }
       unmount();
     }
-  });
 
-  it('shows no illustrations or other images in production: the photo is the only image', () => {
-    const { container } = renderAbout('production');
-    expect(container.querySelectorAll('img')).toHaveLength(1);
-    expect(container.querySelectorAll('svg image, canvas, video')).toHaveLength(0);
+    for (const hobby of ABOUT_HOBBIES) {
+      const srcSetFiles = hobby.srcSet.split(',').map((entry) => entry.trim().split(/\s+/)[0]);
+      for (const file of [hobby.src, ...srcSetFiles]) {
+        expect(fs.existsSync(path.join(PUBLIC_DIR, file)), file).toBe(true);
+      }
+    }
   });
 
   it('uses the same photo, local files and alt text as post 003 (one source of truth)', () => {
@@ -170,9 +190,11 @@ describe('/about page (SIDE 56, us-020-ac1)', () => {
     expect(ABOUT_DRAFTS.some((d) => (d.section as string) === 'work')).toBe(false);
   });
 
-  it('has a draft slot for the extra move text, each hobby line and the illustrations, each with a question for Benjamin', () => {
+  it('has draft slots for the extra move text and hobby lines, each with a question for Benjamin, and no illustrations draft', () => {
     const sections = new Set(ABOUT_DRAFTS.map((d) => d.section));
-    for (const s of ['path', 'hobbies', 'illustrations']) expect(sections.has(s as never), s).toBe(true);
+    for (const s of ['path', 'hobbies'] as const) expect(sections.has(s), s).toBe(true);
+    expect(sections.has('illustrations' as never)).toBe(false);
+    expect(ABOUT_DRAFTS.some((d) => d.id === 'illustrations')).toBe(false);
     for (const d of ABOUT_DRAFTS) {
       expect(d.text.trim(), d.id).not.toBe('');
       expect(d.question.trim().endsWith('?'), d.id).toBe(true);
