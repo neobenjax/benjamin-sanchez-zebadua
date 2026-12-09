@@ -60,7 +60,7 @@ YAML front matter is strict (unknown keys such as typos like `coverimage` fail v
 | Field | Type | Required | Notes |
 |---|---|---|---|
 | `title` | string | yes | Non-empty; voice rules apply |
-| `date` | `YYYY-MM-DD` | yes | Real calendar date (YAML date or string) |
+| `date` | `YYYY-MM-DD` | yes | Quoted text, `"YYYY-MM-DD"`, a real calendar date; unquoted YAML dates are rejected with the message: `date must be quoted text like "2026-04-29"` |
 | `description` | string | yes | Non-empty; voice rules apply |
 | `summary` | string | yes | Non-empty; voice rules apply |
 | `source` | `"site" \| "linkedin"` | no | Origin of the post |
@@ -68,7 +68,7 @@ YAML front matter is strict (unknown keys such as typos like `coverimage` fail v
 | `author` | string | no | Non-empty; voice rules apply |
 | `type` | `"article"` | no | |
 | `tags` | string[] | no | Non-empty items; voice rules apply |
-| `coverImage` | string | no | Starts with `/images/`, no `..`, `://`, or `\`, ends in `.jpg`, `.jpeg`, `.png`, `.webp`, or `.avif` (no `.svg`); file must exist under `public/` |
+| `coverImage` | string | no | Starts with `/images/`, no `..`, `://`, `\`, or `licdn`, ends in `.jpg`, `.jpeg`, `.png`, `.webp`, or `.avif` (no `.svg`); file must exist under `public/` |
 | `coverAlt` | string | conditional | Required and non-empty whenever `coverImage` is set; voice rules apply |
 | `linkedinUrl` | string | no | `https://` URL on `linkedin.com` or a subdomain |
 | `status` | `"draft" \| "published"` | no | `draft` hides the post from the live site |
