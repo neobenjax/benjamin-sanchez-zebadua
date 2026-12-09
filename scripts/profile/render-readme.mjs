@@ -33,7 +33,8 @@ function sanitizeText(value) {
     .replace(/\]/g, '\\]')
     .replace(/</g, '\\<')
     .replace(/>/g, '\\>')
-    .replace(/`/g, '\\`');
+    .replace(/`/g, '\\`')
+    .replace(/\*/g, '\\*');
 }
 
 function sanitizeUrl(value) {
@@ -43,6 +44,7 @@ function sanitizeUrl(value) {
   try {
     const parsed = new URL(trimmed);
     if (parsed.protocol !== 'https:') return null;
+    if (parsed.username || parsed.password) return null;
     return parsed.href
       .replace(/\(/g, '%28')
       .replace(/\)/g, '%29')
@@ -273,10 +275,14 @@ async function runCli() {
   if (parsed.checkPath) {
     const resolvedCheck = path.resolve(process.cwd(), parsed.checkPath);
     if (!fs.existsSync(resolvedCheck)) {
+      process.stderr.write(`profile README check failed: ${parsed.checkPath} is missing\n`);
       process.exit(1);
     }
     const existing = fs.readFileSync(resolvedCheck, 'utf8');
     if (existing !== text) {
+      process.stderr.write(
+        `profile README check failed: ${parsed.checkPath} is out of date, run pnpm profile:readme --out ${parsed.checkPath}\n`,
+      );
       process.exit(1);
     }
     return;

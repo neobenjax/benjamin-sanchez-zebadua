@@ -15,6 +15,7 @@ import { loadArticleIndex } from '@/lib/articles';
 import { lintVoice } from '@/lib/voiceLint';
 import { LATEST_POSTS } from '@/data/posts';
 import { ABOUT_DRAFTS, ABOUT_HOBBIES } from '@/data/about';
+import { SITE } from '@/data/site';
 
 const ROOT = path.resolve(import.meta.dirname, '../..');
 const SCRIPT_PATH = path.join(ROOT, 'scripts', 'profile', 'render-readme.mjs');
@@ -288,6 +289,65 @@ describe('scripts/profile/render-readme', () => {
     expect(output).toContain('- [Good \\[Article\\] \\<1\\> \\`ok\\` \\\\](https://benjaminsz.com/articles/good%20%281%29)');
   });
 
+  it('rejects URLs with username or password (userinfo) in project href and article url', () => {
+    const output = renderProfileReadme({
+      site: {
+        name: 'Test User',
+        headline: 'Headline',
+        support: 'Support.',
+        linkedin: 'https://www.linkedin.com/in/test/',
+        email: 'test@example.com',
+      },
+      projects: [
+        {
+          id: 'userinfo-url',
+          name: 'Userinfo Link',
+          status: 'Planning',
+          why: 'Safe text.',
+          stack: ['TS'],
+          href: 'https://user:pass@example.com/',
+        },
+      ],
+      articles: [
+        { title: 'Bad Userinfo', url: 'https://user:pass@example.com/', source: 'linkedin' },
+      ],
+    });
+
+    expect(output).toContain('- **Userinfo Link**, Planning.');
+    expect(output).not.toContain('user:pass');
+    expect(output).not.toContain('Bad Userinfo');
+  });
+
+  it('escapes * as \\* in text (including ** in headline and project name) without escaping _', () => {
+    const output = renderProfileReadme({
+      site: {
+        name: 'Ada_Lovelace',
+        headline: 'Bold **headline** test',
+        support: 'Support_line with *star*.',
+        linkedin: 'https://www.linkedin.com/in/ada/',
+        email: 'ada@example.com',
+      },
+      projects: [
+        {
+          id: 'star-proj',
+          name: 'Proj **name**',
+          status: 'In progress',
+          why: 'Reason_with_underscores.',
+          stack: ['TS'],
+          href: 'https://github.com/example/star',
+        },
+      ],
+      articles: [],
+    });
+
+    expect(output).toContain('**Bold \\*\\*headline\\*\\* test**');
+    expect(output).toContain(
+      '- **[Proj \\*\\*name\\*\\*](https://github.com/example/star)**, In progress. Reason_with_underscores.',
+    );
+    expect(output).toContain('# Ada_Lovelace');
+    expect(output).toContain('Support_line with \\*star\\*.');
+  });
+
   it('loadProfileInputs matches loadArticleIndex on real articles and filters temp-dir drafts/unverified/dateless/duplicates', async () => {
     const realInputs = await loadProfileInputs(ROOT);
     const expectedIndex = loadArticleIndex(path.join(ROOT, 'content', 'articles'), LATEST_POSTS).map(
@@ -399,20 +459,23 @@ describe('scripts/profile/render-readme', () => {
       expect(text).not.toContain(secret);
     }
 
-    // 2. No about drafts or hobby one-liners from src/data/about.ts
+    // 2. No about drafts or hobby alt texts from src/data/about.ts
     const aboutDraftTexts = ABOUT_DRAFTS.flatMap((d) => [d.text, d.question].filter(Boolean));
-    for (const hobby of ABOUT_HOBBIES) {
-      if ('oneLiner' in hobby && typeof hobby.oneLiner === 'string') {
-        aboutDraftTexts.push(hobby.oneLiner);
-      }
-      if ('description' in hobby && typeof hobby.description === 'string') {
-        aboutDraftTexts.push(hobby.description);
-      }
-    }
     expect(aboutDraftTexts.length).toBeGreaterThan(0);
     for (const draftText of aboutDraftTexts) {
       expect(text).not.toContain(draftText);
     }
+
+    expect(ABOUT_HOBBIES.length).toBeGreaterThan(0);
+    for (const hobby of ABOUT_HOBBIES) {
+      expect(typeof hobby.alt).toBe('string');
+      expect(hobby.alt.length).toBeGreaterThan(0);
+      expect(text).not.toContain(hobby.alt);
+    }
+
+    // 2b. No SITE.role key or text leaked
+    expect(inputs.site).not.toHaveProperty('role');
+    expect(text).not.toContain(SITE.role);
 
     // 3. No "unpaid" (case-insensitive), no "CV", no extra HTML comments, no em dash
     expect(text.toLowerCase()).not.toContain('unpaid');
@@ -454,9 +517,10 @@ describe('scripts/profile/render-readme', () => {
         { cwd: ROOT, encoding: 'utf8' },
       );
 
-      // --check exits 1 when file differs
+      // --check exits 1 when file differs and writes message to stderr
       fs.writeFileSync(outFile, '# Changed\n', 'utf8');
       let checkFailedStatus = null;
+      let checkFailedStderr = '';
       try {
         execFileSync(
           process.execPath,
@@ -465,8 +529,55 @@ describe('scripts/profile/render-readme', () => {
         );
       } catch (err) {
         checkFailedStatus = err.status;
+        checkFailedStderr = err.stderr ?? '';
       }
       expect(checkFailedStatus).toBe(1);
+      expect(checkFailedStderr.trim()).toBe(
+        `profile README check failed: ${outFile} is out of date, run pnpm profile:readme --out ${outFile}`,
+      );
+
+      // --check exits 1 when file is missing and writes message to stderr
+      const missingFile = path.join(tmpDir, 'does-not-exist.md');
+      let missingStatus = null;
+      let missingStderr = '';
+      try {
+        execFileSync(
+          process.execPath,
+          ['--experimental-strip-types', SCRIPT_PATH, '--check', missingFile],
+          { cwd: ROOT, encoding: 'utf8' },
+        );
+      } catch (err) {
+        missingStatus = err.status;
+        missingStderr = err.stderr ?? '';
+      }
+      expect(missingStatus).toBe(1);
+      expect(missingStderr.trim()).toBe(`profile README check failed: ${missingFile} is missing`);
+
+      // --out with no path exits 2
+      let missingOutPathStatus = null;
+      try {
+        execFileSync(
+          process.execPath,
+          ['--experimental-strip-types', SCRIPT_PATH, '--out'],
+          { cwd: ROOT, encoding: 'utf8' },
+        );
+      } catch (err) {
+        missingOutPathStatus = err.status;
+      }
+      expect(missingOutPathStatus).toBe(2);
+
+      // --out together with --check exits 2
+      let bothFlagsStatus = null;
+      try {
+        execFileSync(
+          process.execPath,
+          ['--experimental-strip-types', SCRIPT_PATH, '--out', outFile, '--check', outFile],
+          { cwd: ROOT, encoding: 'utf8' },
+        );
+      } catch (err) {
+        bothFlagsStatus = err.status;
+      }
+      expect(bothFlagsStatus).toBe(2);
 
       // Unknown flag exits 2
       let unknownFlagStatus = null;
@@ -502,11 +613,33 @@ describe('scripts/profile/render-readme', () => {
 
     const jobs = Object.values(workflow.jobs ?? {});
     expect(jobs.length).toBeGreaterThan(0);
+    for (const job of jobs) {
+      if ('permissions' in job) {
+        expect(job.permissions).toEqual({ contents: 'read' });
+      }
+    }
+
     const allSteps = jobs.flatMap((job) => job.steps ?? []);
-    const hasUploadArtifact = allSteps.some(
+    const usesSteps = allSteps.filter((step) => typeof step.uses === 'string');
+    expect(usesSteps.length).toBeGreaterThan(0);
+    for (const step of usesSteps) {
+      expect(step.uses).toMatch(/@[0-9a-f]{40}( #.*)?$/);
+    }
+    const rawUsesLines = raw
+      .split('\n')
+      .map((line) => line.trim())
+      .filter((line) => /^-?\s*uses:\s*/.test(line));
+    expect(rawUsesLines.length).toBe(usesSteps.length);
+    for (const line of rawUsesLines) {
+      expect(line).toMatch(/@[0-9a-f]{40}( #.*)?$/);
+    }
+
+    const uploadArtifactStep = allSteps.find(
       (step) => typeof step.uses === 'string' && step.uses.startsWith('actions/upload-artifact'),
     );
-    expect(hasUploadArtifact).toBe(true);
+    expect(uploadArtifactStep).toBeDefined();
+    expect(uploadArtifactStep.with?.['retention-days']).toBe(7);
+    expect(uploadArtifactStep.with?.['if-no-files-found']).toBe('error');
   });
 
   it('package.json defines profile:readme script', () => {
