@@ -3,6 +3,7 @@ import { render, screen } from '@testing-library/react';
 import { axe } from 'vitest-axe';
 import fs from 'node:fs';
 import path from 'node:path';
+import zlib from 'node:zlib';
 import { execFileSync } from 'node:child_process';
 import React from 'react';
 import Hero from '@/components/v2/Hero';
@@ -78,7 +79,28 @@ describe('CV href is limited to same-origin files in public/ (SIDE-57)', () => {
     '/cv/../../secret.pdf',
     '/cv/%2e%2e/%2e%2e/secret.pdf',
     '/cv/%252e%252e/secret.pdf',
+    '/cv/%25252525252e%25252525252e/secret.pdf',
     '/%2F%2Fevil.example/cv.pdf',
+    '/%25252525252fevil.example/cv.pdf',
+    '/%25252525255cevil.example/cv.pdf',
+    '/cv%2Fmaster.pdf',
+    '/cv/master%2Epdf',
+    '/\uFF0Fevil.example/cv.pdf',
+    '/\uFF3Cevil.example/cv.pdf',
+    '/cv/\uFF0E\uFF0E/secret.pdf',
+    '/cv\u2044evil.pdf',
+    '/cv/a\u200Bb.pdf',
+    '/cv/file\u202Efdp.pdf',
+    '/cv/a\u0085b.pdf',
+    '/http:evil.example/cv.pdf',
+    '/user@evil.example/cv.pdf',
+    '/cv/a"b.pdf',
+    '/cv/<b>.pdf',
+    '/cv/foo./file.pdf',
+    '/cv/foo../file.pdf',
+    '/cv/.../file.pdf',
+    '/cv/..pdf',
+    '/' + 'a'.repeat(100000) + '.pdf',
     '/cv/benjamin sanchez.pdf',
     '/cv/file.pdf?next=https://evil.example',
     '/cv/file.pdf#x',
@@ -91,12 +113,17 @@ describe('CV href is limited to same-origin files in public/ (SIDE-57)', () => {
     expect(resolveCvLink({ href, status: 'ready' })).toBeNull();
     render(<Hero cv={{ href, status: 'ready' }} />);
     expect(screen.queryByRole('link', { name: /cv/i })).toBeNull();
-    expect(document.querySelector(`a[href="${href}"]`)).toBeNull();
+    expect(Array.from(document.querySelectorAll('a')).some((a) => a.getAttribute('href') === href)).toBe(false);
   });
 
-  it('returns the path for safe same-origin files only when status is ready', () => {
-    expect(resolveCvLink({ href: '/cv/master.pdf', status: 'ready' })).toBe('/cv/master.pdf');
-    expect(resolveCvLink({ href: '/cv/master.pdf', status: 'todo' })).toBeNull();
+  it.each([
+    '/cv/master.pdf',
+    '/cv/benjamin-sanchez-zebadua.pdf',
+    '/benjamin-cv.pdf',
+    '/cv/v2_final.2026.pdf',
+  ])('returns %j for safe same-origin files only when status is ready', (href) => {
+    expect(resolveCvLink({ href, status: 'ready' })).toBe(href);
+    expect(resolveCvLink({ href, status: 'todo' })).toBeNull();
   });
 });
 
@@ -104,29 +131,77 @@ describe('guard: a CV tailored to one employer is never published (SIDE-57, D-01
   const tracked = execFileSync('git', ['ls-files', '-z'], { cwd: root, encoding: 'utf8' })
     .split('\0')
     .filter(Boolean);
-  const binary = /\.(png|jpe?g|webp|ico|gif|woff2?|ttf|otf|mp4|svg)$/i;
+  const publicDir = path.join(root, 'public');
+  const publicFiles = fs.existsSync(publicDir)
+    ? (fs.readdirSync(publicDir, { recursive: true }) as string[])
+        .map((rel) => `public/${rel.split(path.sep).join('/')}`)
+        .filter((rel) => fs.statSync(path.join(root, rel)).isFile())
+    : [];
+  const binary = /\.(png|jpe?g|webp|ico|gif|woff2?|ttf|otf|mp4)$/i;
   const self = 'src/test/v2/cvButton.test.tsx';
-  const employer = /commission+ai?res/i;
+  const employer = /com+is+ion+[\s._-]*ai?re/i;
+  const pdfStrippedEmployer = new RegExp(['commis', 'sion?aires?'].join(''), 'i');
 
-  it('no tracked file is named after that employer', () => {
-    expect(tracked.filter((f) => employer.test(path.basename(f)))).toEqual([]);
+  function pdfMentionsEmployer(buf: Buffer): boolean {
+    if (employer.test(buf.toString('latin1'))) return true;
+
+    let offset = 0;
+    while (offset < buf.length) {
+      const streamIdx = buf.indexOf('stream', offset);
+      if (streamIdx === -1) break;
+      let dataStart = streamIdx + 6;
+      if (buf[dataStart] === 0x0d) dataStart++;
+      if (buf[dataStart] === 0x0a) dataStart++;
+
+      const endIdx = buf.indexOf('endstream', dataStart);
+      if (endIdx === -1) break;
+
+      const slice = buf.subarray(dataStart, endIdx);
+      try {
+        const inflated = zlib.inflateSync(slice).toString('latin1');
+        if (employer.test(inflated)) return true;
+        if (pdfStrippedEmployer.test(inflated.replace(/[^A-Za-z]/g, ''))) return true;
+      } catch {
+        // ignore blocks that fail to inflate
+      }
+      offset = endIdx + 9;
+    }
+    return false;
+  }
+
+  function fileMentionsEmployer(relPath: string): boolean {
+    const buf = fs.readFileSync(path.join(root, relPath));
+    if (/\.pdf$/i.test(relPath)) return pdfMentionsEmployer(buf);
+    return employer.test(buf.toString('latin1'));
+  }
+
+  it('no tracked or public/ file path mentions that employer', () => {
+    const allPaths = Array.from(new Set([...tracked, ...publicFiles]));
+    expect(allPaths.filter((f) => employer.test(f))).toEqual([]);
   });
 
   it('no tracked text file or config mentions that employer', () => {
     const hits = tracked
       .filter((f) => f !== self && !binary.test(f))
-      .filter((f) => {
-        const buf = fs.readFileSync(path.join(root, f));
-        return employer.test(buf.toString('latin1'));
-      });
+      .filter((f) => fileMentionsEmployer(f));
     expect(hits).toEqual([]);
   });
 
-  it('no document under public/ (PDF or other) mentions that employer', () => {
-    const docs = tracked.filter((f) => f.startsWith('public/') && !binary.test(f));
-    expect(docs.length).toBeGreaterThan(0);
-    const hits = docs.filter((f) => employer.test(fs.readFileSync(path.join(root, f)).toString('latin1')));
+  it('no file under public/ (PDF or other, tracked or untracked) mentions that employer', () => {
+    expect(publicFiles.length).toBeGreaterThan(0);
+    const hits = publicFiles.filter((f) => fileMentionsEmployer(f));
     expect(hits).toEqual([]);
+  });
+
+  it('PDF scanner flags deflated employer text and passes on public/benjamin-cv.pdf', () => {
+    const sampleText = `(${['Commis', 'sionaires'].join('')}) Tj`;
+    const samplePdf = Buffer.concat([
+      Buffer.from('stream\n'),
+      zlib.deflateSync(Buffer.from(sampleText)),
+      Buffer.from('\nendstream'),
+    ]);
+    expect(pdfMentionsEmployer(samplePdf)).toBe(true);
+    expect(pdfMentionsEmployer(fs.readFileSync(path.join(root, 'public', publicFile)))).toBe(false);
   });
 
   it('the configured CV href does not point at that employer', () => {
