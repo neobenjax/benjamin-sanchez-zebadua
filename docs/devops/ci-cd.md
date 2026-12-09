@@ -21,7 +21,7 @@ When at least one project changes, the workflow commits only `content/projects/`
 
 Known limits:
 
-- Scheduled workflows only run from the repository's default branch (`main`), so the schedule stays dormant until the site is launched; the workflow checks out and targets `version2` for now, and the target changes to `main` at launch.
+- Scheduled workflows only run from the repository's default branch (`main`), and `workflow_dispatch` also needs the workflow file on the default branch before it appears in the Actions UI or API; both stay dormant until this workflow is merged to the default branch (`main`) at launch (the workflow checks out and targets `version2` for now, and the target changes to `main` at launch).
 - The repository setting "Allow GitHub Actions to create and approve pull requests" must be turned on.
 - A PR opened with the built-in `GITHUB_TOKEN` does not start the other workflows, so required checks stay pending; a maintainer closes and reopens the PR to start CI, or a later change swaps in a fine-grained token or GitHub App (needs a new secret, not added here).
 - Squash-merging in the GitHub UI gives a verified commit; the bot commit itself is unsigned.

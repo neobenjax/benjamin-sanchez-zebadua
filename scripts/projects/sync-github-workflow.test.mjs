@@ -53,7 +53,17 @@ function extractRunBlocks(yml) {
   return blocks;
 }
 
+const FORBIDDEN_GIT_ADD_RE = /(?:^|\s)git add\s+(?:-A|--all|\.)(?:\s|$)/m;
+
 describe('.github/workflows/sync-github-projects.yml', () => {
+  it('blocks git add . and git add -A while allowing git add content/projects', () => {
+    expect(FORBIDDEN_GIT_ADD_RE.test('git add .')).toBe(true);
+    expect(FORBIDDEN_GIT_ADD_RE.test('  git add .\n')).toBe(true);
+    expect(FORBIDDEN_GIT_ADD_RE.test('git add -A')).toBe(true);
+    expect(FORBIDDEN_GIT_ADD_RE.test('git add --all')).toBe(true);
+    expect(FORBIDDEN_GIT_ADD_RE.test('git add content/projects')).toBe(false);
+  });
+
   it('us-022-ac1 & us-022-ac2: enforces triggers, permissions, pinned SHAs, safe env passing, version2 target, and PR/no-op behavior', () => {
     const yml = fs.readFileSync(workflowPath, 'utf8');
     const ci = fs.readFileSync(ciPath, 'utf8');
@@ -84,7 +94,9 @@ describe('.github/workflows/sync-github-projects.yml', () => {
     expect(topPerms).toEqual(['contents: read']);
 
     // Job permissions: contents: write and pull-requests: write only
-    const jobPermBlock = readBlock(yml, /^\s{4}permissions:\s*$/);
+    const jobsBlock = readBlock(yml, /^jobs:\s*$/);
+    expect(jobsBlock).toBeTruthy();
+    const jobPermBlock = readBlock(jobsBlock, /^\s+permissions:\s*$/);
     expect(jobPermBlock).toBeTruthy();
     const jobPerms = jobPermBlock
       .split(/\r?\n/)
@@ -142,9 +154,27 @@ describe('.github/workflows/sync-github-projects.yml', () => {
       expect(ifLine[1]).not.toMatch(/\bsecrets\./);
     }
 
-    // Only git add content/projects (never git add -A or git add .)
+    // Only git add content/projects (never git add -A, --all, or .)
     expect(yml).toMatch(/git add content\/projects\b/);
-    expect(yml).not.toMatch(/git add\s+(-A|--all|\.)\b/);
+    expect(yml).not.toMatch(FORBIDDEN_GIT_ADD_RE);
+
+    // Every push command targets only HEAD:refs/heads/bot/sync-github-projects and never embeds GITHUB_TOKEN
+    const pushLines = extractRunBlocks(yml)
+      .flatMap((block) => block.split(/\r?\n/))
+      .filter((line) => /\bgit\b.*\bpush\b/.test(line));
+    expect(pushLines.length).toBeGreaterThan(0);
+    for (const line of pushLines) {
+      expect(line).toContain('HEAD:refs/heads/bot/sync-github-projects');
+      expect(line).not.toMatch(/\b(version2|main)\b/);
+      expect(line).not.toContain('GITHUB_TOKEN');
+    }
+
+    // Sync step has continue-on-error: true and a later step checks steps.sync.outcome == 'failure'
+    const syncStep = readBlock(yml, /^\s*-\s*name:\s*Sync project READMEs\s*$/);
+    expect(syncStep).toMatch(/^\s+continue-on-error:\s*true\s*$/m);
+    const failStep = readBlock(yml, /^\s*-\s*name:\s*Fail if any project sync failed\s*$/);
+    expect(failStep).toMatch(/^\s+if:\s*steps\.sync\.outcome\s*==\s*'failure'\s*$/m);
+    expect(yml.indexOf("if: steps.sync.outcome == 'failure'")).toBeGreaterThan(yml.indexOf('id: sync'));
 
     // No SIDE-<n> key anywhere in the workflow
     expect(yml).not.toMatch(/\bSIDE-\d+\b/i);

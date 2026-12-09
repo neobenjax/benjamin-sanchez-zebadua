@@ -3,7 +3,7 @@ import { describe, it, expect, vi } from 'vitest';
 import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
-import { parseProjectRepos, syncProject, cli } from './sync-readmes.mjs';
+import { parseProjectRepos, parseArgs, syncProject, cli } from './sync-readmes.mjs';
 
 const root = path.resolve(import.meta.dirname, '../..');
 
@@ -42,6 +42,13 @@ describe('sync-readmes', () => {
       throw new Error(`Unexpected URL: ${url}`);
     });
 
+    const fakeRoot = path.join(os.tmpdir(), 'sync-unit-no-token');
+    const readFile = vi.fn(async () => {
+      const err = new Error('ENOENT');
+      err.code = 'ENOENT';
+      throw err;
+    });
+    const fileExists = vi.fn(async () => false);
     const written = new Map();
     const writeFile = vi.fn(async (filePath, content) => {
       written.set(filePath, content);
@@ -50,7 +57,7 @@ describe('sync-readmes', () => {
 
     const result = await syncProject(
       { slug: 'companion', owner: 'neobenjax', repo: 'companion' },
-      { fetchImpl, writeFile, now, token: '' },
+      { fetchImpl, readFile, writeFile, fileExists, rootDir: fakeRoot, now, token: '' },
     );
 
     expect(result.ok).toBe(true);
@@ -91,11 +98,18 @@ describe('sync-readmes', () => {
       }
       return { ok: true, status: 200, json: async () => ({ default_branch: 'dev' }) };
     });
+    const fakeRoot = path.join(os.tmpdir(), 'sync-unit-with-token');
+    const readFile = vi.fn(async () => {
+      const err = new Error('ENOENT');
+      err.code = 'ENOENT';
+      throw err;
+    });
+    const fileExists = vi.fn(async () => false);
     const writeFile = vi.fn(async () => {});
 
     const result = await syncProject(
       { slug: 'demo', owner: 'neobenjax', repo: 'demo' },
-      { fetchImpl, writeFile, now: () => new Date('2026-12-05T12:00:00.000Z'), token: 'test-token-value' },
+      { fetchImpl, readFile, writeFile, fileExists, rootDir: fakeRoot, now: () => new Date('2026-12-05T12:00:00.000Z'), token: 'test-token-value' },
     );
 
     expect(result.ok).toBe(true);
@@ -160,7 +174,7 @@ describe('sync-readmes', () => {
     }
   });
 
-  it('us-022-ac1: writes README.md and meta.json when README changed or files missing, and writes summary without README text', async () => {
+  it('us-022-ac1: writes README.md and meta.json when README changed or files missing, skips unchanged repo, and writes summary without README text', async () => {
     const tmpDir = fs.mkdtempSync(path.join(os.tmpdir(), 'sync-ac1-'));
     try {
       const srcDir = path.join(tmpDir, 'src', 'data');
@@ -170,6 +184,7 @@ describe('sync-readmes', () => {
         `export const TOP_PROJECTS = [
           { id: 'alpha', href: 'https://github.com/neobenjax/alpha' },
           { id: 'beta', href: 'https://github.com/neobenjax/beta' },
+          { id: 'gamma', href: 'https://github.com/neobenjax/gamma' },
         ];\n`,
         'utf8',
       );
@@ -189,6 +204,28 @@ describe('sync-readmes', () => {
         'utf8',
       );
       fs.writeFileSync(path.join(alphaDir, 'override.md'), '---\nreason: test\nbasedOn: 0000000\n---\nOverride body\n', 'utf8');
+
+      // gamma exists with identical README, repo, and branch -> must not be written
+      const gammaDir = path.join(tmpDir, 'content', 'projects', 'gamma');
+      fs.mkdirSync(gammaDir, { recursive: true });
+      const gammaReadmeBytes = Buffer.from('# Gamma\nSame content.\n', 'utf8');
+      const gammaMetaBytes = Buffer.from(
+        JSON.stringify(
+          {
+            repo: 'neobenjax/gamma',
+            branch: 'main',
+            sha: '2222222222222222222222222222222222222222',
+            fetchedAt: '2026-12-01T00:00:00.000Z',
+          },
+          null,
+          2,
+        ) + '\n',
+        'utf8',
+      );
+      const gammaReadmePath = path.join(gammaDir, 'README.md');
+      const gammaMetaPath = path.join(gammaDir, 'meta.json');
+      fs.writeFileSync(gammaReadmePath, gammaReadmeBytes);
+      fs.writeFileSync(gammaMetaPath, gammaMetaBytes);
 
       // beta is missing completely -> counts as changed
       const secretReadmeText = 'SECRET_README_BODY_MUST_NOT_APPEAR_IN_SUMMARY';
@@ -211,7 +248,21 @@ describe('sync-readmes', () => {
         if (url === 'https://api.github.com/repos/neobenjax/beta/readme') {
           return { ok: true, status: 200, text: async () => `# Beta\n${secretReadmeText}\n` };
         }
+        if (url === 'https://api.github.com/repos/neobenjax/gamma') {
+          return { ok: true, status: 200, json: async () => ({ default_branch: 'main' }) };
+        }
+        if (url === 'https://api.github.com/repos/neobenjax/gamma/commits/main') {
+          return { ok: true, status: 200, json: async () => ({ sha: '3333333333333333333333333333333333333333' }) };
+        }
+        if (url === 'https://api.github.com/repos/neobenjax/gamma/readme') {
+          return { ok: true, status: 200, text: async () => '# Gamma\nSame content.\n' };
+        }
         throw new Error(`Unexpected URL: ${url}`);
+      });
+
+      const writeFileSpy = vi.fn(async (filePath, content) => {
+        await fs.promises.mkdir(path.dirname(filePath), { recursive: true });
+        await fs.promises.writeFile(filePath, content, 'utf8');
       });
 
       const summaryPath = path.join(tmpDir, 'sync-summary.md');
@@ -219,6 +270,7 @@ describe('sync-readmes', () => {
       const code = await cli(['--summary', summaryPath], {
         rootDir: tmpDir,
         fetchImpl,
+        writeFile: writeFileSpy,
         now: () => new Date('2026-12-09T09:17:00.000Z'),
         stdout: (s) => { out += s; },
         stderr: () => {},
@@ -235,6 +287,12 @@ describe('sync-readmes', () => {
       );
       expect(fs.existsSync(path.join(tmpDir, 'content', 'projects', 'beta', 'README.md'))).toBe(true);
 
+      const writtenPaths = writeFileSpy.mock.calls.map(([p]) => p);
+      expect(writtenPaths).not.toContain(gammaReadmePath);
+      expect(writtenPaths).not.toContain(gammaMetaPath);
+      expect(fs.readFileSync(gammaReadmePath).equals(gammaReadmeBytes)).toBe(true);
+      expect(fs.readFileSync(gammaMetaPath).equals(gammaMetaBytes)).toBe(true);
+
       const summary = fs.readFileSync(summaryPath, 'utf8');
       expect(summary).toContain('alpha');
       expect(summary).toContain('neobenjax/alpha');
@@ -242,6 +300,7 @@ describe('sync-readmes', () => {
       expect(summary).toContain('beta');
       expect(summary).toContain('neobenjax/beta');
       expect(summary).toContain('abcdef1');
+      expect(summary).not.toContain('gamma');
       expect(summary).toMatch(/override\.md/i);
       expect(summary).not.toContain(secretReadmeText);
     } finally {
@@ -421,5 +480,128 @@ describe('sync-readmes', () => {
     } finally {
       fs.rmSync(tmpDir, { recursive: true, force: true });
     }
+  });
+
+  it('rejects invalid or path-escaping slugs without calling fetch or writeFile', async () => {
+    const badSlugs = ['../escape', 'a/b', '..', '', 'A_b'];
+    for (const slug of badSlugs) {
+      const fetchImpl = vi.fn();
+      const writeFile = vi.fn();
+      const warn = vi.fn();
+      const result = await syncProject(
+        { slug, owner: 'neobenjax', repo: 'demo' },
+        { fetchImpl, writeFile, warn, rootDir: path.join(os.tmpdir(), 'sync-slug-guard') },
+      );
+      expect(result.ok, `slug=${JSON.stringify(slug)}`).toBe(false);
+      expect(fetchImpl).not.toHaveBeenCalled();
+      expect(writeFile).not.toHaveBeenCalled();
+      expect(warn).toHaveBeenCalledTimes(1);
+    }
+  });
+
+  it('fails with ok:false and writes nothing on non-ENOENT read errors such as EACCES', async () => {
+    const fetchImpl = vi.fn(async (url) => {
+      if (url.endsWith('/commits/main')) {
+        return { ok: true, status: 200, json: async () => ({ sha: 'aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa' }) };
+      }
+      if (url.endsWith('/readme')) {
+        return { ok: true, status: 200, text: async () => '# Demo\n' };
+      }
+      return { ok: true, status: 200, json: async () => ({ default_branch: 'main' }) };
+    });
+    const readFile = vi.fn(async () => {
+      const err = new Error('permission denied');
+      err.code = 'EACCES';
+      throw err;
+    });
+    const writeFile = vi.fn();
+    const warn = vi.fn();
+
+    const result = await syncProject(
+      { slug: 'demo', owner: 'neobenjax', repo: 'demo' },
+      { fetchImpl, readFile, writeFile, fileExists: async () => false, warn, rootDir: path.join(os.tmpdir(), 'sync-eacces') },
+    );
+
+    expect(result.ok).toBe(false);
+    expect(result.status).toBe('failed');
+    expect(writeFile).not.toHaveBeenCalled();
+    expect(warn).toHaveBeenCalledTimes(1);
+  });
+
+  it('never leaks token value in stdout, stderr, warnings, or summary when a request fails', async () => {
+    const secretToken = 'ghs_super_secret_token_never_leak_98765';
+    const tmpDir = fs.mkdtempSync(path.join(os.tmpdir(), 'sync-token-leak-'));
+    try {
+      const srcDir = path.join(tmpDir, 'src', 'data');
+      fs.mkdirSync(srcDir, { recursive: true });
+      fs.writeFileSync(
+        path.join(srcDir, 'projects.ts'),
+        `export const TOP_PROJECTS = [{ id: 'broken', href: 'https://github.com/neobenjax/broken' }];\n`,
+        'utf8',
+      );
+
+      const fetchImpl = vi.fn(async () => ({
+        ok: false,
+        status: 401,
+        json: async () => ({ message: 'Bad credentials' }),
+      }));
+
+      const warnings = [];
+      const syncRes = await syncProject(
+        { slug: 'broken', owner: 'neobenjax', repo: 'broken' },
+        {
+          fetchImpl,
+          token: secretToken,
+          rootDir: tmpDir,
+          warn: (msg) => warnings.push(msg),
+        },
+      );
+      expect(syncRes.ok).toBe(false);
+      expect(warnings.join('\n')).not.toContain(secretToken);
+
+      const summaryPath = path.join(tmpDir, 'sync-summary.md');
+      let out = '';
+      let err = '';
+      const code = await cli(['--summary', summaryPath], {
+        rootDir: tmpDir,
+        fetchImpl,
+        stdout: (s) => { out += s; },
+        stderr: (s) => { err += s; },
+        env: { GITHUB_TOKEN: secretToken },
+      });
+
+      expect(code).toBe(1);
+      expect(out).not.toContain(secretToken);
+      expect(err).not.toContain(secretToken);
+      const summary = fs.readFileSync(summaryPath, 'utf8');
+      expect(summary).not.toContain(secretToken);
+    } finally {
+      fs.rmSync(tmpDir, { recursive: true, force: true });
+    }
+  });
+
+  it('parseArgs throws and cli exits non-zero without writing when --summary is missing a path or followed by a flag', async () => {
+    expect(() => parseArgs(['--summary', '--dry-run'])).toThrow();
+    expect(() => parseArgs(['--summary'])).toThrow();
+    expect(() => parseArgs(['--summary='])).toThrow();
+
+    const writeFile = vi.fn();
+    const fetchImpl = vi.fn();
+    let out = '';
+    let err = '';
+    const code = await cli(['--summary', '--dry-run'], {
+      rootDir: path.join(os.tmpdir(), 'sync-bad-args'),
+      fetchImpl,
+      writeFile,
+      stdout: (s) => { out += s; },
+      stderr: (s) => { err += s; },
+      env: {},
+    });
+
+    expect(code).toBe(1);
+    expect(err.length).toBeGreaterThan(0);
+    expect(out).toBe('');
+    expect(fetchImpl).not.toHaveBeenCalled();
+    expect(writeFile).not.toHaveBeenCalled();
   });
 });

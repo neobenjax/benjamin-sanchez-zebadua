@@ -108,6 +108,16 @@ export async function syncProject(
   const baseUrl = `https://api.github.com/repos/${owner}/${repo}`;
 
   try {
+    if (typeof slug !== 'string' || !/^[a-z0-9][a-z0-9-]*$/.test(slug)) {
+      throw new Error(`invalid project slug: ${String(slug)}`);
+    }
+    const projectsRoot = path.resolve(rootDir, 'content', 'projects');
+    const projectDir = path.resolve(projectsRoot, slug);
+    const rel = path.relative(projectsRoot, projectDir);
+    if (!rel || rel.startsWith('..') || path.isAbsolute(rel)) {
+      throw new Error(`project slug escapes content/projects: ${slug}`);
+    }
+
     const repoRes = await fetchImpl(baseUrl, {
       headers: buildHeaders('application/vnd.github+json', token),
       signal: AbortSignal.timeout(FETCH_TIMEOUT_MS),
@@ -142,7 +152,6 @@ export async function syncProject(
     }
     const readmeBody = await readmeRes.text();
 
-    const projectDir = path.join(rootDir, 'content', 'projects', slug);
     const readmePath = path.join(projectDir, 'README.md');
     const metaPath = path.join(projectDir, 'meta.json');
     const overridePath = path.join(projectDir, 'override.md');
@@ -224,10 +233,18 @@ export function parseArgs(argv = [], env = process.env) {
     if (arg === '--dry-run') {
       dryRun = true;
     } else if (arg === '--summary') {
-      summaryPath = argv[i + 1] ?? '';
+      const next = argv[i + 1];
+      if (!next || next.startsWith('-')) {
+        throw new Error('Usage: --summary requires a file path argument');
+      }
+      summaryPath = next;
       i += 1;
     } else if (arg.startsWith('--summary=')) {
-      summaryPath = arg.slice('--summary='.length);
+      const value = arg.slice('--summary='.length);
+      if (!value || value.startsWith('-')) {
+        throw new Error('Usage: --summary= requires a non-empty file path argument');
+      }
+      summaryPath = value;
     }
   }
 
@@ -272,10 +289,18 @@ export async function cli(
     stderr = (s) => process.stderr.write(s),
   } = {},
 ) {
-  const { dryRun, summaryPath } = parseArgs(argv, env);
+  let parsedArgs;
+  try {
+    parsedArgs = parseArgs(argv, env);
+  } catch (error) {
+    const message = error instanceof Error ? error.message : String(error);
+    stderr(`[sync-readmes] ${message}\n`);
+    return 1;
+  }
+  const { dryRun, summaryPath } = parsedArgs;
   const token = env?.GITHUB_TOKEN ?? '';
   const projectsTsPath = path.join(rootDir, 'src', 'data', 'projects.ts');
-  const tsSource = await fs.readFile(projectsTsPath, 'utf8');
+  const tsSource = await readFile(projectsTsPath);
   const repos = parseProjectRepos(tsSource);
 
   if (repos.length === 0) {
