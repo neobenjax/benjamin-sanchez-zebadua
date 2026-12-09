@@ -2,7 +2,7 @@
 **Feature Branch**: `feat/012-about`
 **Milestone**: M3
 **Created**: 2026-12-04
-**Status**: Draft (foundations PR)
+**Status**: Built in SIDE-56 (copy waits for Benjamin's approval, SC-001)
 **Input**: About Me page (placeholder today).
 
 ## User Scenarios & Testing *(mandatory)*
@@ -11,7 +11,7 @@
 
 As a visitor (peer engineer, recruiter, collaborator), I want to know Benjamin a bit beyond work, so that the person behind the work is clear.
 
-Short plain-voice bio, Mexico to Canada, how he works, hobbies (snowboard, cycling, kayak, FPV) with generated illustrations (Antigravity only).
+Short plain-voice bio, Mexico to Canada, how he works, hobbies (snowboard, cycling, kayak, FPV, pets, games) with generated illustrations (Antigravity only).
 
 **Independent Test**: Copy lint; axe; pixel-gate about route.
 
@@ -23,17 +23,22 @@ Short plain-voice bio, Mexico to Canada, how he works, hobbies (snowboard, cycli
 
 ### Edge Cases
 
-- No illustrations yet: typographic layout with no placeholders.
+- No illustrations yet: typographic layout with no placeholders in production. Labelled draft blocks (hidden when `VERCEL_ENV` is `production`) stand in for the copy and the art Benjamin has not supplied (D-057).
+- Production shows only facts already in the repo (Ottawa and "From Mexico to Canada", post 003, the role and headline lines, the six hobbies). Everything else is a draft block with a question for Benjamin (Q-D1 and Q-D3 still pending). The page stays `noindex` until the PR that lands his final copy (Q-D5).
+- Illustrations (Q-D4): a new set of six in the art direction of the front page plates, each approved by Benjamin one by one. Until then the slot is a hidden draft and no image is committed.
+- The page quotes no external person. If it ever does, the nickname rule applies (D-054).
 
 ## Requirements *(mandatory)*
 
 ### Functional Requirements
 
 - **FR-001**: Short plain-voice bio (Mexico to Canada, how he works).
-- **FR-002**: Hobbies (snowboard, cycling, kayak, FPV) illustrated with images generated through Antigravity only (no API keys), one consistent art direction.
+- **FR-002**: Six hobbies (snowboard, cycling, kayak, FPV, pets, games; Benjamin, Q-D3, 2026-12-08), one illustration each, illustrated with images generated through Antigravity only (no API keys), one consistent art direction.
 - **FR-002a**: The hobbies list is Benjamin-sourced (he supplies or confirms it); the About page itself is site-native. See `docs/content/sources.md`.
 - **FR-003**: No stylised likeness of Benjamin unless he provides reference photos (default: gear/abstract art).
-- **FR-004**: Copy passes voice lint.
+- **FR-004**: Copy passes voice lint. `src/lib/voiceLint.ts` holds the banned words from `docs/design/voice-and-tone.md` (a test fails if the lists differ) and runs over the rendered page text in every environment, drafts included.
+- **FR-005**: Every image has non-empty alt text. The photo is post 003's cover with the alt text "Benjamin seated in a classroom, resting an arm on the back of a chair." (the same file and alt as the post, checked by a test).
+- **FR-006**: Unconfirmed copy and art are draft blocks (`data-draft`, class `v2-draft`) that are absent from production HTML (same rule as the project why lines).
 
 ### Constitution checks
 
