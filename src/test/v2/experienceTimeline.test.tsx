@@ -182,6 +182,21 @@ languages:
     const results = await axe(container);
     expect(results).toHaveNoViolations();
   });
+
+  it('renders open-source role meta as "Open source" and never contains "unpaid"', () => {
+    const data = parseExperience(readFixture('valid-a.yaml'), 'valid-a.yaml');
+    const view = buildTimeline(data, { NODE_ENV: 'production' } as NodeJS.ProcessEnv);
+    const openSourceRole = view.roles.find((r) => r.nature === 'open-source');
+    expect(openSourceRole).toBeDefined();
+    expect(openSourceRole?.natureLabel).toBe('Open source');
+    expect(openSourceRole?.natureLabel).not.toMatch(/unpaid/i);
+
+    render(<ExperienceTimeline roles={view.roles} languages={view.languages} />);
+    const roleLi = screen.getByTestId(`xp-role-${openSourceRole!.id}`);
+    const meta = roleLi.querySelector('.v2-xp-meta') as HTMLElement;
+    expect(meta.textContent).toContain('Open source');
+    expect(meta.textContent).not.toMatch(/unpaid/i);
+  });
 });
 
 describe('ExperiencePage', () => {

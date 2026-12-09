@@ -142,7 +142,7 @@ export function formatActingDates(acting: ExperienceActing): string {
 }
 
 function getNatureLabel(nature: ExperienceRole['nature']): string | undefined {
-  if (nature === 'open-source') return 'Open source, unpaid';
+  if (nature === 'open-source') return 'Open source';
   if (nature === 'education') return 'Education';
   return undefined;
 }

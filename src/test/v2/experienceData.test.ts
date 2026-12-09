@@ -19,6 +19,7 @@ describe('Real content/experience/experience.yaml', () => {
     const raw = fs.readFileSync(DATA_PATH, 'utf8');
 
     expect(raw).not.toMatch(/product\s+manager/i);
+    expect(raw).not.toMatch(/unpaid/i);
     expect(raw).not.toContain(String.fromCharCode(0x2014));
     expect(raw).not.toContain(String.fromCharCode(0x2013));
     expect(raw).not.toMatch(BANNED_WORDS);
@@ -38,8 +39,9 @@ describe('Real content/experience/experience.yaml', () => {
       (r) => /candata|canadian open data/i.test(r.company) || /candata|canadian-open-data/i.test(r.id),
     );
     if (candata) {
-      expect(candata.title).toBe('Project Lead & Solutions Architect (open-source)');
+      expect(candata.title).toBe('Project Lead & Solutions Architect');
       expect(candata.nature).toBe('open-source');
+      expect(candata.start).toBe('2026-10');
       expect(candata.end).toBe('present');
     }
   });
@@ -81,6 +83,24 @@ describe('Real content/experience/experience.yaml', () => {
     }
     for (const role of prodView.roles) {
       expect(parsed.roles.find((r) => r.id === role.id)?.confirm).not.toBe(false);
+    }
+  });
+
+  it('docs/decision-log.md (D-056 row), docs/content/open-questions.md, and specs/011-experience-timeline/* contain no "unpaid"', () => {
+    const decisionLog = fs.readFileSync(path.join(process.cwd(), 'docs/decision-log.md'), 'utf8');
+    const d056Row = decisionLog.split('\n').find((line) => line.startsWith('| D-056 |'));
+    expect(d056Row).toBeDefined();
+    expect(d056Row).not.toMatch(/unpaid/i);
+
+    const openQuestions = fs.readFileSync(path.join(process.cwd(), 'docs/content/open-questions.md'), 'utf8');
+    expect(openQuestions).not.toMatch(/unpaid/i);
+
+    const specDir = path.join(process.cwd(), 'specs/011-experience-timeline');
+    for (const entry of fs.readdirSync(specDir, { withFileTypes: true })) {
+      if (entry.isFile()) {
+        const content = fs.readFileSync(path.join(specDir, entry.name), 'utf8');
+        expect(content, `${entry.name} must not contain "unpaid"`).not.toMatch(/unpaid/i);
+      }
     }
   });
 });

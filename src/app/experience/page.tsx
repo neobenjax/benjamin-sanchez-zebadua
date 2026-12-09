@@ -8,6 +8,8 @@ export const metadata: Metadata = {
   title: 'Experience | Benjamin Sanchez Zebadua',
   description: 'Roles, newest first, with one result each.',
   alternates: { canonical: '/experience' },
+  // noindex is removed only in the later content PR that lands Benjamin's confirmed data (Q-D7).
+  robots: { index: false, follow: true },
   openGraph: {
     url: '/experience',
     title: 'Experience | Benjamin Sanchez Zebadua',

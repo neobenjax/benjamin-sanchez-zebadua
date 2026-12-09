@@ -181,7 +181,7 @@ roles:
       makeRole({
         id: 'canadian-open-data',
         company: 'Canadian Open Data Agentic Platform (CanData-MCP)',
-        title: 'Project Lead & Solutions Architect (open-source)',
+        title: 'Project Lead & Solutions Architect',
         nature: 'open-source',
         start: undefined,
         end: 'present',

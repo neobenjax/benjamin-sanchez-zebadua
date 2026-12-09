@@ -20,7 +20,7 @@ Test-first (us-019-ac1, us-019-ac2, us-019-ac3). Every `test` task is written be
 - `src/app/experience/page.tsx` and `src/app/experience/experience.css`: replace the M1 placeholder with the timeline page, metadata, and token-only CSS with progressive-enhancement Story Mode rail.
 - `content/experience/experience.yaml`: draft data only (CanData-MCP, BBVA, Lambton College PG, all `confirm: false`, so production shows the empty state) until Benjamin's confirmed experience replaces the file.
 - `pixel-gate/pixel-gate.config.json`: add report-only `experience` route (`/experience?pg=1`, `blocking: false`, `maxDiff: 0.5`), no reference images.
-- `docs/decision-log.md` (D-056), `docs/content/open-questions.md` (Q-D0 to Q-D6), `docs/content/sources.md`.
+- `docs/decision-log.md` (D-056), `docs/content/open-questions.md` (Q-D0 to Q-D7), `docs/content/sources.md`.
 - Tests: `src/test/v2/experienceSchema.test.ts`, `src/test/v2/experienceRules.test.ts`, `src/test/v2/experienceLoad.test.ts`, `src/test/v2/experienceTimeline.test.tsx`, `src/test/v2/experienceData.test.ts`, `src/test/v2/pages.test.tsx`, `e2e/experience.spec.ts`, `scripts/pixel-gate/config.test.mjs`.
 
 ## Verification

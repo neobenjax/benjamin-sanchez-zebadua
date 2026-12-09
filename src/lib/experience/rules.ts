@@ -155,10 +155,10 @@ export function validateExperienceRules(data: ExperienceFile): RuleProblem[] {
 
     // R3: CanData exact title, nature, and end
     if (CANDATA_RE.test(role.company) || CANDATA_RE.test(role.id)) {
-      if (role.title !== 'Project Lead & Solutions Architect (open-source)') {
+      if (role.title !== 'Project Lead & Solutions Architect') {
         problems.push({
           path: `${prefix}.title`,
-          message: 'CanData title must be exactly "Project Lead & Solutions Architect (open-source)".',
+          message: 'CanData title must be exactly "Project Lead & Solutions Architect".',
         });
       }
       if (role.nature !== 'open-source') {

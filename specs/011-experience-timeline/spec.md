@@ -35,7 +35,7 @@ content/experience/experience.yaml (Jobber-owned, replaceable) validated by Zod.
 
 - **FR-001**: `content/experience/experience.yaml` MUST be the only source, validated by a Zod schema, and replaceable as a whole file (Jobber's v1 will be refreshed).
 - **FR-002**: Validation MUST enforce Jobber's hard rules: exact titles (BBVA: Official title: Senior Software Developer (Oct 2019 – Oct 2024); acting Jr Tech Lead (~Mar 2020 – Feb 2022) and acting Tech Lead (May 2023 – Oct 2024); never retitled. Source: Jobber's master data), 'Product Owner' never 'Product Manager', no unconfirmed numbers (items flagged `confirm: false` are excluded from production), AI tools named only as Google Gemini and GitHub Copilot, French as Introductory.
-- **FR-003**: CanData entry MUST use the locked title 'Project Lead & Solutions Architect (open-source)', be shown as unpaid open-source and in progress, and follow Atlas's rules.
+- **FR-003**: CanData entry MUST use the locked title 'Project Lead & Solutions Architect', be shown as open-source and in progress, and follow Atlas's rules.
 - **FR-004**: Each role MUST scan in 7 seconds: title, company, dates, one result; details on demand (disclosure).
 - **FR-005**: Story Mode scroll rail is a progressive enhancement (CSS scroll-driven), static under reduced motion.
 

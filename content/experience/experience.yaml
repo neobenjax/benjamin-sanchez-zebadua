@@ -6,8 +6,9 @@
 version: 1
 roles:
   - id: canadian-open-data
-    title: "Project Lead & Solutions Architect (open-source)"
+    title: "Project Lead & Solutions Architect"
     company: "Canadian Open Data Agentic Platform (CanData-MCP)"
+    start: "2026-10"
     end: "present"
     nature: open-source
     confirm: false

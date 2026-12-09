@@ -134,7 +134,7 @@ describe('v2 route pages (D-038)', () => {
     const cases = [
       { route: '/projects', meta: projectsMeta, stub: false },
       { route: '/articles', meta: articlesMeta, stub: false },
-      { route: '/experience', meta: experienceMeta, stub: false },
+      { route: '/experience', meta: experienceMeta, stub: true },
       { route: '/about', meta: aboutMeta, stub: true },
     ] as const;
 
