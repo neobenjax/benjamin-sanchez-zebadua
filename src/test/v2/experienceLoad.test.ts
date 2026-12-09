@@ -66,12 +66,12 @@ roles:
 `;
     let caught: unknown;
     try {
-      parseExperience(aliasYaml, 'content/experience/alias.yaml');
+      parseExperience(aliasYaml, 'content/experience/fixture.yaml');
     } catch (err) {
       caught = err;
     }
     expect(caught).toBeInstanceOf(ExperienceValidationError);
-    expect((caught as Error).message).toContain('content/experience/alias.yaml');
+    expect((caught as Error).message).toContain('content/experience/fixture.yaml');
     expect((caught as Error).message).toMatch(/alias/i);
   });
 

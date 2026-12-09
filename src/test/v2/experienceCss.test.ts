@@ -98,7 +98,7 @@ describe('experience.css contract', () => {
         expect(headers, `Rule "${match[1].trim()}" must be inside prefers-reduced-motion: no-preference`).toMatch(
           /prefers-reduced-motion\s*:\s*no-preference/i,
         );
-        if (match[1].includes('.v2-xp-item') && hasNonNoneAnim) {
+        if (hasNonNoneAnim) {
           const animMatch = /animation\s*:\s*([^;]+)/i.exec(body);
           expect(animMatch?.[1] ?? '').toMatch(/\blinear\b/i);
         }
