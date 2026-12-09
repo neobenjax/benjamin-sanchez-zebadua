@@ -2,7 +2,7 @@
 **Feature Branch**: `feat/014-github-profile-readme`
 **Milestone**: M4
 **Created**: 2026-12-04
-**Status**: Draft (foundations PR)
+**Status**: Generator and dry-run workflow built (SIDE-61); publishing to the profile repo is not built
 **Input**: 'GitHub lets you personalize your homepage by syncing a repo ... inspiration samiromer2.' Creating neobenjax/neobenjax approved (t5u), scheduled for M4.
 
 ## User Scenarios & Testing *(mandatory)*
@@ -46,6 +46,7 @@ Create public neobenjax/neobenjax (approved). An Action renders README.md from p
 
 ## Assumptions
 
+- SIDE-61 builds only the generator, its snapshot test and a manual dry-run workflow. Creating neobenjax/neobenjax and opening a PR there waits for Benjamin (Q-P3, Q-09).
 - None beyond the constitution.
 
 ## Next Spec Kit steps
