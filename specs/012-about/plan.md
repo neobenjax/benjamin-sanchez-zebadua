@@ -10,7 +10,7 @@
 - Copy and data are in `src/data/about.ts`. Production copy uses only facts already in the repo, and most of it is imported (the role and the headline and support lines from `src/data/site.ts`, the post 003 title from the article itself). Nothing about Benjamin's life is added without his confirmation (`docs/content/sources.md`).
 - Anything unconfirmed is an entry in `ABOUT_DRAFTS`: a labelled slot plus the question for Benjamin. `showAboutDrafts()` hides them when `VERCEL_ENV` is `production`, like `visibleWhy` does for project why lines (D-050). The pixel-gate and e2e builds do not set `VERCEL_ENV=production`, so they see the drafts.
 - The photo is post 003's cover through a `<picture>` with the `.webp` twin, the same pattern as article pages, with the exact alt text Benjamin chose (Q-B1). A test compares it with the post's front matter.
-- No illustration is shown. Benjamin chose a new set of six in the front page art direction, approved one by one (Q-D4). Drafts live outside the repo until then.
+- All six approved hobby illustrations are committed as WebP files under `public/art/about-<id>.webp` (plus a 640 px size) and rendered on `/about` (D-059, approved by Benjamin on Dec 8-9, 2026), while unconfirmed copy stays in hidden drafts.
 - `src/lib/voiceLint.ts` is the copy lint (FR-004). A test keeps its banned list identical to `docs/design/voice-and-tone.md`.
 
 ## Files

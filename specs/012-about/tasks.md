@@ -9,4 +9,4 @@ Order: every `test` task before the `impl` task it covers. `[decide]` items need
 - [x] **T1205** [impl] `src/lib/voiceLint.ts`, `src/data/about.ts`, `src/app/about/page.tsx`, `src/app/about/about.css`.
 - [x] **T1206** [impl] report-only pixel-gate route `about` (`blocking: false`, `maxDiff: 0.5`). No reference image is committed, same as the other non-home routes.
 - [ ] **T1207** [decide] Q-D2, Q-D4 and Q-D5 answered 2026-12-08 (how I work reuses the home lines, six new illustrations approved one by one, noindex until the final-copy PR). Q-D1 (extra move text) and Q-D3 (one line per hobby) are still pending.
-- [ ] **T1208** [later] The six hobby illustrations: drafts made with Antigravity outside the repo, committed only after Benjamin approves each one (Q-D4).
+- [x] **T1208** [later] The six hobby illustrations: approved by Benjamin on Dec 8-9, 2026 (Q-D4, D-059) and committed as WebP files under `public/art/about-<id>.webp`.

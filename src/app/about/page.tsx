@@ -102,11 +102,24 @@ export default function AboutPage() {
           </h2>
           <ul aria-label="Hobbies" className="v2-about-hobbies">
             {ABOUT_HOBBIES.map((hobby) => (
-              <li key={hobby.id}>{hobby.label}</li>
+              <li key={hobby.id}>
+                <figure>
+                  <img
+                    src={hobby.src}
+                    srcSet={hobby.srcSet}
+                    sizes="(min-width: 64rem) 20rem, (min-width: 40rem) 45vw, 100vw"
+                    alt={hobby.alt}
+                    width={hobby.width}
+                    height={hobby.height}
+                    loading="lazy"
+                    decoding="async"
+                  />
+                  <figcaption>{hobby.label}</figcaption>
+                </figure>
+              </li>
             ))}
           </ul>
           <AboutDrafts section="hobbies" visible={draftsVisible} />
-          <AboutDrafts section="illustrations" visible={draftsVisible} />
         </section>
       </main>
       <SiteFooter />
