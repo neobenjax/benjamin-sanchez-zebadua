@@ -26,6 +26,7 @@
     "lint:docs": "node scripts/check-doc-links.mjs",
     "teaser:draft": "node scripts/linkedin-teaser.mjs",
     "profile:readme": "node --experimental-strip-types scripts/profile/render-readme.mjs",
+    "sync:github": "node scripts/projects/sync-readmes.mjs",
     "sync:readmes": "node scripts/projects/sync-readmes.mjs"
   },
   "lint-staged": {
