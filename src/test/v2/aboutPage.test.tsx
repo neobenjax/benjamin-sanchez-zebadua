@@ -12,6 +12,7 @@ import {
   ABOUT_PHOTO,
   showAboutDrafts,
 } from '@/data/about';
+import { SITE } from '@/data/site';
 import { articleHref, getArticle } from '@/lib/articles';
 import { lintVoice } from '@/lib/voiceLint';
 
@@ -101,7 +102,7 @@ describe('/about page (SIDE 56, us-020-ac1)', () => {
     }
   });
 
-  it('covers Mexico to Canada, how I work and the four hobbies (FR-001, FR-002)', () => {
+  it('covers Mexico to Canada, how I work and the six hobbies (FR-001, FR-002, Q-D3)', () => {
     renderAbout('production');
     for (const name of [/from mexico to canada/i, /how i work/i, /off the clock/i]) {
       expect(screen.getByRole('heading', { level: 2, name })).toBeInTheDocument();
@@ -112,8 +113,17 @@ describe('/about page (SIDE 56, us-020-ac1)', () => {
       'Cycling',
       'Kayaking',
       'FPV drones',
+      'Pets',
+      'Games',
     ]);
-    expect(ABOUT_HOBBIES.map((h) => h.label)).toEqual(['Snowboarding', 'Cycling', 'Kayaking', 'FPV drones']);
+    expect(ABOUT_HOBBIES.map((h) => h.label)).toEqual([
+      'Snowboarding',
+      'Cycling',
+      'Kayaking',
+      'FPV drones',
+      'Pets',
+      'Games',
+    ]);
   });
 
   it('links to post 003 by its real title and path, and quotes no external person (D-054)', () => {
@@ -152,9 +162,17 @@ describe('/about page (SIDE 56, us-020-ac1)', () => {
     }
   });
 
-  it('has a draft slot for the bio, how I work, each hobby line and the illustrations, each with a question for Benjamin', () => {
+  it('shows the home headline lines under "How I work" in production (Q-D2), with no draft slot for that section', () => {
+    const { container } = renderAbout('production');
+    const section = container.querySelector('section[aria-labelledby="about-work"]') as HTMLElement;
+    expect(section.textContent).toContain(SITE.headline);
+    expect(section.textContent).toContain(SITE.support);
+    expect(ABOUT_DRAFTS.some((d) => (d.section as string) === 'work')).toBe(false);
+  });
+
+  it('has a draft slot for the extra move text, each hobby line and the illustrations, each with a question for Benjamin', () => {
     const sections = new Set(ABOUT_DRAFTS.map((d) => d.section));
-    for (const s of ['path', 'work', 'hobbies', 'illustrations']) expect(sections.has(s as never), s).toBe(true);
+    for (const s of ['path', 'hobbies', 'illustrations']) expect(sections.has(s as never), s).toBe(true);
     for (const d of ABOUT_DRAFTS) {
       expect(d.text.trim(), d.id).not.toBe('');
       expect(d.question.trim().endsWith('?'), d.id).toBe(true);
@@ -165,5 +183,11 @@ describe('/about page (SIDE 56, us-020-ac1)', () => {
   it.each(['production', 'preview'] as const)('has no axe violations (VERCEL_ENV=%s)', async (env) => {
     const { container } = renderAbout(env);
     expect(await axe(container)).toHaveNoViolations();
+  });
+});
+
+describe('/about indexing (Q-D5)', () => {
+  it('stays noindex in this story: it switches to indexed in the PR that lands the final copy', () => {
+    expect(metadata.robots).toMatchObject({ index: false });
   });
 });
