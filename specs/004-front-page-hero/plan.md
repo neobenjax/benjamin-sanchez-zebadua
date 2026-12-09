@@ -12,7 +12,7 @@ Test-first. Each task marked `test` is written and seen failing before its `impl
 
 ## Files
 
-- `src/data/site.ts` (copy + `cv: null` with TODO SIDE-57) and `src/components/v2/Hero.tsx` with the `mood-code` plate.
+- `src/data/site.ts` (copy + `cv: { href, status }`, SIDE-57), `src/lib/cv.ts` (`resolveCvLink`) and `src/components/v2/Hero.tsx` with the `mood-code` plate.
 
 ## Verification
 
