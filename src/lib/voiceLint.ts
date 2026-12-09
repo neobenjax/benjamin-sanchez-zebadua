@@ -53,7 +53,7 @@ const BANNED_WORD_PATTERNS: ReadonlyArray<{ word: string; pattern: RegExp }> = B
   },
 );
 
-const PRODUCT_MANAGER_PATTERN = /\bProduct Manager\b/;
+const PRODUCT_MANAGER_PATTERN = /\bProduct\s+Manager\b/i;
 
 export function lintVoice(text: string): string[] {
   const findings: string[] = [];
