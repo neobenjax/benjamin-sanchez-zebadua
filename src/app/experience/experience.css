@@ -73,18 +73,23 @@
 }
 
 .v2-xp-more summary {
-  display: inline-flex;
-  align-items: center;
+  display: list-item;
+  list-style-position: inside;
   min-height: 2.75rem;
-  padding-block: var(--space-2);
+  padding-block: var(--space-3);
   font-size: 0.9375rem;
   font-weight: 600;
   color: var(--accent-text);
   cursor: pointer;
+  overflow-wrap: anywhere;
   text-decoration: underline;
   text-decoration-color: var(--border-strong);
   text-underline-offset: 0.25em;
   transition: text-decoration-color var(--dur-2) var(--ease-out);
+}
+
+.v2-xp-more summary::marker {
+  color: var(--accent-text);
 }
 
 .v2-xp-more summary:hover {
@@ -100,6 +105,7 @@
   gap: var(--space-3);
   font-size: 0.9375rem;
   color: var(--ink-muted);
+  overflow-wrap: anywhere;
 }
 
 .v2-xp-summary,
@@ -129,7 +135,7 @@
   border-top: 1px solid var(--border);
   font-size: 0.9375rem;
   color: var(--ink-muted);
-  max-width: var(--measure);
+  overflow-wrap: anywhere;
 }
 
 .v2-xp-empty {
@@ -139,8 +145,8 @@
 }
 
 /* Story Mode progressive enhancement: static and fully visible by default */
-@supports (animation-timeline: scroll()) {
-  @media (prefers-reduced-motion: no-preference) {
+@media screen and (prefers-reduced-motion: no-preference) {
+  @supports (animation-timeline: scroll()) {
     .v2-xp::before {
       content: '';
       position: absolute;
@@ -156,12 +162,10 @@
       pointer-events: none;
     }
   }
-}
 
-@supports (animation-timeline: view()) {
-  @media (prefers-reduced-motion: no-preference) {
+  @supports (animation-timeline: view()) {
     .v2-xp-item {
-      animation: v2-xp-rise var(--dur-3) var(--ease-out) both;
+      animation: v2-xp-rise linear both;
       animation-timeline: view();
       animation-range: entry 0% entry 85%;
     }
@@ -192,5 +196,14 @@
   }
   .v2-xp-more summary {
     transition: none;
+  }
+}
+
+@media print {
+  .v2-xp::before,
+  .v2-xp-item {
+    animation: none;
+    opacity: 1;
+    transform: none;
   }
 }

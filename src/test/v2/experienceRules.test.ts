@@ -33,11 +33,14 @@ function makeRole(overrides: Partial<ExperienceRole> = {}): ExperienceRole {
   };
 }
 
-function makeFile(roles: ExperienceRole[], languages?: { name: string; level: string }[]): ExperienceFile {
+function makeFile(
+  roles: ExperienceRole[],
+  languages?: { name: string; level: string; confirm?: boolean }[],
+): ExperienceFile {
   return {
     version: 1,
     roles,
-    ...(languages ? { languages } : {}),
+    ...(languages ? { languages: languages.map((l) => ({ confirm: true, ...l })) } : {}),
   };
 }
 
@@ -142,7 +145,24 @@ roles:
     expect(validateExperienceRules(passing)).toEqual([]);
 
     const badTitleYaml = fs.readFileSync(path.join(FIXTURES_DIR, 'invalid-bbva-title.yaml'), 'utf8');
-    expect(() => parseExperience(badTitleYaml, 'invalid-bbva-title.yaml')).toThrow(ExperienceValidationError);
+    let bbvaCaught: unknown;
+    try {
+      parseExperience(badTitleYaml, 'invalid-bbva-title.yaml');
+    } catch (err) {
+      bbvaCaught = err;
+    }
+    expect(bbvaCaught).toBeInstanceOf(ExperienceValidationError);
+    expect((bbvaCaught as Error).message).toMatch(/roles\[0\]\.title:.*Senior Software Developer/);
+
+    const badTitleById = makeFile([
+      makeRole({
+        id: 'bbva',
+        company: 'Banco Bilbao Vizcaya Argentaria',
+        title: 'Tech Lead',
+      }),
+    ]);
+    const idProblems = validateExperienceRules(badTitleById);
+    expect(idProblems.some((p) => p.path === 'roles[0].title')).toBe(true);
 
     const badActing = makeFile([
       makeRole({

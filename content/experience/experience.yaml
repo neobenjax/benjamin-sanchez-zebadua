@@ -2,7 +2,7 @@
 # DRAFT: every role below has `confirm: false`, so none of it is shown on a production build, a preview or `next start`.
 # It is only visible in `next dev`, flagged "Not confirmed yet". The facts come from rules already in the repo
 # (docs/content/sources.md, spec 011 FR-002/FR-003, src/data/profile.ts). Benjamin has not confirmed the final
-# experience yet (open questions Q-D1 to Q-D6). Replace this file with his confirmed data, then set `confirm: true`.
+# experience yet (open questions Q-D0 to Q-D6). Replace this file with his confirmed data, then set `confirm: true`.
 version: 1
 roles:
   - id: canadian-open-data

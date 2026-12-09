@@ -136,7 +136,7 @@ export function validateExperienceRules(data: ExperienceFile): RuleProblem[] {
     });
 
     // R2: BBVA exact title and acting titles
-    if (BBVA_RE.test(role.company)) {
+    if (BBVA_RE.test(role.company) || BBVA_RE.test(role.id)) {
       if (role.title !== 'Senior Software Developer') {
         problems.push({
           path: `${prefix}.title`,

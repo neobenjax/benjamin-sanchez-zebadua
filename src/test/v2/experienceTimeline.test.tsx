@@ -14,10 +14,10 @@
  *        nature: 'employment' | 'open-source' | 'education';
  *        natureLabel?: string;
  *        confirmed: boolean;
- *        leadResult?: { text: string; metric?: string; source?: string; confirmed: boolean };
+ *        leadResult?: { text: string; confirmed: boolean };
  *        summary?: string;
  *        acting: { label: string; dateRange: string }[];
- *        remainingAchievements: { text: string; metric?: string; source?: string; confirmed: boolean }[];
+ *        remainingAchievements: { text: string; confirmed: boolean }[];
  *        skills: string[];
  *        links: { label: string; href: string }[];
  *        hasDetails: boolean;
@@ -129,12 +129,26 @@ describe('ExperienceTimeline component', () => {
     expect(container.querySelector('details')).toBeNull();
   });
 
-  it('shows "Not confirmed yet" flag only when unconfirmed items are passed (development mode)', () => {
+  it('shows "Not confirmed yet" flag with a separator only on unconfirmed items (development mode)', () => {
     const data = parseExperience(readFixture('mixed-confirm.yaml'), 'mixed-confirm.yaml');
     const devView = buildTimeline(data, { NODE_ENV: 'development' } as NodeJS.ProcessEnv);
 
-    const { container } = render(<ExperienceTimeline roles={devView.roles} languages={devView.languages} />);
-    expect(container.textContent ?? '').toContain('Not confirmed yet');
+    render(<ExperienceTimeline roles={devView.roles} languages={devView.languages} />);
+
+    const confirmedLi = screen.getByTestId('xp-role-confirmed-role');
+    const confirmedMeta = confirmedLi.querySelector('.v2-xp-meta') as HTMLElement;
+    expect(within(confirmedMeta).queryByText('Not confirmed yet')).toBeNull();
+    const confirmedLead = confirmedLi.querySelector('.v2-xp-result') as HTMLElement;
+    expect(within(confirmedLead).queryByText('Not confirmed yet')).toBeNull();
+    const confirmedDetailsAch = confirmedLi.querySelector('.v2-xp-achievements') as HTMLElement;
+    expect(within(confirmedDetailsAch).getByText('Not confirmed yet')).toBeInTheDocument();
+
+    const unconfirmedLi = screen.getByTestId('xp-role-unconfirmed-role');
+    const unconfirmedMeta = unconfirmedLi.querySelector('.v2-xp-meta') as HTMLElement;
+    expect(within(unconfirmedMeta).getByText('Not confirmed yet')).toBeInTheDocument();
+    expect(unconfirmedMeta.textContent).toContain(' / Not confirmed yet');
+    const unconfirmedDetailsAch = unconfirmedLi.querySelector('.v2-xp-achievements') as HTMLElement;
+    expect(within(unconfirmedDetailsAch).getByText('Not confirmed yet')).toBeInTheDocument();
   });
 
   it('renders plain empty state sentence when roles list is empty and passes axe', async () => {

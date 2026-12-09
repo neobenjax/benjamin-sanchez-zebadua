@@ -50,6 +50,46 @@ describe('experienceLoad', () => {
     expect((caught as Error).message).toContain('content/experience/broken.yaml');
   });
 
+  it('rejects YAML aliases with a readable ExperienceValidationError', () => {
+    const aliasYaml = `version: 1
+roles:
+  - id: role-one
+    title: &t "Developer"
+    company: "Acme"
+    end: "2024-01"
+    nature: employment
+  - id: role-two
+    title: *t
+    company: "Beta"
+    end: "2024-02"
+    nature: employment
+`;
+    let caught: unknown;
+    try {
+      parseExperience(aliasYaml, 'content/experience/alias.yaml');
+    } catch (err) {
+      caught = err;
+    }
+    expect(caught).toBeInstanceOf(ExperienceValidationError);
+    expect((caught as Error).message).toContain('content/experience/alias.yaml');
+  });
+
+  it('loadExperience throws ExperienceValidationError without the machine path when the file cannot be read', () => {
+    const missingPath = path.join(FIXTURES_DIR, 'does-not-exist-12345.yaml');
+    let caught: unknown;
+    try {
+      loadExperience({ filePath: missingPath, fileLabel: 'content/experience/missing.yaml' });
+    } catch (err) {
+      caught = err;
+    }
+    expect(caught).toBeInstanceOf(ExperienceValidationError);
+    const msg = (caught as Error).message;
+    expect(msg).toBe(
+      'content/experience/missing.yaml could not be read. Check that the file exists.\nFix the file and build again.',
+    );
+    expect(msg).not.toContain(missingPath);
+  });
+
   it('loadExperience loads a fixture file from disk when filePath is given', () => {
     const data = loadExperience({
       filePath: path.join(FIXTURES_DIR, 'valid-a.yaml'),
@@ -135,6 +175,32 @@ describe('experienceLoad', () => {
     expect(stealth?.confirmed).toBe(false);
     const confirmedRole = devView.roles.find((r) => r.id === 'confirmed-role');
     expect(confirmedRole?.remainingAchievements.some((a) => !a.confirmed)).toBe(true);
+    expect('source' in (prodView.roles[0].leadResult ?? {})).toBe(false);
+    expect('metric' in (prodView.roles[0].leadResult ?? {})).toBe(false);
+    expect('source' in (confirmedRole?.remainingAchievements[0] ?? {})).toBe(false);
+    expect('metric' in (confirmedRole?.remainingAchievements[0] ?? {})).toBe(false);
+  });
+
+  it('hides confirm:false languages in production and shows them in development', () => {
+    const yaml = `version: 1
+roles: []
+languages:
+  - name: French
+    level: Introductory
+    confirm: false
+`;
+    const data = parseExperience(yaml, 'lang-draft.yaml');
+    const prodView = buildTimeline(data, { NODE_ENV: 'production' } as NodeJS.ProcessEnv);
+    expect(prodView.roles).toHaveLength(0);
+    expect(prodView.languages).toHaveLength(0);
+    const { container } = render(
+      React.createElement(ExperienceTimeline, { roles: prodView.roles, languages: prodView.languages }),
+    );
+    expect(container.querySelector('.v2-xp-languages')).toBeNull();
+
+    const devView = buildTimeline(data, { NODE_ENV: 'development' } as NodeJS.ProcessEnv);
+    expect(devView.languages).toHaveLength(1);
+    expect(devView.languages[0].name).toBe('French');
   });
 
   it('us-019-ac1: loads valid-a.yaml then valid-b.yaml through the same loader and ExperienceTimeline with no code change', () => {

@@ -38,14 +38,14 @@ export default function ExperienceTimeline({ roles, languages = [] }: Experience
                     <span>{role.natureLabel}</span>
                   </>
                 )}
-                {!role.confirmed && <span className="v2-draft">Not confirmed yet</span>}
+                {!role.confirmed && (
+                  <>
+                    <span aria-hidden="true"> / </span>
+                    <span className="v2-draft">Not confirmed yet</span>
+                  </>
+                )}
               </p>
-              {role.leadResult && (
-                <p className="v2-xp-result">
-                  {role.leadResult.text}
-                  {!role.leadResult.confirmed && <span className="v2-draft"> Not confirmed yet</span>}
-                </p>
-              )}
+              {role.leadResult && <p className="v2-xp-result">{role.leadResult.text}</p>}
               {role.hasDetails && (
                 <details className="v2-xp-more">
                   <summary>

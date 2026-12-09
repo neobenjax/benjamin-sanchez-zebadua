@@ -14,8 +14,6 @@ const MONTHS = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', '
 
 export interface TimelineAchievementView {
   text: string;
-  metric?: string;
-  source?: string;
   confirmed: boolean;
 }
 
@@ -66,7 +64,7 @@ function formatYearMonth(ym: string): string {
 export function parseExperience(yamlText: string, fileLabel = 'content/experience/experience.yaml'): ExperienceFile {
   let raw: unknown;
   try {
-    raw = parseYaml(yamlText);
+    raw = parseYaml(yamlText, { maxAliasCount: 0 });
   } catch (err) {
     const detail = err instanceof Error ? err.message : String(err);
     throw new ExperienceValidationError(`${fileLabel} is not valid YAML: ${detail}\nFix the file and build again.`);
@@ -94,7 +92,14 @@ export function parseExperience(yamlText: string, fileLabel = 'content/experienc
 export function loadExperience(opts?: { filePath?: string; fileLabel?: string }): ExperienceFile {
   const filePath = opts?.filePath ?? path.join(process.cwd(), 'content/experience/experience.yaml');
   const fileLabel = opts?.fileLabel ?? 'content/experience/experience.yaml';
-  const yamlText = fs.readFileSync(filePath, 'utf8');
+  let yamlText: string;
+  try {
+    yamlText = fs.readFileSync(filePath, 'utf8');
+  } catch {
+    throw new ExperienceValidationError(
+      `${fileLabel} could not be read. Check that the file exists.\nFix the file and build again.`,
+    );
+  }
   return parseExperience(yamlText, fileLabel);
 }
 
@@ -152,8 +157,6 @@ export function buildTimeline(data: ExperienceFile, env: NodeJS.ProcessEnv = pro
       includeUnconfirmed ? role.achievements : role.achievements.filter((a) => a.confirm)
     ).map((a) => ({
       text: a.text,
-      ...(a.metric !== undefined ? { metric: a.metric } : {}),
-      ...(a.source !== undefined ? { source: a.source } : {}),
       confirmed: a.confirm,
     }));
 
@@ -198,8 +201,12 @@ export function buildTimeline(data: ExperienceFile, env: NodeJS.ProcessEnv = pro
     };
   });
 
+  const visibleLanguages = includeUnconfirmed
+    ? (data.languages ?? [])
+    : (data.languages ?? []).filter((l) => l.confirm !== false);
+
   return {
     roles,
-    languages: (data.languages ?? []).map((l) => ({ ...l })),
+    languages: visibleLanguages.map((l) => ({ ...l })),
   };
 }

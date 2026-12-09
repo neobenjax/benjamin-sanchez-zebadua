@@ -37,6 +37,7 @@ export const ExperienceLinkSchema = z.strictObject({
 export const ExperienceLanguageSchema = z.strictObject({
   name: z.string().min(1),
   level: z.string().min(1),
+  confirm: z.boolean().default(true),
 });
 
 export const ExperienceRoleSchema = z.strictObject({
