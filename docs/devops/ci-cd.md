@@ -5,6 +5,7 @@ Workflow: [.github/workflows/ci.yml](../../.github/workflows/ci.yml). Triggers: 
 | Job | Blocking | What |
 |---|---|---|
 | quality | yes (15m timeout) | `pnpm lint` (0 errors), `pnpm lint:css`, `pnpm lint:docs`, `pnpm typecheck`, `pnpm test` |
+| content-intake | no (not yet a required check; 10m timeout) | `pnpm content:check`: validates `content/experience/*` and `content/post/*` branch allowlists, PR template, experience schema/rules, and article front matter/body rules |
 | build | yes (15m timeout) | `pnpm build` (theme transpile, tags, `next build`); uploads `.next` for the next jobs |
 | e2e | yes (20m timeout) | Playwright on `next start` at 1440x900 and 390x844 + axe ratchet |
 | pixel-gate | 3 home captures blocking (`home`, `home-fold`, `home-footer`, `maxDiff: 0.08`); other routes report-only (D-036; 90s per call, 25m run step / 30m job timeout) | pinned eval-tools `b9370f8` (D-042), Chromium 1.65.1, every route x viewport (`/?pg=1` for home): Gate 1 + Gate 3 static, Gate 2 when a reference exists; the job summary is a single table from `scripts/pixel-gate/run.mjs` (one row per route x viewport, with Diff/Limit/result) and each CLI call passes `--no-step-summary` (D-044); the `pixel-gate-reports` artifact uploads `.visual-eval/` (diff images and reports) |
