@@ -7,7 +7,7 @@ export const SITE_URL = 'https://benjaminsz.com';
 
 /**
  * Static routes that should be indexed by search engines and included in sitemap.xml.
- * /about and /experience are intentionally excluded while they remain noindex (Q-D5, Q-D7, D-056, D-057).
+ * /about and /experience are intentionally excluded while they remain noindex (Q-D5, Q-E7, D-056, D-057).
  * /old, /theme-personalize, /insights, and /entry/* are also excluded.
  */
 export const INDEXABLE_STATIC_ROUTES = ['/', '/projects', '/articles'] as const;
