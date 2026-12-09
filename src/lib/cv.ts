@@ -5,17 +5,14 @@ export interface CvConfig {
   status: CvStatus;
 }
 
-const UNSAFE_CHARS = /[\s\x00-\x1f\x7f\\?#]/;
-const EXTENSION_RE = /^.+\.[A-Za-z0-9]{1,8}$/;
-const MAX_DECODE_PASSES = 5;
-
-function hasSafePrefix(value: string): boolean {
-  return value.startsWith('/') && !value.startsWith('//') && !value.startsWith('/\\');
-}
+const MAX_HREF_LENGTH = 256;
+const SAFE_PUBLIC_PATH =
+  /^\/(?:[A-Za-z0-9_-]+(?:\.[A-Za-z0-9_-]+)*\/)*[A-Za-z0-9_-]+(?:\.[A-Za-z0-9_-]+)*\.[A-Za-z0-9]{1,8}$/;
 
 /**
- * Resolves a CV config to a safe same-origin path under `public/`, or `null`
- * when the CV is not ready or the path fails validation.
+ * Resolves a CV config to a same-origin file path under public/, ASCII letters,
+ * digits, '-', '_' and '.' only, so no scheme, host, encoding or traversal can
+ * get through, or null when the CV is not ready or the path fails validation.
  */
 export function resolveCvLink(cv: CvConfig): string | null {
   if (!cv || cv.status !== 'ready' || typeof cv.href !== 'string') {
@@ -23,35 +20,7 @@ export function resolveCvLink(cv: CvConfig): string | null {
   }
 
   const { href } = cv;
-  if (!hasSafePrefix(href) || UNSAFE_CHARS.test(href)) {
-    return null;
-  }
-
-  let decoded = href;
-  for (let i = 0; i < MAX_DECODE_PASSES; i += 1) {
-    let next: string;
-    try {
-      next = decodeURIComponent(decoded);
-    } catch {
-      return null;
-    }
-    if (next === decoded) {
-      break;
-    }
-    decoded = next;
-  }
-
-  if (!hasSafePrefix(decoded) || UNSAFE_CHARS.test(decoded)) {
-    return null;
-  }
-
-  const segments = decoded.slice(1).split('/');
-  if (segments.some((seg) => seg === '' || seg === '.' || seg === '..')) {
-    return null;
-  }
-
-  const lastSegment = segments[segments.length - 1];
-  if (!EXTENSION_RE.test(lastSegment)) {
+  if (href.length > MAX_HREF_LENGTH || !SAFE_PUBLIC_PATH.test(href)) {
     return null;
   }
 
