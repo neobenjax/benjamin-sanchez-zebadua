@@ -46,6 +46,8 @@ Until Benjamin answers, the rule in the "Until confirmed" column applies (D-017)
 
 ID series: Q-E0 to Q-E7 are the Experience page questions (SIDE 55). Q-D1 to Q-D5 below are the About page questions (SIDE 56).
 
+| ID | Question | Raised by | Until confirmed |
+|---|---|---|---|
 | Q-D1 | About, "From Mexico to Canada": production shows only "I moved from Mexico to Canada, and I now live in Ottawa. The move meant a new culture and a second language", with a link to post 003 (all from the footer fragment and post 003). Is that right, and what else do you want to say about the move, in your words? | Cody | PARTLY ANSWERED 2026-12-08 (Benjamin): the extra move text is still pending. The two facts-only lines stay in production and the labelled draft slot stays hidden in production (D-057). |
 | Q-D2 | About, "How I work": production reuses the home page headline and support lines. Do you want different or longer wording, and which parts of how you work should it cover? | Cody | RESOLVED 2026-12-08 (Benjamin): reuse the home page headline lines. They are production copy with no draft slot (D-057). |
 | Q-D3 | About, hobbies: production lists Snowboarding, Cycling, Kayaking and FPV drones with no sentences. Do you want one short line per hobby, and what should each say? Are games and pets (shown on the front page) part of this list? | Cody | PARTLY ANSWERED 2026-12-08 (Benjamin): the list has six items, Snowboarding, Cycling, Kayaking, FPV drones, Pets and Games, and production shows the six names. The one-line copy for each hobby is still pending and stays in a hidden draft slot (D-057). |
