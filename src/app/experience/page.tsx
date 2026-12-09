@@ -5,7 +5,7 @@ import ExperienceTimeline from '@/components/v2/ExperienceTimeline';
 import { buildTimeline, loadExperience } from '@/lib/experience/load';
 import { buildSectionMetadata } from '@/lib/seo';
 
-// noindex is removed only in the later content PR that lands Benjamin's confirmed data (Q-D7).
+// noindex is removed only in the later content PR that lands Benjamin's confirmed data (Q-E7).
 export const metadata: Metadata = buildSectionMetadata('/experience');
 
 export default function ExperiencePage() {
