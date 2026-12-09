@@ -119,7 +119,7 @@ Fix the file and push again.
 
 ## Open decisions
 
-Recorded in [D-061](../decision-log.md) and still open for Benjamin:
+Recorded in [D-064](../decision-log.md) and still open for Benjamin:
 1. Who may open content PRs and whether the branch prefix is enough or a GitHub label / `CODEOWNERS` rule is wanted.
 2. Whether merging a content PR needs Benjamin's explicit approval each time or only for `confirm: true` flips.
 3. Whether new bot posts must land as `status: draft` first.
