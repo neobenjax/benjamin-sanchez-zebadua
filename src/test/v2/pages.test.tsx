@@ -102,19 +102,29 @@ describe('v2 route pages (D-038)', () => {
     assertCommonPageRules(container, 'Experience');
 
     const main = container.querySelector('main#main-content') as HTMLElement;
-    expect(main.textContent).toMatch(/being built|in progress/i);
+    expect(main.textContent).not.toMatch(/being built/i);
+    expect(within(main).getAllByRole('heading', { level: 2 }).map((h) => h.textContent)).toEqual([
+      'From Mexico to Canada',
+      'How I work',
+      'Off the clock',
+    ]);
     const homeLink = within(main)
       .getAllByRole('link')
       .find((a) => a.getAttribute('href') === '/');
     expect(homeLink).toBeDefined();
   });
 
-  it('/about renders h1 About, an honest being-built note, and a link home', () => {
+  it('/about renders h1 About, the three sections, no being-built note, and a link home (SIDE 56)', () => {
     const { container } = render(<AboutPage />);
     assertCommonPageRules(container, 'About');
 
     const main = container.querySelector('main#main-content') as HTMLElement;
-    expect(main.textContent).toMatch(/being built|in progress/i);
+    expect(main.textContent).not.toMatch(/being built/i);
+    expect(within(main).getAllByRole('heading', { level: 2 }).map((h) => h.textContent)).toEqual([
+      'From Mexico to Canada',
+      'How I work',
+      'Off the clock',
+    ]);
     const homeLink = within(main)
       .getAllByRole('link')
       .find((a) => a.getAttribute('href') === '/');
