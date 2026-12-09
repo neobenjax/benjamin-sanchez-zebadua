@@ -29,7 +29,7 @@ Monumental name/line, main line = Jobber value-prop #2, supporting line = #1. <=
 
 As Benjamin, the site owner, I want the CV button to read its file from one config entry, so that I can drop in a new master CV without code changes.
 
-site.config cv: { href, status }. While status is todo the button is hidden (or shows "CV coming soon" per Benjamin). A CV tailored to one specific employer is never published.
+`SITE.cv` in `src/data/site.ts` is `{ href, status }`. While status is todo the CV slot shows nothing at all (Benjamin chose hidden on 2026-12-08, D-058). A CV tailored to one specific employer is never published.
 
 **Independent Test**: RTL with both configs.
 
