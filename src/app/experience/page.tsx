@@ -3,18 +3,10 @@ import './experience.css';
 import SiteFooter from '@/components/v2/SiteFooter';
 import ExperienceTimeline from '@/components/v2/ExperienceTimeline';
 import { buildTimeline, loadExperience } from '@/lib/experience/load';
+import { buildSectionMetadata } from '@/lib/seo';
 
-export const metadata: Metadata = {
-  title: 'Experience | Benjamin Sanchez Zebadua',
-  description: 'Roles, newest first, with one result each.',
-  alternates: { canonical: '/experience' },
-  // noindex is removed only in the later content PR that lands Benjamin's confirmed data (Q-D7).
-  robots: { index: false, follow: true },
-  openGraph: {
-    url: '/experience',
-    title: 'Experience | Benjamin Sanchez Zebadua',
-  },
-};
+// noindex is removed only in the later content PR that lands Benjamin's confirmed data (Q-E7).
+export const metadata: Metadata = buildSectionMetadata('/experience');
 
 export default function ExperiencePage() {
   const data = loadExperience();

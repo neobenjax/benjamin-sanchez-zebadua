@@ -3,7 +3,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { parse } from 'yaml';
 
-// The page shows only confirmed roles (confirm !== false). While Benjamin's experience is still draft (Q-D0..Q-D6,
+// The page shows only confirmed roles (confirm !== false). While Benjamin's experience is still draft (Q-E0..Q-E6,
 // all roles have confirm: false in the committed data file), four of the interaction tests skip and the page shows its plain empty state.
 const FILE = parse(fs.readFileSync(path.join(process.cwd(), 'content/experience/experience.yaml'), 'utf8')) as {
   roles: { title: string; company: string; confirm?: boolean }[];
@@ -34,7 +34,7 @@ test.describe('Experience timeline page (/experience)', () => {
   });
 
   test('drill-down toggles by click and keyboard', async ({ page }) => {
-    test.skip(!HAS_ROLES, 'waiting on confirmed experience content (Q-D0..Q-D6)');
+    test.skip(!HAS_ROLES, 'waiting on confirmed experience content (Q-E0..Q-E6)');
     await page.goto('/experience');
     const main = page.locator('main#main-content');
     const details = main.locator('details.v2-xp-more').first();
@@ -60,7 +60,7 @@ test.describe('Experience timeline page (/experience)', () => {
   });
 
   test('reduced-motion emulation shows static content with animation-name none', async ({ page }) => {
-    test.skip(!HAS_ROLES, 'waiting on confirmed experience content (Q-D0..Q-D6)');
+    test.skip(!HAS_ROLES, 'waiting on confirmed experience content (Q-E0..Q-E6)');
     await page.emulateMedia({ reducedMotion: 'reduce' });
     await page.goto('/experience');
 
@@ -81,7 +81,7 @@ test.describe('Experience timeline page (/experience)', () => {
   });
 
   test('?pg=1 renders all roles visible', async ({ page }) => {
-    test.skip(!HAS_ROLES, 'waiting on confirmed experience content (Q-D0..Q-D6)');
+    test.skip(!HAS_ROLES, 'waiting on confirmed experience content (Q-E0..Q-E6)');
     await page.goto('/experience?pg=1');
 
     const items = page.locator('ol.v2-xp > li');
@@ -94,7 +94,7 @@ test.describe('Experience timeline page (/experience)', () => {
   });
 
   test('every role is fully visible (opacity 1) once scrolled into view', async ({ page }) => {
-    test.skip(!HAS_ROLES, 'waiting on confirmed experience content (Q-D0..Q-D6)');
+    test.skip(!HAS_ROLES, 'waiting on confirmed experience content (Q-E0..Q-E6)');
     await page.goto('/experience');
 
     const items = page.locator('ol.v2-xp > li');

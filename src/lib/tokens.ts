@@ -8,6 +8,20 @@
 import type { ThemeTokens } from '@/context/ThemeContext';
 import { calculateContrast, ensureWCAGContrast, hexToRgb } from './colorEngine';
 
+/** Server-safe default Signal Paper palette tokens (shared with ThemeContext and OG renderer). */
+export const SIGNAL_PAPER_TOKENS: ThemeTokens = {
+  primary_bg: '#F6F7F5',
+  secondary_bg: '#ECEFF2',
+  surface_card: '#FBFCFB',
+  text_primary: '#111318',
+  text_secondary: '#525866',
+  text_muted: '#646A78',
+  accent: '#2446C8',
+  slate_steel: '#BCC2CC',
+  border_subtle: 'rgba(17, 19, 24, 0.13)',
+  border_accent: 'rgba(36, 70, 200, 0.35)',
+};
+
 /* ------------------------------------------------------------------ colour */
 
 const round = (n: number, d: number) => Number(n.toFixed(d));

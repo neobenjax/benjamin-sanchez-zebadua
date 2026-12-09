@@ -229,14 +229,22 @@ describe('/articles/[slug] route module', () => {
     expect(images[0]?.url).toBe('/images/posts/cn-cycle-2026/cn-cycle-2026-cover-and-headline.jpg');
   });
 
-  it('uses the site default preview image when a post has no image of its own, and repeats it for twitter', async () => {
+  it('uses the generated OG card when a post has no image of its own, and repeats it for twitter', async () => {
     const meta = await generateMetadata({ params: Promise.resolve({ slug: 'mutchmor-2025' }) });
     const images = (meta.openGraph as { images?: Array<{ url: string }> }).images ?? [];
     expect(images).toHaveLength(1);
-    expect(images[0].url).toBe('/og-image.png');
+    expect(images[0].url).toBe('/articles/mutchmor-2025/opengraph-image');
+    expect(images[0].url).not.toBe('/og-image.png');
     const tw = meta.twitter as { card: string; images: string[] };
     expect(tw.card).toBe('summary_large_image');
-    expect(tw.images).toEqual(['/og-image.png']);
+    expect(tw.images).toEqual(['/articles/mutchmor-2025/twitter-image']);
+  });
+
+  it('keeps an article-specific /images/ image instead of replacing it with the generated card', async () => {
+    const meta = await generateMetadata({ params: Promise.resolve({ slug: '002-digital-identity-infrastructure' }) });
+    const images = (meta.openGraph as { images?: Array<{ url: string }> }).images ?? [];
+    expect(images[0]?.url).toBe('/images/posts/002-digital-identity-infrastructure/cover.png');
+    expect(images[0]?.url).not.toContain('opengraph-image');
   });
 
   it('repeats the article image in the twitter card', async () => {
