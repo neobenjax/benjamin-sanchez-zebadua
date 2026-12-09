@@ -45,7 +45,7 @@ As Benjamin, the site owner, I want Jobber and pos-t-er to update experience.yam
 
 Documented contract (paths, schema, PR template) for the bot owners; CI validates their PRs with the same schemas.
 
-**Status**: Intake contract, `content-intake` CI job, PR guard (`scripts/content/pr-guard.mjs`), and PR template implemented (D-061); see [content-pr-contract.md](../../docs/content/content-pr-contract.md).
+**Status**: Intake contract, `content-intake` CI job, PR guard (`scripts/content/pr-guard.mjs`), and PR template implemented (D-064); see [content-pr-contract.md](../../docs/content/content-pr-contract.md).
 
 **Independent Test**: Schema CI job.
 
