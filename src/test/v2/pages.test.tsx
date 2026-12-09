@@ -107,6 +107,12 @@ describe('v2 route pages (D-038)', () => {
 
     const view = buildTimeline(loadExperience(), process.env);
     const list = main.querySelector('ol.v2-xp');
+    if (view.roles.length === 0) {
+      // Experience data is still draft (Q-D1..Q-D6): the page says so plainly and shows no list.
+      expect(list).toBeNull();
+      expect(main.textContent).toContain('No roles to show yet.');
+      return;
+    }
     expect(list).not.toBeNull();
     const roleItems = Array.from(list!.children).filter((el) => el.tagName === 'LI');
     expect(roleItems).toHaveLength(view.roles.length);

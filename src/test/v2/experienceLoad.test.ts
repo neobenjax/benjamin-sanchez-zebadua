@@ -144,7 +144,7 @@ describe('experienceLoad', () => {
       React.createElement(ExperienceTimeline, { roles: viewA.roles, languages: viewA.languages }),
     );
     expect(screen.getByRole('heading', { level: 2, name: 'Staff Platform Engineer' })).toBeInTheDocument();
-    expect(screen.getByText(/Northstar Labs/)).toBeInTheDocument();
+    expect(screen.getAllByText(/Northstar Labs/)[0]).toBeInTheDocument();
     expect(screen.getByText('Cut CI pipeline wait time by 40% across 12 services.')).toBeInTheDocument();
     unmount();
 
@@ -153,7 +153,7 @@ describe('experienceLoad', () => {
     render(React.createElement(ExperienceTimeline, { roles: viewB.roles, languages: viewB.languages }));
     expect(screen.queryByText(/Northstar Labs/)).toBeNull();
     expect(screen.getByRole('heading', { level: 2, name: 'Principal Backend Developer' })).toBeInTheDocument();
-    expect(screen.getByText(/Harbor Systems/)).toBeInTheDocument();
+    expect(screen.getAllByText(/Harbor Systems/)[0]).toBeInTheDocument();
     expect(screen.getByText('Reduced reconciliation errors by 25% after rewriting the settlement worker.')).toBeInTheDocument();
   });
 });

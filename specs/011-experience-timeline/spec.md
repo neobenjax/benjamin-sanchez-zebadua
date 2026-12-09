@@ -2,7 +2,7 @@
 **Feature Branch**: `feat/011-experience-timeline`
 **Milestone**: M3
 **Created**: 2026-12-04
-**Status**: Draft (foundations PR)
+**Status**: Implemented in SIDE-55 (D-056)
 **Input**: Experience is Jobber's domain. B's 7-second clarity applies here; Story Mode moments layered on top.
 
 ## User Scenarios & Testing *(mandatory)*

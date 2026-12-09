@@ -1,11 +1,22 @@
 import { test, expect } from '@playwright/test';
+import fs from 'node:fs';
+import path from 'node:path';
+import { parse } from 'yaml';
+
+// The page shows only confirmed roles (confirm !== false). While Benjamin's experience is still draft (Q-D1..Q-D6)
+// there are none in a production build, so the page must show its plain empty state and the interaction tests skip.
+const FILE = parse(fs.readFileSync(path.join(process.cwd(), 'content/experience/experience.yaml'), 'utf8')) as {
+  roles: { title: string; company: string; confirm?: boolean }[];
+};
+const VISIBLE_ROLES = FILE.roles.filter((r) => r.confirm !== false);
+const HAS_ROLES = VISIBLE_ROLES.length > 0;
 
 test.describe('Experience timeline page (/experience)', () => {
   test.beforeEach(async ({ page }) => {
     await page.addInitScript(() => sessionStorage.setItem('bsz-booted', '1'));
   });
 
-  test('renders h1, role headings, CanData and BBVA titles, and toggles BBVA details by click and keyboard', async ({ page }) => {
+  test('renders the h1 and shows exactly the confirmed roles from the data file, or the plain empty state', async ({ page }) => {
     const res = await page.goto('/experience');
     expect(res?.status()).toBe(200);
 
@@ -13,27 +24,29 @@ test.describe('Experience timeline page (/experience)', () => {
     await expect(page.locator('h1')).toHaveText('Experience');
 
     const main = page.locator('main#main-content');
-    const h2s = main.locator('h2');
-    expect(await h2s.count()).toBeGreaterThanOrEqual(2);
+    await expect(main.locator('ol.v2-xp > li')).toHaveCount(VISIBLE_ROLES.length);
+    if (!HAS_ROLES) {
+      await expect(main.getByText('No roles to show yet.')).toBeVisible();
+    }
+    for (const role of FILE.roles.filter((r) => r.confirm === false)) {
+      await expect(main.getByText(role.title, { exact: true })).toHaveCount(0);
+    }
+  });
 
-    await expect(main.getByRole('heading', { level: 2, name: 'Project Lead & Solutions Architect (open-source)' })).toBeVisible();
-    await expect(main.getByRole('heading', { level: 2, name: 'Senior Software Developer' })).toBeVisible();
-
-    const bbvaDetails = main.locator('details.v2-xp-more', {
-      has: page.locator('summary', { hasText: /Senior Software Developer at BBVA/i }),
-    });
-    await expect(bbvaDetails).toHaveCount(1);
-    await expect(bbvaDetails).not.toHaveAttribute('open', '');
-
-    const summary = bbvaDetails.locator('summary');
+  test('drill-down toggles by click and keyboard', async ({ page }) => {
+    test.skip(!HAS_ROLES, 'waiting on confirmed experience content (Q-D1..Q-D6)');
+    await page.goto('/experience');
+    const main = page.locator('main#main-content');
+    const details = main.locator('details.v2-xp-more').first();
+    await expect(details).toHaveCount(1);
+    await expect(details).not.toHaveAttribute('open', '');
+    const summary = details.locator('summary');
     await summary.click();
-    await expect(bbvaDetails).toHaveAttribute('open', '');
-
+    await expect(details).toHaveAttribute('open', '');
     await summary.press('Enter');
-    await expect(bbvaDetails).not.toHaveAttribute('open', '');
-
+    await expect(details).not.toHaveAttribute('open', '');
     await summary.press('Space');
-    await expect(bbvaDetails).toHaveAttribute('open', '');
+    await expect(details).toHaveAttribute('open', '');
   });
 
   test('has no horizontal overflow at 390x844', async ({ page }) => {
@@ -47,6 +60,7 @@ test.describe('Experience timeline page (/experience)', () => {
   });
 
   test('reduced-motion emulation shows static content with animation-name none', async ({ page }) => {
+    test.skip(!HAS_ROLES, 'waiting on confirmed experience content (Q-D1..Q-D6)');
     await page.emulateMedia({ reducedMotion: 'reduce' });
     await page.goto('/experience');
 
@@ -67,6 +81,7 @@ test.describe('Experience timeline page (/experience)', () => {
   });
 
   test('?pg=1 renders all roles visible', async ({ page }) => {
+    test.skip(!HAS_ROLES, 'waiting on confirmed experience content (Q-D1..Q-D6)');
     await page.goto('/experience?pg=1');
 
     const items = page.locator('ol.v2-xp > li');
@@ -79,6 +94,7 @@ test.describe('Experience timeline page (/experience)', () => {
   });
 
   test('keeps roles visible with opacity 1 when animation-timeline is unsupported', async ({ page }) => {
+    test.skip(!HAS_ROLES, 'waiting on confirmed experience content (Q-D1..Q-D6)');
     await page.goto('/experience');
 
     const items = page.locator('ol.v2-xp > li');
