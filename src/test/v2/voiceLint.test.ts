@@ -44,5 +44,7 @@ describe('voice lint (SIDE 56, FR-004)', () => {
   it('flags "Product Manager" because the role is Product Owner', () => {
     expect(lintVoice('I worked as a Product Manager.')).toEqual(['Product Manager']);
     expect(lintVoice('I worked as a Product Owner.')).toEqual([]);
+    expect(lintVoice('I worked as a product manager.')).toEqual(['Product Manager']);
+    expect(lintVoice('I worked as a Product\nManager.')).toEqual(['Product Manager']);
   });
 });
