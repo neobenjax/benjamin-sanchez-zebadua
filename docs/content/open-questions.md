@@ -64,3 +64,15 @@ ID series: Q-E0 to Q-E7 are the Experience page questions (SIDE 55). Q-D1 to Q-D
 | Q-GH4 | Project cards and pages show no "last updated" date today. Do you want one, and where? (No visual change in this PR.) | Cody | Owner: Benjamin. No "last updated" date shown on project cards or pages. |
 
 Note: `mindbubble` has no public repo and is skipped by the GitHub projects sync until a link is given (Q-04).
+
+## OG and SEO design questions (SIDE-62)
+
+| ID | Question | Owner | Until confirmed |
+|---|---|---|---|
+| Q-G1 | OG card look: light paper card with ink text and accent rule (shipped) vs the dark Midnight palette vs something with the portrait or hero art. | Cody | The shipped default stays (light Signal Paper card with ink text and accent rule). |
+| Q-G2 | Should the home OG card show the headline "I find the real problem first. Then I build it." instead of the name and role? | Cody | The shipped default stays (name as title and `SITE.role` as sub line). |
+| Q-G3 | Are the home title "Benjamin Sanchez Zebadua \| Business analyst and developer" and the description (the hero support line) the wording you want in search results? | Cody | The shipped default stays (`SITE.name \| SITE.role` and `SITE.support`). |
+| Q-G4 | Should `/old` and `/theme-personalize` (non-v2 routes, still public) get `noindex`, or wait for the launch cleanup? | Cody | The shipped default stays (wait for the launch cleanup). |
+| Q-G5 | Old `/og-image.png` (the "FinTech Architect" banner) is no longer referenced; delete it in the launch cleanup (SIDE-64)? | Cody | The shipped default stays (file kept on disk until SIDE-64 launch cleanup). |
+| Q-G6 | OG font: Bricolage Grotesque (display) as shipped, or another family from the site pairings? | Cody | The shipped default stays (Bricolage Grotesque display with Public Sans and JetBrains Mono). |
+| Q-G7 | Article OG: keep each article's own cover image when it has one (shipped), or always use the generated card for consistency? | Cody | The shipped default stays (keep each article's own `/images/` cover/body image when present, otherwise use the generated card). |
