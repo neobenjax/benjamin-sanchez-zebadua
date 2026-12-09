@@ -58,6 +58,14 @@ describe('pixel-gate.config.json', () => {
     expect(fs.existsSync(refDir), 'pixel-gate/references/experience must not exist without Benjamin approval').toBe(false);
   });
 
+  it('gates the about page report-only (SIDE 56)', () => {
+    const route = cfg.routes.find((r) => r.id === 'about');
+    expect(route).toBeDefined();
+    expect(route.path).toBe('/about');
+    expect(route.blocking).toBe(false);
+    expect(route.maxDiff).toBe(0.5);
+  });
+
   it('captures the home route with the deterministic ?pg=1 query string', () => {
     const home = cfg.routes.find((r) => r.path.split('?')[0] === '/');
     expect(home).toBeDefined();

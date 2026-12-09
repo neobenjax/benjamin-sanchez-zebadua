@@ -1,0 +1,106 @@
+/* About page (SIDE 56 / spec 012-about). Tokens only. */
+
+.v2-about-intro {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--space-6);
+  margin-bottom: var(--space-6);
+  padding-bottom: var(--space-5);
+  border-bottom: 1px solid var(--border-strong);
+}
+
+.v2-about-intro .v2-page-head {
+  margin-bottom: 0;
+  padding-bottom: 0;
+  border-bottom: 0;
+}
+
+.v2-about-photo {
+  margin: 0 0 var(--space-6);
+  max-width: 28rem;
+}
+
+.v2-about-photo img {
+  display: block;
+  width: 100%;
+  height: auto;
+  border-radius: var(--radius-2);
+  border: 1px solid var(--border);
+}
+
+@media (min-width: 48rem) {
+  .v2-about-intro {
+    grid-template-columns: minmax(0, 1.2fr) minmax(0, 1fr);
+    align-items: start;
+    gap: var(--space-7);
+  }
+
+  .v2-about-photo {
+    margin-bottom: 0;
+    justify-self: end;
+  }
+}
+
+.v2-about-section + .v2-about-section {
+  margin-top: var(--space-7);
+  padding-top: var(--space-6);
+  border-top: 1px solid var(--border);
+}
+
+.v2-about-section .v2-h2 {
+  margin: 0 0 var(--space-4);
+}
+
+.v2-about-section > p {
+  margin: 0;
+  max-width: var(--measure);
+  color: var(--ink-muted);
+  text-wrap: pretty;
+}
+
+.v2-about-section > p + p {
+  margin-top: var(--space-3);
+}
+
+.v2-about-hobbies {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-3) var(--space-6);
+  max-width: var(--measure);
+}
+
+.v2-about-hobbies li {
+  padding-top: var(--space-2);
+  border-top: 1px solid var(--border);
+  color: var(--ink);
+  font-weight: 500;
+  min-width: 8rem;
+}
+
+.v2-about-draft {
+  border: 1px dashed var(--border-strong);
+  border-radius: var(--radius-2);
+  padding: var(--space-3) var(--space-4);
+  margin-top: var(--space-4);
+  max-width: var(--measure);
+  font-size: 0.9375rem;
+  font-style: normal;
+  color: var(--ink-muted);
+}
+
+.v2-about-draft p {
+  margin: 0;
+  color: inherit;
+}
+
+.v2-about-draft strong {
+  color: var(--ink);
+}
+
+.v2-about-question {
+  margin-top: var(--space-2);
+  color: var(--ink-muted);
+}

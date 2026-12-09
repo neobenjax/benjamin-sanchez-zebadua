@@ -18,6 +18,7 @@
     { "id": "article-002", "path": "/articles/002-digital-identity-infrastructure", "blocking": false, "maxDiff": 0.5 },
     { "id": "project-page", "path": "/projects/eval-tools-for-agents", "blocking": false, "maxDiff": 0.5 },
     { "id": "experience", "path": "/experience?pg=1", "blocking": false, "maxDiff": 0.5 },
+    { "id": "about", "path": "/about", "blocking": false, "maxDiff": 0.5 },
     { "id": "theme-personalize", "path": "/theme-personalize", "blocking": false, "maxDiff": 0.5 }
   ],
   "references": "references",
