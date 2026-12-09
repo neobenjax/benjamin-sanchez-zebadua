@@ -5,10 +5,10 @@ import zlib from 'node:zlib';
 import { pathToFileURL } from 'node:url';
 
 export const TARGET_KIB = 170;
-export const ERROR_CAP_KIB = 240;
+export const ERROR_CAP_KIB = 200;
 export const KIB = 1024;
 export const TARGET_BYTES = TARGET_KIB * KIB; // 174,080 bytes
-export const ERROR_CAP_BYTES = ERROR_CAP_KIB * KIB; // 245,760 bytes
+export const ERROR_CAP_BYTES = ERROR_CAP_KIB * KIB; // 204,800 bytes
 
 /**
  * Reads .next/server/app/index.html, collects every <script src="/_next/static/...js">,
@@ -29,6 +29,9 @@ export function measureJsBudget(nextDir) {
   let totalBytes = 0;
 
   for (const match of html.matchAll(scriptTagRe)) {
+    const tagWithoutSrc = match[0].replace(/\bsrc=["'][^"']*["']/i, '');
+    if (/\bnoModule\b/i.test(tagWithoutSrc)) continue;
+
     const src = match[1];
     if (seen.has(src)) continue;
     seen.add(src);
@@ -50,6 +53,12 @@ export function measureJsBudget(nextDir) {
       rawBytes: buf.length,
       gzipBytes,
     });
+  }
+
+  if (files.length === 0) {
+    const err = new Error(`No <script src="/_next/static/...js"> tags found in ${indexPath}. Run "pnpm build" again.`);
+    err.code = 'ERR_MISSING_BUILD';
+    throw err;
   }
 
   return { totalBytes, files };

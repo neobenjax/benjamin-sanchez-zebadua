@@ -18,7 +18,7 @@ The `lighthouse` CI job runs on every PR into `version2` and fails when an **Err
 | CLS | <= 0.08 | <= 0.05 | Median of 5 runs |
 | TBT | <= 300 ms | <= 200 ms | Lab proxy for INP (<= 200 ms) |
 | Total byte weight | <= 2,300,000 B | - | Median of 5 runs |
-| First-load JS (`/`) | <= 240 KiB (245,760 B) | <= 170 KiB (174,080 B) | Gzip level 9, KiB = 1,024 B |
+| First-load JS (`/`) | <= 200 KiB (204,800 B) | <= 170 KiB (174,080 B) | Gzip level 9, KiB = 1,024 B |
 
 ## Measured baselines (2026-12-09)
 
@@ -30,7 +30,7 @@ Measured on this repo after `pnpm build` then `next start`, using Lighthouse 13 
 - **CLS**: 0.0597 to 0.0622 (from the boot log `div.v2-boot > ol.v2-boot-log`).
 - **TBT**: 46 to 154 ms (lab proxy for INP, which lab runs cannot measure directly).
 - **Total byte weight**: ~1.99 MB (1.48 MB of it is `public/favicon.svg`, a PNG wrapped in an SVG).
-- **First-load JS (`/`)**: 221,179 bytes (~216 KiB) across 12 `<script src>` files in `.next/server/app/index.html` (gzip level 9).
+- **First-load JS (`/`)**: 182,018 bytes (177.75 KiB) across 11 `<script src>` files in `.next/server/app/index.html` (gzip level 9, excluding `noModule` legacy polyfills).
 
 ## Running locally
 
@@ -51,6 +51,6 @@ When a fix brings a metric within the constitution target with comfortable headr
 1. **Hero LCP (~3.6 s simulated vs 2.5 s target)**: Tied to Story Mode boot (D-030). Reaching 2.5 s under simulated slow 4G requires changing the boot sequence or hero reveal, which changes how the front page feels.
 2. **CLS (0.06 vs 0.05 target)**: Caused by the boot log lines appearing during the same Story Mode boot sequence.
 3. **Favicon weight (`public/favicon.svg`)**: Weighs 1.9 MB on disk (~1.48 MB transferred in Lighthouse) because it wraps a PNG inside an SVG. Dropping it from the icon list or replacing it changes the browser tab icon file, which is a visual choice.
-4. **First-load JS (216 KiB gz vs 170 KiB target)**: Bundle trimming is a follow-up.
+4. **First-load JS (177.75 KiB gz vs 170 KiB target, ~8 KiB over)**: Bundle trimming is a follow-up.
 
 Note: removing `/old` and v1 components, image-format work, and speculation rules from the SIDE-63 description are not included in this PR because `src/app/not-found.tsx`, `src/app/error.tsx`, `src/app/insights/`, and `src/app/entry/[slug]/` still use the v1 Footer, so removing them would change visible pages.

@@ -2,6 +2,7 @@
 import { describe, it, expect } from 'vitest';
 import fs from 'node:fs';
 import path from 'node:path';
+import { PORT } from './lighthouse.mjs';
 
 const root = path.resolve(import.meta.dirname, '../..');
 const configPath = path.join(root, 'lighthouserc.json');
@@ -22,7 +23,8 @@ describe('lighthouserc.json', () => {
     const cfg = readConfig();
     const { collect } = cfg.ci;
 
-    expect(collect.url).toEqual(['http://127.0.0.1:3431/']);
+    expect(collect.url).toEqual([`http://127.0.0.1:${PORT}/`]);
+    expect(new URL(collect.url[0]).port).toBe(String(PORT));
     expect(collect.numberOfRuns).toBe(5);
     expect(collect.settings?.preset).not.toBe('desktop');
     expect(collect.settings?.formFactor ?? 'mobile').toBe('mobile');
@@ -72,6 +74,21 @@ describe('lighthouserc.json', () => {
     expect(warnEntries['largest-contentful-paint']?.maxNumericValue).toBe(2500);
     expect(warnEntries['cumulative-layout-shift']?.maxNumericValue).toBe(0.05);
     expect(warnEntries['total-blocking-time']?.maxNumericValue).toBe(200);
+  });
+
+  it('uses median aggregation and matchingUrlPattern matching collect.url[0] in assertMatrix', () => {
+    const cfg = readConfig();
+    const targetUrl = cfg.ci.collect.url[0];
+    const matrix = cfg.ci.assert.assertMatrix;
+
+    expect(Array.isArray(matrix)).toBe(true);
+    expect(matrix.length).toBeGreaterThan(0);
+
+    for (const entry of matrix) {
+      expect(entry.aggregationMethod).toBe('median');
+      expect(typeof entry.matchingUrlPattern).toBe('string');
+      expect(new RegExp(entry.matchingUrlPattern).test(targetUrl)).toBe(true);
+    }
   });
 
   it('uploads reports to local filesystem only', () => {

@@ -86,11 +86,10 @@ describe('scripts/perf/js-budget.mjs', () => {
     expect(res.stdout).not.toContain('::warning::');
   });
 
-  it('prints a ::warning:: annotation and exits 0 when over 170 KiB but under 240 KiB', () => {
-    // Random-ish incompressible bytes so gzip stays between 174,080 and 245,760 bytes
+  it('prints a ::warning:: annotation and exits 0 when over 170 KiB but under 200 KiB', () => {
+    // Random-ish incompressible bytes so gzip stays between 174,080 and 204,800 bytes
     const size = 185 * 1024;
     const buf = Buffer.allocUnsafe(size);
-    for (let i = 0; i < size; i++) buf[i] = (i * 131 + (i >> 3) * 17) & 0xff;
     // Use crypto-like deterministic PRNG for incompressible data
     let seed = 123456789;
     for (let i = 0; i < size; i++) {
@@ -104,8 +103,8 @@ describe('scripts/perf/js-budget.mjs', () => {
     expect(res.stdout).toContain('::warning::');
   });
 
-  it('exits 1 when over the 240 KiB error cap', () => {
-    const size = 250 * 1024;
+  it('exits 1 and prints ::error:: when over the 200 KiB error cap', () => {
+    const size = 205 * 1024;
     const buf = Buffer.allocUnsafe(size);
     let seed = 987654321;
     for (let i = 0; i < size; i++) {
@@ -116,6 +115,70 @@ describe('scripts/perf/js-budget.mjs', () => {
     const { tmp } = makeTempNext({ chunks: { 'huge.js': buf } });
     const res = runCli(tmp);
     expect(res.code).toBe(1);
+    expect(res.stderr).toContain('::error::');
+  });
+
+  it('skips script tags with a noModule attribute (case-insensitive)', () => {
+    const modern = Buffer.from('console.log("modern");');
+    const legacy1 = Buffer.from('console.log("legacy1");'.repeat(50));
+    const legacy2 = Buffer.from('console.log("legacy2");'.repeat(50));
+    const { nextDir } = makeTempNext({
+      chunks: { 'modern.js': modern, 'legacy1.js': legacy1, 'legacy2.js': legacy2 },
+      html: [
+        '<!doctype html><html><head>',
+        '<script src="/_next/static/chunks/modern.js" async=""></script>',
+        '<script src="/_next/static/chunks/legacy1.js" noModule=""></script>',
+        '<script nomodule src="/_next/static/chunks/legacy2.js"></script>',
+        '</head><body></body></html>',
+      ].join(''),
+    });
+
+    const result = measureJsBudget(nextDir);
+    expect(result.files).toHaveLength(1);
+    expect(result.files[0].src).toBe('/_next/static/chunks/modern.js');
+    expect(result.totalBytes).toBe(zlib.gzipSync(modern, { level: 9 }).length);
+  });
+
+  it('counts duplicate script src tags only once', () => {
+    const chunk = Buffer.from('console.log("dup");');
+    const { nextDir } = makeTempNext({
+      chunks: { 'dup.js': chunk },
+      html: [
+        '<!doctype html><html><head>',
+        '<script src="/_next/static/chunks/dup.js"></script>',
+        '<script src="/_next/static/chunks/dup.js" async=""></script>',
+        '</head><body></body></html>',
+      ].join(''),
+    });
+
+    const result = measureJsBudget(nextDir);
+    expect(result.files).toHaveLength(1);
+    expect(result.totalBytes).toBe(zlib.gzipSync(chunk, { level: 9 }).length);
+  });
+
+  it('exits 2 with a clear message when zero script tags are found', () => {
+    const { tmp, nextDir } = makeTempNext({
+      chunks: {},
+      html: '<!doctype html><html><head></head><body></body></html>',
+    });
+
+    expect(() => measureJsBudget(nextDir)).toThrow(/no .*script|zero|build/i);
+    const res = runCli(tmp);
+    expect(res.code).toBe(2);
+    expect(res.stderr + res.stdout).toMatch(/no .*script|zero|build/i);
+  });
+
+  it('writes markdown summary to GITHUB_STEP_SUMMARY when set', () => {
+    const small = Buffer.from('console.log("summary");');
+    const { tmp } = makeTempNext({ chunks: { 'small.js': small } });
+    const summaryFile = path.join(tmp, 'step-summary.md');
+
+    const res = runCli(tmp, { GITHUB_STEP_SUMMARY: summaryFile });
+    expect(res.code).toBe(0);
+    const written = fs.readFileSync(summaryFile, 'utf8');
+    expect(written).toContain('### First-load JS budget (/)');
+    expect(written).toContain('/_next/static/chunks/small.js');
+    expect(written).toContain('Error cap: 200 KiB (204800 B)');
   });
 
   it('exits 2 with a clear message when build output is missing', () => {
