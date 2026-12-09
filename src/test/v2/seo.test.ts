@@ -1,7 +1,16 @@
-import { describe, it, expect } from 'vitest';
-import { SITE_URL, buildPageMetadata } from '@/lib/seo';
+import { describe, it, expect, vi } from 'vitest';
+
+vi.mock('next/font/local', () => ({
+  default: (opts: { variable?: string }) => ({
+    variable: opts?.variable ?? '--ff-mock',
+    className: 'mock-font',
+    style: { fontFamily: 'mock-font' },
+  }),
+}));
+
+import { SITE_URL, buildPageMetadata, buildProjectMetadata } from '@/lib/seo';
 import { SITE } from '@/data/site';
-import { TOP_PROJECTS } from '@/data/projects';
+import { visibleWhy } from '@/lib/projects';
 import { listProjectPageSlugs } from '@/lib/projectContent';
 import { listArticleSlugs } from '@/lib/articles';
 import { lintVoice } from '@/lib/voiceLint';
@@ -132,22 +141,52 @@ describe('Route metadata hygiene (no FinTech, unique titles, approved copy)', ()
     }
   });
 
-  it('excludes draft-only project whyDraft text from metadata in production', async () => {
-    const prevEnv = process.env.VERCEL_ENV;
-    process.env.VERCEL_ENV = 'production';
+  it('excludes draft-only project why text from metadata in production and includes it in non-production', () => {
+    const draftWhy = 'Unconfirmed draft reason that must stay out of production metadata.';
+    const fixtureProject = {
+      id: 'fixture-draft-project',
+      name: 'Fixture Draft Project',
+      why: draftWhy,
+      whyDraft: true,
+    };
 
-    try {
-      const draftProject = TOP_PROJECTS.find((p) => p.whyDraft && p.href);
-      if (draftProject) {
-        const meta = await generateProjectMetadata({
-          params: Promise.resolve({ slug: draftProject.id }),
-        });
-        expect(meta.description).not.toBe(draftProject.whyDraft);
-        expect(JSON.stringify(meta)).not.toContain(draftProject.whyDraft);
-      }
-    } finally {
-      if (prevEnv === undefined) delete process.env.VERCEL_ENV;
-      else process.env.VERCEL_ENV = prevEnv;
-    }
+    expect(visibleWhy(fixtureProject, { VERCEL_ENV: 'production' })).toBeNull();
+    const prodMeta = buildProjectMetadata(fixtureProject, { VERCEL_ENV: 'production' });
+    expect(prodMeta.title).toBe(`Fixture Draft Project | Projects | ${SITE.name}`);
+    expect(prodMeta.description).toBe('Project notes for Fixture Draft Project.');
+    expect(prodMeta.description).not.toContain(draftWhy);
+    expect(JSON.stringify(prodMeta.openGraph)).not.toContain(draftWhy);
+    expect(JSON.stringify(prodMeta.twitter)).not.toContain(draftWhy);
+
+    expect(visibleWhy(fixtureProject, { VERCEL_ENV: 'preview' })).toEqual({
+      text: draftWhy,
+      draft: true,
+    });
+    const previewMeta = buildProjectMetadata(fixtureProject, { VERCEL_ENV: 'preview' });
+    expect(previewMeta.description).toBe(draftWhy);
+    expect((previewMeta.openGraph as Record<string, unknown>).description).toBe(draftWhy);
+    expect((previewMeta.twitter as Record<string, unknown>).description).toBe(draftWhy);
+  });
+
+  it('returns not-found noindex metadata for missing project and per-project alt for existing project', async () => {
+    const missing = await generateProjectMetadata({
+      params: Promise.resolve({ slug: 'does-not-exist' }),
+    });
+    expect(missing).toEqual({
+      title: `Project not found | ${SITE.name}`,
+      robots: { index: false, follow: false },
+    });
+
+    const slug = listProjectPageSlugs()[0];
+    const meta = await generateProjectMetadata({
+      params: Promise.resolve({ slug }),
+    });
+    const ogImages = (meta.openGraph as { images?: Array<{ alt?: string; url?: string }> })?.images ?? [];
+    const twImages = (meta.twitter as { images?: Array<{ alt?: string; url?: string }> })?.images ?? [];
+    expect(ogImages[0]?.url).toBe(`/projects/${slug}/opengraph-image`);
+    expect(ogImages[0]?.alt).toBeTruthy();
+    expect(ogImages[0]?.alt).not.toContain('|');
+    expect(twImages[0]?.url).toBe(`/projects/${slug}/twitter-image`);
+    expect(twImages[0]?.alt).toBe(ogImages[0]?.alt);
   });
 });

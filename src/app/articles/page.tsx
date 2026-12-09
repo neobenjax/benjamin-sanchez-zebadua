@@ -4,14 +4,10 @@ import Link from 'next/link';
 import SiteFooter from '@/components/v2/SiteFooter';
 import { LATEST_POSTS } from '@/data/posts';
 import { loadArticleIndex } from '@/lib/articles';
-import { buildPageMetadata } from '@/lib/seo';
+import { buildSectionMetadata } from '@/lib/seo';
 import './articles.css';
 
-export const metadata: Metadata = buildPageMetadata({
-  path: '/articles',
-  title: 'Articles | Benjamin Sanchez Zebadua',
-  description: 'Posts and articles by Benjamin Sanchez Zebadua, newest first.',
-});
+export const metadata: Metadata = buildSectionMetadata('/articles');
 
 export default function ArticlesPage() {
   const entries = loadArticleIndex(path.join(process.cwd(), 'content', 'articles'), LATEST_POSTS);

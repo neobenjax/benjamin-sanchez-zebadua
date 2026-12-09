@@ -2,11 +2,12 @@ import type { Metadata } from 'next';
 import Link from 'next/link';
 import { notFound } from 'next/navigation';
 import SiteFooter from '@/components/v2/SiteFooter';
+import { SITE } from '@/data/site';
 import { TOP_PROJECTS } from '@/data/projects';
 import { visibleWhy } from '@/lib/projects';
 import { getProjectContent, listProjectPageSlugs } from '@/lib/projectContent';
 import { renderReadme } from '@/lib/readme';
-import { buildPageMetadata } from '@/lib/seo';
+import { buildProjectMetadata } from '@/lib/seo';
 import './project.css';
 
 export const dynamicParams = false;
@@ -24,18 +25,13 @@ export async function generateMetadata({
   const project = TOP_PROJECTS.find((p) => p.id === slug);
   const content = getProjectContent(slug);
   if (!project || !project.href || !content) {
-    return {};
+    return {
+      title: `Project not found | ${SITE.name}`,
+      robots: { index: false, follow: false },
+    };
   }
 
-  const title = `${project.name} | Projects | Benjamin Sanchez Zebadua`;
-  const whyInfo = visibleWhy(project, process.env);
-  const description = whyInfo?.text ?? `Project notes for ${project.name}.`;
-
-  return buildPageMetadata({
-    path: `/projects/${slug}`,
-    title,
-    description,
-  });
+  return buildProjectMetadata(project, process.env);
 }
 
 export default async function ProjectPage({

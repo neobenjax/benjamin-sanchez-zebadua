@@ -1,12 +1,16 @@
 import { OG_CONTENT_TYPE, OG_SIZE, renderOgImage } from '@/lib/og';
+import { SECTION_SEO } from '@/lib/seo';
 
-export const alt = 'Articles | Benjamin Sanchez Zebadua';
+const entry = SECTION_SEO['/articles'];
+
+export const alt = entry.title;
 export const size = OG_SIZE;
 export const contentType = OG_CONTENT_TYPE;
 
 export default function Image() {
   return renderOgImage({
-    kicker: 'Articles',
-    title: 'Posts and articles',
+    kicker: 'benjaminsz.com',
+    title: entry.heading,
+    subline: entry.description,
   });
 }

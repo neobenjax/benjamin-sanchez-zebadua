@@ -12,15 +12,10 @@ import {
   type AboutDraftSection,
 } from '@/data/about';
 import { articleHref, getArticle } from '@/lib/articles';
-import { buildPageMetadata } from '@/lib/seo';
+import { buildSectionMetadata } from '@/lib/seo';
 import './about.css';
 
-export const metadata: Metadata = buildPageMetadata({
-  path: '/about',
-  title: 'About | Benjamin Sanchez Zebadua',
-  description: 'How I work and what I spend time on away from the keyboard.',
-  noindex: true,
-});
+export const metadata: Metadata = buildSectionMetadata('/about');
 
 function AboutDrafts({ section, visible }: { section: AboutDraftSection; visible: boolean }) {
   if (!visible) return null;

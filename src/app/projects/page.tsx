@@ -3,13 +3,9 @@ import SiteFooter from '@/components/v2/SiteFooter';
 import { TOP_PROJECTS } from '@/data/projects';
 import { listProjectPageSlugs } from '@/lib/projectContent';
 import { groupProjects, visibleWhy } from '@/lib/projects';
-import { buildPageMetadata } from '@/lib/seo';
+import { buildSectionMetadata } from '@/lib/seo';
 
-export const metadata: Metadata = buildPageMetadata({
-  path: '/projects',
-  title: 'Projects | Benjamin Sanchez Zebadua',
-  description: 'Selected software and agent projects and why I built each one.',
-});
+export const metadata: Metadata = buildSectionMetadata('/projects');
 
 export default function ProjectsPage() {
   const groups = groupProjects(TOP_PROJECTS);
