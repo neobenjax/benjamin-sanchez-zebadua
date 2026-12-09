@@ -318,6 +318,40 @@ describe('scripts/profile/render-readme', () => {
     expect(output).not.toContain('Bad Userinfo');
   });
 
+  it('percent-encodes trailing backslash in query as %5C in project href and article url', () => {
+    const output = renderProfileReadme({
+      site: {
+        name: 'Test User',
+        headline: 'Headline',
+        support: 'Support.',
+        linkedin: 'https://www.linkedin.com/in/test/',
+        email: 'test@example.com',
+      },
+      projects: [
+        {
+          id: 'backslash-proj',
+          name: 'Backslash Link',
+          status: 'Planning',
+          why: 'Safe text.',
+          stack: ['TS'],
+          href: 'https://example.com/search?q=foo\\',
+        },
+      ],
+      articles: [
+        {
+          title: 'Backslash Article',
+          url: 'https://benjaminsz.com/articles/test?ref=bar\\',
+          source: 'site',
+        },
+      ],
+    });
+
+    expect(output).toContain('**[Backslash Link](https://example.com/search?q=foo%5C)**');
+    expect(output).toContain('- [Backslash Article](https://benjaminsz.com/articles/test?ref=bar%5C)');
+    expect(output).not.toContain('?q=foo\\)');
+    expect(output).not.toContain('?ref=bar\\)');
+  });
+
   it('escapes * as \\* in text (including ** in headline and project name) without escaping _', () => {
     const output = renderProfileReadme({
       site: {
@@ -432,6 +466,49 @@ describe('scripts/profile/render-readme', () => {
       });
       // Remaining LinkedIn cards from LATEST_POSTS are still included
       expect(titles).toContain(LATEST_POSTS[1].title);
+    } finally {
+      fs.rmSync(tmpDir, { recursive: true, force: true });
+    }
+  });
+
+  it('skips unsafe article slugs before reading front matter or deduplicating LinkedIn cards', async () => {
+    const tmpDir = fs.mkdtempSync(path.join(os.tmpdir(), 'profile-readme-unsafe-slugs-'));
+    try {
+      const targetLinkedinUrl = LATEST_POSTS[0].url;
+
+      fs.writeFileSync(
+        path.join(tmpDir, 'bad slug(1).md'),
+        [
+          '---',
+          'title: "Bad Slug Article"',
+          'date: "2026-12-03"',
+          'summary: "Should be skipped."',
+          `linkedinUrl: "${targetLinkedinUrl}"`,
+          '---',
+          'Body text.',
+        ].join('\n'),
+        'utf8',
+      );
+
+      fs.writeFileSync(
+        path.join(tmpDir, '.hidden.md'),
+        [
+          '---',
+          'title: "Hidden Slug Article"',
+          'date: "2026-12-03"',
+          'summary: "Should also be skipped."',
+          '---',
+          'Body text.',
+        ].join('\n'),
+        'utf8',
+      );
+
+      const tempInputs = await loadProfileInputs(ROOT, { articlesDir: tmpDir });
+      const titles = tempInputs.articles.map((a) => a.title);
+
+      expect(titles).not.toContain('Bad Slug Article');
+      expect(titles).not.toContain('Hidden Slug Article');
+      expect(tempInputs.articles.some((a) => a.url === targetLinkedinUrl)).toBe(true);
     } finally {
       fs.rmSync(tmpDir, { recursive: true, force: true });
     }

@@ -20,6 +20,7 @@ const MATTER_OPTIONS = {
 };
 
 const CARD_DATE_PREFIX = /^(\d{4}-\d{2}-\d{2})/;
+const SAFE_SLUG = /^[A-Za-z0-9][A-Za-z0-9_-]*$/;
 
 function sanitizeText(value) {
   if (typeof value !== 'string') return '';
@@ -48,7 +49,8 @@ function sanitizeUrl(value) {
     return parsed.href
       .replace(/\(/g, '%28')
       .replace(/\)/g, '%29')
-      .replace(/ /g, '%20');
+      .replace(/ /g, '%20')
+      .replace(/\\/g, '%5C');
   } catch {
     return null;
   }
@@ -117,6 +119,7 @@ export async function loadProfileInputs(rootDir = REPO_ROOT, options = {}) {
     for (const entry of entries) {
       if (!entry.isFile() || !entry.name.endsWith('.md')) continue;
       const slug = entry.name.replace(/\.md$/, '');
+      if (!SAFE_SLUG.test(slug)) continue;
       const filePath = path.join(articlesDir, entry.name);
       const raw = fs.readFileSync(filePath, 'utf8');
       const { data } = matter(raw, MATTER_OPTIONS);
