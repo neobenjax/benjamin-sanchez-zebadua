@@ -27,6 +27,12 @@ Known limits:
 - A PR opened with the built-in `GITHUB_TOKEN` does not start the other workflows, so required checks stay pending; a maintainer closes and reopens the PR to start CI, or a later change swaps in a fine-grained token or GitHub App (needs a new secret, not added here).
 - Squash-merging in the GitHub UI gives a verified commit; the bot commit itself is unsigned.
 
+## Content intake
+
+Workflow: [.github/workflows/content-intake.yml](../../.github/workflows/content-intake.yml). Triggers on `pull_request` (`opened`, `synchronize`, `reopened`, `edited`) for `version2`. Not yet a required check; 10m timeout.
+
+Runs `pnpm content:check` (`scripts/content/pr-guard.mjs`) to validate `content/experience/*` and `content/post/*` branch allowlists, symlinks/submodules, PR template sections, experience schema/rules, and article front matter/body rules (body wording is checked for changed articles on every PR into `version2`). It lives in its own workflow so editing a PR description re-runs the template check without restarting `build`, `e2e`, or `pixel-gate`.
+
 ## Linear stage sync
 
 Workflow: [.github/workflows/linear-sync.yml](../../.github/workflows/linear-sync.yml). Triggers on `pull_request` (`opened`, `reopened`, `ready_for_review`, `closed`) and `pull_request_review` (`submitted`) for `version2` and `main`.

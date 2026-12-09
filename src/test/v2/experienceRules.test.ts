@@ -332,4 +332,69 @@ roles:
     expect(paths).toContain('roles[0].acting[0].start');
     expect(paths).toContain('roles[1].id');
   });
+
+  it('R9 rejects labelling CanData-MCP as unpaid across all string fields while leaving other roles unaffected', () => {
+    const passing = makeFile([
+      makeRole({
+        id: 'canadian-open-data',
+        company: 'Canadian Open Data Agentic Platform (CanData-MCP)',
+        title: 'Project Lead & Solutions Architect',
+        nature: 'open-source',
+        start: undefined,
+        end: 'present',
+        summary: 'Open-source MCP server for Canadian open data.',
+        achievements: [
+          { text: 'Built MCP tooling for public datasets.', metric: '12 tools', source: 'GitHub repo', confirm: true },
+        ],
+        skills: ['TypeScript', 'MCP'],
+        links: [{ label: 'Repository', href: 'https://github.com/example/candata' }],
+      }),
+      makeRole({
+        id: 'volunteer-mentor',
+        company: 'Local Code Club',
+        summary: 'Unpaid community mentorship.',
+        achievements: [{ text: 'Un-paid workshop facilitation.', confirm: true }],
+        skills: ['Unpaid mentoring'],
+      }),
+    ]);
+    expect(validateExperienceRules(passing)).toEqual([]);
+
+    const failing = makeFile([
+      makeRole({
+        id: 'candata-mcp',
+        company: 'CanData-MCP (Unpaid)',
+        title: 'Project Lead & Solutions Architect',
+        nature: 'open-source',
+        start: undefined,
+        end: 'present',
+        location: 'Remote (unpaid)',
+        summary: 'Served in an un-paid capacity.',
+        acting: [{ title: 'Unpaid Lead', start: '2025-01', end: '2025-06' }],
+        achievements: [
+          {
+            text: 'Led architecture as an unpaid contributor.',
+            metric: 'Un-paid role',
+            source: 'Unpaid project notes',
+            confirm: true,
+          },
+        ],
+        skills: ['Unpaid leadership'],
+        links: [{ label: 'Unpaid project site', href: 'https://example.com' }],
+      }),
+    ]);
+    const problems = validateExperienceRules(failing);
+    const paths = problems.map((p) => p.path);
+    expect(paths).toContain('roles[0].company');
+    expect(paths).toContain('roles[0].location');
+    expect(paths).toContain('roles[0].summary');
+    expect(paths).toContain('roles[0].acting[0].title');
+    expect(paths).toContain('roles[0].achievements[0].text');
+    expect(paths).toContain('roles[0].achievements[0].metric');
+    expect(paths).toContain('roles[0].achievements[0].source');
+    expect(paths).toContain('roles[0].skills[0]');
+    expect(paths).toContain('roles[0].links[0].label');
+    for (const p of problems) {
+      expect(p.message).toBe('CanData-MCP must not be labelled "unpaid".');
+    }
+  });
 });
