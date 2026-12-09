@@ -13,6 +13,135 @@ import { resolveCvLink, type CvConfig } from '@/lib/cv';
 const root = path.resolve(import.meta.dirname, '../../..');
 const publicFile = '/benjamin-cv.pdf'; // an existing file in public/, used only as a test input
 
+function getPdfStreams(buf: Buffer): string[] {
+  const streams: string[] = [];
+  let offset = 0;
+
+  while (offset < buf.length) {
+    const streamIdx = buf.indexOf('stream', offset);
+    if (streamIdx === -1) break;
+
+    const prev = streamIdx === 0 ? 0x20 : buf[streamIdx - 1];
+    const isValidPrev =
+      prev === 0x20 || prev === 0x09 || prev === 0x0a || prev === 0x0d || prev === 0x0c || prev === 0x3e;
+    const after = streamIdx + 6;
+    const hasLf = buf[after] === 0x0a;
+    const hasCrLf = buf[after] === 0x0d && buf[after + 1] === 0x0a;
+
+    if (!isValidPrev || (!hasLf && !hasCrLf)) {
+      offset = streamIdx + 6;
+      continue;
+    }
+
+    const dataStart = hasCrLf ? after + 2 : after + 1;
+    const endIdx = buf.indexOf('endstream', dataStart);
+    if (endIdx === -1) break;
+
+    const slice = buf.subarray(dataStart, endIdx);
+    try {
+      streams.push(zlib.inflateSync(slice).toString('latin1'));
+    } catch {
+      streams.push(slice.toString('latin1'));
+    }
+    offset = endIdx + 9;
+  }
+
+  return streams;
+}
+
+function decodeUtf16BeHex(hex: string): string {
+  const clean = hex.replace(/\s+/g, '');
+  if (clean.length < 2 || clean.length % 2 !== 0) return '';
+  if (clean.length === 2) return String.fromCharCode(parseInt(clean, 16));
+  return Buffer.from(clean, 'hex').swap16().toString('utf16le');
+}
+
+function parseCMapStreams(streams: string[]): Map<string, string> {
+  const cmap = new Map<string, string>();
+
+  for (const stream of streams) {
+    if (!stream.includes('beginbfchar') && !stream.includes('beginbfrange')) continue;
+
+    for (const block of stream.matchAll(/beginbfchar\b([\s\S]*?)endbfchar/g)) {
+      for (const pair of block[1].matchAll(/<([0-9A-Fa-f]+)>\s*<([0-9A-Fa-f]+)>/g)) {
+        cmap.set(pair[1].toUpperCase(), decodeUtf16BeHex(pair[2]));
+      }
+    }
+
+    for (const block of stream.matchAll(/beginbfrange\b([\s\S]*?)endbfrange/g)) {
+      for (const entry of block[1].matchAll(
+        /<([0-9A-Fa-f]+)>\s*<([0-9A-Fa-f]+)>\s*(?:\[([\s\S]*?)\]|<([0-9A-Fa-f]+)>)/g
+      )) {
+        const loHex = entry[1];
+        const hiHex = entry[2];
+        const lo = parseInt(loHex, 16);
+        const hi = parseInt(hiHex, 16);
+        if (Number.isNaN(lo) || Number.isNaN(hi) || hi < lo || hi - lo > 65536) continue;
+
+        if (entry[3] !== undefined) {
+          const dsts = Array.from(entry[3].matchAll(/<([0-9A-Fa-f]+)>/g), (m) => m[1]);
+          for (let code = lo, idx = 0; code <= hi && idx < dsts.length; code++, idx++) {
+            const key = code.toString(16).toUpperCase().padStart(loHex.length, '0');
+            cmap.set(key, decodeUtf16BeHex(dsts[idx]));
+          }
+        } else if (entry[4] !== undefined) {
+          const baseDstHex = entry[4];
+          const baseDst = parseInt(baseDstHex, 16);
+          if (Number.isNaN(baseDst)) continue;
+          for (let code = lo; code <= hi; code++) {
+            const key = code.toString(16).toUpperCase().padStart(loHex.length, '0');
+            const dstHex = (baseDst + (code - lo)).toString(16).toUpperCase().padStart(baseDstHex.length, '0');
+            cmap.set(key, decodeUtf16BeHex(dstHex));
+          }
+        }
+      }
+    }
+  }
+
+  return cmap;
+}
+
+function decodeHexString(hex: string, cmap: Map<string, string>): string {
+  const clean = hex.replace(/\s+/g, '').toUpperCase();
+  let out = '';
+  for (let i = 0; i < clean.length; i += 4) {
+    const code = clean.slice(i, i + 4);
+    if (code.length === 4) {
+      out += cmap.get(code) ?? String.fromCharCode(parseInt(code, 16) & 0xff);
+    } else if (code.length >= 2) {
+      out += String.fromCharCode(parseInt(code.slice(0, 2), 16) & 0xff);
+    }
+  }
+  return out;
+}
+
+function extractStreamText(stream: string, cmap: Map<string, string>): string {
+  const pieces: string[] = [];
+  const textOpRe = /(?:\[([\s\S]*?)\]\s*TJ\b|(<[0-9A-Fa-f\s]+>|\((?:\\.|[^\\()])*\))\s*Tj\b)/g;
+
+  for (const op of stream.matchAll(textOpRe)) {
+    const body = op[1] ?? op[2] ?? '';
+    for (const token of body.matchAll(/<([0-9A-Fa-f\s]+)>|\(((?:\\.|[^\\()])*)\)/g)) {
+      if (token[1] !== undefined) {
+        pieces.push(decodeHexString(token[1], cmap));
+      } else if (token[2] !== undefined) {
+        pieces.push(token[2]);
+      }
+    }
+  }
+
+  return pieces.join('');
+}
+
+export function extractPdfText(buf: Buffer): string {
+  const streams = getPdfStreams(buf);
+  const cmap = parseCMapStreams(streams);
+  return streams
+    .map((stream) => extractStreamText(stream, cmap))
+    .filter(Boolean)
+    .join('\n');
+}
+
 describe('CV button config (SIDE-57, US-021)', () => {
   it('site data has one cv entry shaped { href, status }, and the default status is todo', () => {
     expect(SITE.cv).toEqual(expect.objectContaining({ status: 'todo' }));
@@ -140,32 +269,24 @@ describe('guard: a CV tailored to one employer is never published (SIDE-57, D-01
   const binary = /\.(png|jpe?g|webp|ico|gif|woff2?|ttf|otf|mp4)$/i;
   const self = 'src/test/v2/cvButton.test.tsx';
   const employer = /com+is+ion+[\s._-]*ai?re/i;
-  const pdfStrippedEmployer = new RegExp(['commis', 'sion?aires?'].join(''), 'i');
 
   function pdfMentionsEmployer(buf: Buffer): boolean {
     if (employer.test(buf.toString('latin1'))) return true;
 
-    let offset = 0;
-    while (offset < buf.length) {
-      const streamIdx = buf.indexOf('stream', offset);
-      if (streamIdx === -1) break;
-      let dataStart = streamIdx + 6;
-      if (buf[dataStart] === 0x0d) dataStart++;
-      if (buf[dataStart] === 0x0a) dataStart++;
-
-      const endIdx = buf.indexOf('endstream', dataStart);
-      if (endIdx === -1) break;
-
-      const slice = buf.subarray(dataStart, endIdx);
-      try {
-        const inflated = zlib.inflateSync(slice).toString('latin1');
-        if (employer.test(inflated)) return true;
-        if (pdfStrippedEmployer.test(inflated.replace(/[^A-Za-z]/g, ''))) return true;
-      } catch {
-        // ignore blocks that fail to inflate
-      }
-      offset = endIdx + 9;
+    const streams = getPdfStreams(buf);
+    for (const stream of streams) {
+      if (employer.test(stream)) return true;
     }
+
+    const cmap = parseCMapStreams(streams);
+    const decoded = streams
+      .map((stream) => extractStreamText(stream, cmap))
+      .filter(Boolean)
+      .join('\n');
+
+    if (employer.test(decoded)) return true;
+    if (employer.test(decoded.replace(/[^A-Za-z]/g, ''))) return true;
+
     return false;
   }
 
@@ -202,6 +323,61 @@ describe('guard: a CV tailored to one employer is never published (SIDE-57, D-01
     ]);
     expect(pdfMentionsEmployer(samplePdf)).toBe(true);
     expect(pdfMentionsEmployer(fs.readFileSync(path.join(root, 'public', publicFile)))).toBe(false);
+  });
+
+  it('extractPdfText decodes ToUnicode CMaps in public/benjamin-cv.pdf', () => {
+    const buf = fs.readFileSync(path.join(root, 'public', publicFile));
+    const lettersOnly = extractPdfText(buf).replace(/[^A-Za-z]/g, '').toLowerCase();
+    expect(lettersOnly).toContain('benjamin');
+    expect(lettersOnly).toContain('sanchez');
+  });
+
+  it('PDF scanner flags deflated ToUnicode CMap + hex Tj and TJ arrays', () => {
+    const name = ['Commis', 'sionaires'].join('');
+    const bfcharLines = Array.from(name, (ch, i) => {
+      const gid = (i + 1).toString(16).toUpperCase().padStart(4, '0');
+      const uni = ch.charCodeAt(0).toString(16).toUpperCase().padStart(4, '0');
+      return `<${gid}> <${uni}>`;
+    }).join('\n');
+    const cmap = [
+      'begincmap',
+      `${name.length} beginbfchar`,
+      bfcharLines,
+      'endbfchar',
+      'endcmap',
+    ].join('\n');
+
+    const allGids = Array.from(name, (_, i) => (i + 1).toString(16).toUpperCase().padStart(4, '0')).join('');
+    const tjContent = `BT <${allGids}> Tj ET`;
+    const tjPdf = Buffer.concat([
+      Buffer.from('stream\n'),
+      zlib.deflateSync(Buffer.from(cmap)),
+      Buffer.from('\nendstream\nstream\n'),
+      zlib.deflateSync(Buffer.from(tjContent)),
+      Buffer.from('\nendstream'),
+    ]);
+    expect(pdfMentionsEmployer(tjPdf)).toBe(true);
+
+    const tjArrayParts = Array.from(name, (_, i) => `<${(i + 1).toString(16).toUpperCase().padStart(4, '0')}>`).join(' -20 ');
+    const tjArrayContent = `BT [${tjArrayParts}] TJ ET`;
+    const tjArrayPdf = Buffer.concat([
+      Buffer.from('stream\n'),
+      zlib.deflateSync(Buffer.from(cmap)),
+      Buffer.from('\nendstream\nstream\n'),
+      zlib.deflateSync(Buffer.from(tjArrayContent)),
+      Buffer.from('\nendstream'),
+    ]);
+    expect(pdfMentionsEmployer(tjArrayPdf)).toBe(true);
+  });
+
+  it('PDF scanner does not get fooled by "upstream" before a deflated stream', () => {
+    const sampleText = `(${['Commis', 'sionaires'].join('')}) Tj`;
+    const samplePdf = Buffer.concat([
+      Buffer.from('% upstream\nstream\n'),
+      zlib.deflateSync(Buffer.from(sampleText)),
+      Buffer.from('\nendstream'),
+    ]);
+    expect(pdfMentionsEmployer(samplePdf)).toBe(true);
   });
 
   it('the configured CV href does not point at that employer', () => {
