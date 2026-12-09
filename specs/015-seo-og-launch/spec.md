@@ -35,6 +35,8 @@ Lighthouse CI budgets become blocking; remove /old and v1 dead code; image forma
 1. **Given** a PR to version2, **When** Lighthouse CI runs on /, **Then** Perf >= 90, A11y >= 95, LCP <= 2.5 s or the job fails  
    _id: `us-027-ac1` (maps to a test name and, for UI, a pixel-gate `acceptance.md` heading)_
 
+**Status**: Two-tier Lighthouse CI and first-load JS budgets landed as D-063 (see [performance-budgets.md](../../docs/qa/performance-budgets.md)); dead-code removal, image formats, and speculation rules remain open.
+
 ---
 
 ### User Story 3 - Launch: version2 to main with Benjamin's OK (US-028, Priority: P2)
