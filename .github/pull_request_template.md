@@ -1,3 +1,5 @@
+<!-- Opening a content PR (experience or post)? Use `?template=content.md`. -->
+
 ## What and why
 
 <!-- One or two sentences. -->

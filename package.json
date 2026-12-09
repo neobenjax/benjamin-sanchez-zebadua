@@ -24,6 +24,7 @@
     "issue:render": "node scripts/product/render-issue.mjs",
     "ci:quality": "pnpm lint && pnpm lint:css && pnpm lint:docs && pnpm typecheck && pnpm test",
     "lint:docs": "node scripts/check-doc-links.mjs",
+    "content:check": "node scripts/content/pr-guard.mjs",
     "teaser:draft": "node scripts/linkedin-teaser.mjs",
     "sync:readmes": "node scripts/projects/sync-readmes.mjs"
   },

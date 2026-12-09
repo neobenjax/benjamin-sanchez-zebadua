@@ -53,7 +53,7 @@ interface ParsedArticleFile extends ArticleSummary {
   content: string;
 }
 
-const MATTER_OPTIONS = {
+export const MATTER_OPTIONS = {
   engines: {
     js: () => ({}),
     javascript: () => ({}),
@@ -62,7 +62,7 @@ const MATTER_OPTIONS = {
 };
 
 const CARD_DATE_PREFIX = /^(\d{4}-\d{2}-\d{2})/;
-const SAFE_SLUG = /^[A-Za-z0-9][A-Za-z0-9_-]*$/;
+export const SAFE_SLUG = /^[A-Za-z0-9][A-Za-z0-9_-]*$/;
 
 export function articleCanonicalPath(slug: string): string {
   return articleHref(slug);

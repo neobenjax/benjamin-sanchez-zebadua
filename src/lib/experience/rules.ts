@@ -7,7 +7,8 @@ export interface RuleProblem {
 
 const PRODUCT_MANAGER_RE = /product\s+manager/i;
 const BBVA_RE = /bbva/i;
-const CANDATA_RE = /candata|canadian open data|canadian-open-data/i;
+export const CANDATA_RE = /candata|canadian open data|canadian-open-data/i;
+const UNPAID_RE = /\bun-?paid\b/i;
 const DISALLOWED_AI_RE =
   /\b(ChatGPT|OpenAI|Claude|Anthropic|Cursor|Codex|Grok|Llama|Mistral|Antigravity|Windsurf)\b/i;
 const BARE_AI_RE = /\b(Gemini|Copilot)\b/i;
@@ -17,7 +18,7 @@ const DASH_RE = /[\u2013\u2014]/;
 const BANNED_WORDS_RE =
   /\b(delve|testament|tapestry|pivotal|crucial|furthermore|subsequently|seamless|seamlessly|foster|synergy|multifaceted|spearheaded|leveraged|orchestrated|passionate about|robust|game-changer|paramount|imperative|inundated|ubiquitous|esoteric|discourse|paradigm|interplay|vibrant|underscores|highlights|allow me to|it is worth noting that|elevate|reimagined)\b/i;
 
-function hasDisallowedAiTool(text: string): boolean {
+export function hasDisallowedAiTool(text: string): boolean {
   if (DISALLOWED_AI_RE.test(text)) {
     return true;
   }
@@ -25,39 +26,49 @@ function hasDisallowedAiTool(text: string): boolean {
   return BARE_AI_RE.test(withoutAllowed);
 }
 
+function collectRoleTextEntries(
+  role: ExperienceFile['roles'][number],
+  i: number,
+): { path: string; value: string; checkVoice: boolean }[] {
+  const prefix = `roles[${i}]`;
+  const entries: { path: string; value: string; checkVoice: boolean }[] = [
+    { path: `${prefix}.id`, value: role.id, checkVoice: false },
+    { path: `${prefix}.title`, value: role.title, checkVoice: true },
+    { path: `${prefix}.company`, value: role.company, checkVoice: true },
+  ];
+  if (role.location !== undefined) {
+    entries.push({ path: `${prefix}.location`, value: role.location, checkVoice: true });
+  }
+  if (role.summary !== undefined) {
+    entries.push({ path: `${prefix}.summary`, value: role.summary, checkVoice: true });
+  }
+  (role.acting ?? []).forEach((act, j) => {
+    entries.push({ path: `${prefix}.acting[${j}].title`, value: act.title, checkVoice: true });
+  });
+  role.achievements.forEach((ach, j) => {
+    entries.push({ path: `${prefix}.achievements[${j}].text`, value: ach.text, checkVoice: true });
+    if (ach.metric !== undefined) {
+      entries.push({ path: `${prefix}.achievements[${j}].metric`, value: ach.metric, checkVoice: true });
+    }
+    if (ach.source !== undefined) {
+      entries.push({ path: `${prefix}.achievements[${j}].source`, value: ach.source, checkVoice: true });
+    }
+  });
+  role.skills.forEach((skill, j) => {
+    entries.push({ path: `${prefix}.skills[${j}]`, value: skill, checkVoice: true });
+  });
+  role.links.forEach((link, j) => {
+    entries.push({ path: `${prefix}.links[${j}].label`, value: link.label, checkVoice: true });
+    entries.push({ path: `${prefix}.links[${j}].href`, value: link.href, checkVoice: false });
+  });
+  return entries;
+}
+
 function collectTextEntries(data: ExperienceFile): { path: string; value: string; checkVoice: boolean }[] {
   const entries: { path: string; value: string; checkVoice: boolean }[] = [];
 
   data.roles.forEach((role, i) => {
-    const prefix = `roles[${i}]`;
-    entries.push({ path: `${prefix}.id`, value: role.id, checkVoice: false });
-    entries.push({ path: `${prefix}.title`, value: role.title, checkVoice: true });
-    entries.push({ path: `${prefix}.company`, value: role.company, checkVoice: true });
-    if (role.location !== undefined) {
-      entries.push({ path: `${prefix}.location`, value: role.location, checkVoice: true });
-    }
-    if (role.summary !== undefined) {
-      entries.push({ path: `${prefix}.summary`, value: role.summary, checkVoice: true });
-    }
-    (role.acting ?? []).forEach((act, j) => {
-      entries.push({ path: `${prefix}.acting[${j}].title`, value: act.title, checkVoice: true });
-    });
-    role.achievements.forEach((ach, j) => {
-      entries.push({ path: `${prefix}.achievements[${j}].text`, value: ach.text, checkVoice: true });
-      if (ach.metric !== undefined) {
-        entries.push({ path: `${prefix}.achievements[${j}].metric`, value: ach.metric, checkVoice: true });
-      }
-      if (ach.source !== undefined) {
-        entries.push({ path: `${prefix}.achievements[${j}].source`, value: ach.source, checkVoice: true });
-      }
-    });
-    role.skills.forEach((skill, j) => {
-      entries.push({ path: `${prefix}.skills[${j}]`, value: skill, checkVoice: true });
-    });
-    role.links.forEach((link, j) => {
-      entries.push({ path: `${prefix}.links[${j}].label`, value: link.label, checkVoice: true });
-      entries.push({ path: `${prefix}.links[${j}].href`, value: link.href, checkVoice: false });
-    });
+    entries.push(...collectRoleTextEntries(role, i));
   });
 
   (data.languages ?? []).forEach((lang, i) => {
@@ -172,6 +183,16 @@ export function validateExperienceRules(data: ExperienceFile): RuleProblem[] {
           path: `${prefix}.end`,
           message: 'CanData end must be "present".',
         });
+      }
+
+      // R9: CanData-MCP must never be labelled unpaid
+      for (const entry of collectRoleTextEntries(role, i)) {
+        if (entry.checkVoice && UNPAID_RE.test(entry.value)) {
+          problems.push({
+            path: entry.path,
+            message: 'CanData-MCP must not be labelled "unpaid".',
+          });
+        }
       }
     }
 
