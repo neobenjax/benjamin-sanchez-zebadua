@@ -1,11 +1,9 @@
+import type { CvConfig } from '@/lib/cv';
+
 /**
  * Site identity and contact (front page, nav, footer).
  * Copy: Jobber's value-prop.md (#2 headline, #1 support), voice-and-tone.md (plain voice).
  */
-export interface CvAsset {
-  href: string;
-  label: string;
-}
 
 export const SITE = {
   name: 'Benjamin Sanchez Zebadua',
@@ -21,9 +19,9 @@ export const SITE = {
     'Business people and developers often describe the same need in different words. I make it clear, then I ship it.',
   footerQuote: 'Found it. Built it. Shipped.',
   /**
-   * TODO(SIDE-57): pluggable CV asset. There is no master CV yet, and the tailored
-   * Commissionaires CV must not be published. Set to { href: '/cv/benjamin-sanchez-zebadua.pdf', label: 'CV (PDF)' }
-   * once Benjamin provides the file.
+   * TODO(SIDE-57): pluggable CV asset. A CV tailored to one specific employer must not be published.
+   * To publish the master CV, put the file in public/ and set cv to
+   * { href: '/cv/<file>.pdf', status: 'ready' }.
    */
-  cv: null as CvAsset | null,
+  cv: { href: '', status: 'todo' } satisfies CvConfig,
 } as const;
