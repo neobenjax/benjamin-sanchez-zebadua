@@ -14,4 +14,4 @@ Order: every `test` task before the `impl` task it covers. `[decide]` items need
 
 - [x] **T1306** [test] `scripts/projects/sync-readmes.test.mjs` and `scripts/projects/sync-github-workflow.test.mjs` (`us-022-ac1`, `us-022-ac2`).
 - [x] **T1307** [impl] Idempotent `scripts/projects/sync-readmes.mjs`, `pnpm sync:github`, and `.github/workflows/sync-github-projects.yml`.
-- [x] **T1308** [docs] `docs/devops/ci-cd.md`, `docs/devops/secrets.md`, `docs/content/open-questions.md` (Q-GH1..Q-GH4), `docs/decision-log.md` (D-060), `specs/013-sync-automations/spec.md`, `src/data/projects.ts` comment.
+- [x] **T1308** [docs] `docs/devops/ci-cd.md`, `docs/devops/secrets.md`, `docs/content/open-questions.md` (Q-GH1..Q-GH4), `docs/decision-log.md` (D-061), `specs/013-sync-automations/spec.md`, `src/data/projects.ts` comment.

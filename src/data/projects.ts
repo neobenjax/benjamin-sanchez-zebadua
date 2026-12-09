@@ -5,7 +5,7 @@
  * - mindbubble has no public repo link (404);
  * - "why" lines for companion, nudgenode, skills and mindbubble were approved by Benjamin on 2026-12-05 (Q-03, D-050) and are shown in production.
  * Order and selection are open question Q-01. The committed README snapshots are
- * refreshed by `pnpm sync:github` (D-060) and nothing here is fetched at runtime.
+ * refreshed by `pnpm sync:github` (D-061) and nothing here is fetched at runtime.
  */
 export interface Project {
   id: string;
