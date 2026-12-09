@@ -1,3 +1,4 @@
+import { Fragment } from 'react';
 import type { TimelineRoleView } from '@/lib/experience/load';
 import type { ExperienceLanguage } from '@/lib/experience/schema';
 
@@ -6,16 +7,33 @@ export interface ExperienceTimelineProps {
   languages?: ExperienceLanguage[];
 }
 
+function LanguagesLine({ languages }: { languages: ExperienceLanguage[] }) {
+  if (languages.length === 0) return null;
+  return (
+    <p className="v2-xp-languages">
+      {'Languages: '}
+      {languages.map((lang, idx) => (
+        <Fragment key={`${lang.name}-${idx}`}>
+          {idx > 0 && ', '}
+          {`${lang.name} (${lang.level})`}
+          {lang.confirm === false && (
+            <>
+              <span aria-hidden="true"> / </span>
+              <span className="v2-draft">Not confirmed yet</span>
+            </>
+          )}
+        </Fragment>
+      ))}
+    </p>
+  );
+}
+
 export default function ExperienceTimeline({ roles, languages = [] }: ExperienceTimelineProps) {
   if (roles.length === 0) {
     return (
       <>
         <p className="v2-xp-empty">No roles to show yet.</p>
-        {languages.length > 0 && (
-          <p className="v2-xp-languages">
-            Languages: {languages.map((lang) => `${lang.name} (${lang.level})`).join(', ')}
-          </p>
-        )}
+        <LanguagesLine languages={languages} />
       </>
     );
   }
@@ -93,11 +111,7 @@ export default function ExperienceTimeline({ roles, languages = [] }: Experience
           );
         })}
       </ol>
-      {languages.length > 0 && (
-        <p className="v2-xp-languages">
-          Languages: {languages.map((lang) => `${lang.name} (${lang.level})`).join(', ')}
-        </p>
-      )}
+      <LanguagesLine languages={languages} />
     </div>
   );
 }

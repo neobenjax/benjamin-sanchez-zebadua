@@ -22,10 +22,10 @@
  *        links: { label: string; href: string }[];
  *        hasDetails: boolean;
  *      }
- *    - TimelineViewModel: { roles: TimelineRoleView[]; languages: { name: string; level: string }[] }
+ *    - TimelineViewModel: { roles: TimelineRoleView[]; languages: ExperienceLanguage[] } // { name; level; confirm }
  *
  * 2. src/components/v2/ExperienceTimeline.tsx:
- *    - export interface ExperienceTimelineProps { roles: TimelineRoleView[]; languages?: { name: string; level: string }[] }
+ *    - export interface ExperienceTimelineProps { roles: TimelineRoleView[]; languages?: ExperienceLanguage[] }
  *    - export default function ExperienceTimeline({ roles, languages }: ExperienceTimelineProps)
  *      Server-safe presentational component taking only already-filtered view data.
  *
@@ -149,6 +149,29 @@ describe('ExperienceTimeline component', () => {
     expect(unconfirmedMeta.textContent).toContain(' / Not confirmed yet');
     const unconfirmedDetailsAch = unconfirmedLi.querySelector('.v2-xp-achievements') as HTMLElement;
     expect(within(unconfirmedDetailsAch).getByText('Not confirmed yet')).toBeInTheDocument();
+  });
+
+  it('shows "Not confirmed yet" flag with a separator only on unconfirmed languages (development mode)', () => {
+    const yaml = `version: 1
+roles: []
+languages:
+  - name: English
+    level: Native
+    confirm: true
+  - name: French
+    level: Introductory
+    confirm: false
+`;
+    const data = parseExperience(yaml, 'lang-mixed.yaml');
+    const devView = buildTimeline(data, { NODE_ENV: 'development' } as NodeJS.ProcessEnv);
+
+    const { container } = render(<ExperienceTimeline roles={devView.roles} languages={devView.languages} />);
+    const langPara = container.querySelector('.v2-xp-languages') as HTMLElement;
+    expect(langPara).not.toBeNull();
+    expect(langPara.textContent).toBe('Languages: English (Native), French (Introductory) / Not confirmed yet');
+    const draftFlags = within(langPara).getAllByText('Not confirmed yet');
+    expect(draftFlags).toHaveLength(1);
+    expect(draftFlags[0]).toHaveClass('v2-draft');
   });
 
   it('renders plain empty state sentence when roles list is empty and passes axe', async () => {

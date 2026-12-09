@@ -72,6 +72,7 @@ roles:
     }
     expect(caught).toBeInstanceOf(ExperienceValidationError);
     expect((caught as Error).message).toContain('content/experience/alias.yaml');
+    expect((caught as Error).message).toMatch(/alias/i);
   });
 
   it('loadExperience throws ExperienceValidationError without the machine path when the file cannot be read', () => {
@@ -175,10 +176,18 @@ roles:
     expect(stealth?.confirmed).toBe(false);
     const confirmedRole = devView.roles.find((r) => r.id === 'confirmed-role');
     expect(confirmedRole?.remainingAchievements.some((a) => !a.confirmed)).toBe(true);
-    expect('source' in (prodView.roles[0].leadResult ?? {})).toBe(false);
-    expect('metric' in (prodView.roles[0].leadResult ?? {})).toBe(false);
     expect('source' in (confirmedRole?.remainingAchievements[0] ?? {})).toBe(false);
     expect('metric' in (confirmedRole?.remainingAchievements[0] ?? {})).toBe(false);
+
+    const validA = parseExperience(readFixture('valid-a.yaml'), 'valid-a.yaml');
+    const validAView = buildTimeline(validA, { NODE_ENV: 'production' } as NodeJS.ProcessEnv);
+    const northstar = validAView.roles.find((r) => r.id === 'northstar-labs');
+    const leadResult = northstar?.leadResult;
+    expect(leadResult).toBeDefined();
+    if (leadResult) {
+      expect('source' in leadResult).toBe(false);
+      expect('metric' in leadResult).toBe(false);
+    }
   });
 
   it('hides confirm:false languages in production and shows them in development', () => {

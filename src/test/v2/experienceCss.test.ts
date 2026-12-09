@@ -12,6 +12,25 @@ function extractRuleBlock(css: string, selector: string): string {
   return match ? match[1] : '';
 }
 
+function extractAtRuleBlock(css: string, atRuleRegex: RegExp): string | null {
+  const match = atRuleRegex.exec(css);
+  if (!match) return null;
+  const openBraceIndex = css.indexOf('{', match.index);
+  if (openBraceIndex === -1) return null;
+
+  let depth = 0;
+  for (let i = openBraceIndex; i < css.length; i++) {
+    if (css[i] === '{') depth++;
+    else if (css[i] === '}') {
+      depth--;
+      if (depth === 0) {
+        return css.slice(openBraceIndex + 1, i);
+      }
+    }
+  }
+  return null;
+}
+
 function findEnclosingHeaders(css: string, index: number): string[] {
   const headers: string[] = [];
   const stack: { header: string; start: number }[] = [];
@@ -41,6 +60,7 @@ describe('experience.css contract', () => {
   it('keeps the native disclosure marker on .v2-xp-more summary (does not use display: inline-flex or none)', () => {
     const summaryBlock = extractRuleBlock(CSS, '.v2-xp-more summary');
     expect(summaryBlock).not.toBe('');
+    expect(summaryBlock).toMatch(/display\s*:\s*list-item\b/i);
     expect(summaryBlock).not.toMatch(/display\s*:\s*(inline-flex|none)\b/i);
     expect(summaryBlock).toMatch(/overflow-wrap\s*:\s*anywhere\b/i);
 
@@ -71,12 +91,17 @@ describe('experience.css contract', () => {
       if (hasAnimTimeline || hasNonNoneAnim) {
         foundScrollAnim = true;
         const headers = findEnclosingHeaders(CSS, match.index).join(' ');
+        expect(headers, `Rule "${match[1].trim()}" must be inside @media screen ...`).toMatch(/@media\s+screen\b/i);
         expect(headers, `Rule "${match[1].trim()}" must be inside @supports (animation-timeline: ...)`).toMatch(
           /@supports\s*\(\s*animation-timeline\s*:/i,
         );
         expect(headers, `Rule "${match[1].trim()}" must be inside prefers-reduced-motion: no-preference`).toMatch(
           /prefers-reduced-motion\s*:\s*no-preference/i,
         );
+        if (match[1].includes('.v2-xp-item') && hasNonNoneAnim) {
+          const animMatch = /animation\s*:\s*([^;]+)/i.exec(body);
+          expect(animMatch?.[1] ?? '').toMatch(/\blinear\b/i);
+        }
       }
     }
 
@@ -84,11 +109,12 @@ describe('experience.css contract', () => {
   });
 
   it('disables Story Mode animations in @media print', () => {
-    const printMatch = /@media\s+print\s*\{([\s\S]*?)\}\s*(?:@|$|\n\n)/m.exec(CSS);
-    expect(printMatch).not.toBeNull();
-    const printBody = printMatch ? printMatch[1] : '';
+    const printBody = extractAtRuleBlock(CSS, /@media\s+print\s*\{/m);
+    expect(printBody).not.toBeNull();
     expect(printBody).toContain('.v2-xp::before');
     expect(printBody).toContain('.v2-xp-item');
     expect(printBody).toMatch(/animation\s*:\s*none\b/i);
+    expect(printBody).toMatch(/opacity\s*:\s*1\b/i);
+    expect(printBody).toMatch(/transform\s*:\s*none\b/i);
   });
 });
