@@ -1,0 +1,86 @@
+# Refreshes curated project README snapshots weekly and opens a PR into version2.
+# Uses only the built-in GITHUB_TOKEN. Never targets main.
+name: GitHub projects sync
+
+on:
+  schedule:
+    - cron: '17 9 * * 1'
+  workflow_dispatch:
+    inputs:
+      dry_run:
+        description: 'Run without committing, pushing, or opening a PR'
+        required: false
+        type: boolean
+        default: false
+
+permissions:
+  contents: read
+
+concurrency:
+  group: sync-github-projects
+  cancel-in-progress: false
+
+jobs:
+  sync-projects:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      contents: write
+      pull-requests: write
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+        with:
+          ref: version2
+          persist-credentials: false
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4.4.0
+        with:
+          node-version: '22'
+      - name: Sync project READMEs
+        id: sync
+        continue-on-error: true
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          DRY_RUN: ${{ inputs.dry_run }}
+        run: |
+          args=(--summary "$RUNNER_TEMP/sync-summary.md")
+          if [ "${DRY_RUN}" = "true" ]; then
+            args+=(--dry-run)
+          fi
+          node scripts/projects/sync-readmes.mjs "${args[@]}"
+      - name: Open or update pull request
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          GITHUB_REPOSITORY: ${{ github.repository }}
+          DRY_RUN: ${{ inputs.dry_run }}
+        run: |
+          set -euo pipefail
+          if [ "${DRY_RUN}" = "true" ]; then
+            echo "Dry run; skipping commit, push, and PR."
+            echo "Dry run; skipping commit, push, and PR." >> "$GITHUB_STEP_SUMMARY"
+            exit 0
+          fi
+          if [ -z "$(git status --porcelain -- content/projects)" ]; then
+            echo "No changes; no PR opened."
+            echo "No changes; no PR opened." >> "$GITHUB_STEP_SUMMARY"
+            exit 0
+          fi
+          git checkout -B bot/sync-github-projects
+          git add content/projects
+          git -c user.name="github-actions[bot]" -c user.email="41898282+github-actions[bot]@users.noreply.github.com" commit -m "Refresh GitHub project snapshots"
+          git -c credential.helper= push --force "https://x-access-token:${GITHUB_TOKEN}@github.com/${GITHUB_REPOSITORY}.git" "HEAD:refs/heads/bot/sync-github-projects"
+          summary_file="$RUNNER_TEMP/sync-summary.md"
+          if [ ! -f "$summary_file" ]; then
+            printf 'Updated project snapshots.\n' > "$summary_file"
+          fi
+          existing_pr="$(gh pr list --base version2 --head bot/sync-github-projects --state open --json number --jq '.[0].number // empty')"
+          if [ -n "$existing_pr" ]; then
+            gh pr edit "$existing_pr" --title "Refresh GitHub project snapshots" --body-file "$summary_file"
+          else
+            gh pr create --base version2 --head bot/sync-github-projects --title "Refresh GitHub project snapshots" --body-file "$summary_file"
+          fi
+      - name: Fail if any project sync failed
+        if: steps.sync.outcome == 'failure'
+        run: |
+          echo "One or more project syncs failed." >&2
+          exit 1

@@ -4,8 +4,8 @@
  * - no licences; COD is "In progress" and its hosted site is not linked;
  * - mindbubble has no public repo link (404);
  * - "why" lines for companion, nudgenode, skills and mindbubble were approved by Benjamin on 2026-12-05 (Q-03, D-050) and are shown in production.
- * Order and selection are open question Q-01. A GitHub fallback (SIDE-58) fills
- * `updated` at build time when GITHUB data is available; nothing here is fetched at runtime.
+ * Order and selection are open question Q-01. The committed README snapshots are
+ * refreshed by `pnpm sync:github` (D-060) and nothing here is fetched at runtime.
  */
 export interface Project {
   id: string;

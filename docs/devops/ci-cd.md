@@ -9,7 +9,22 @@ Workflow: [.github/workflows/ci.yml](../../.github/workflows/ci.yml). Triggers: 
 | e2e | yes (20m timeout) | Playwright on `next start` at 1440x900 and 390x844 + axe ratchet |
 | pixel-gate | 3 home captures blocking (`home`, `home-fold`, `home-footer`, `maxDiff: 0.08`); other routes report-only (D-036; 90s per call, 25m run step / 30m job timeout) | pinned eval-tools `b9370f8` (D-042), Chromium 1.65.1, every route x viewport (`/?pg=1` for home): Gate 1 + Gate 3 static, Gate 2 when a reference exists; the job summary is a single table from `scripts/pixel-gate/run.mjs` (one row per route x viewport, with Diff/Limit/result) and each CLI call passes `--no-step-summary` (D-044); the `pixel-gate-reports` artifact uploads `.visual-eval/` (diff images and reports) |
 
-Planned: Lighthouse CI (M5, blocking), content schema/copy lint (M1), GitHub projects sync (M4, scheduled), profile README (M4).
+Planned: Lighthouse CI (M5, blocking), content schema/copy lint (M1), profile README (M4).
+
+## GitHub projects sync
+
+Workflow: [.github/workflows/sync-github-projects.yml](../../.github/workflows/sync-github-projects.yml). Runs `pnpm sync:github` (`scripts/projects/sync-readmes.mjs`) on a weekly schedule (Mondays at 09:17 UTC) and on manual `workflow_dispatch` (with a `dry_run` boolean input, default `false`). Local dry-run: `pnpm sync:github -- --dry-run` (or `SYNC_DRY_RUN=1`).
+
+The sync is idempotent: if a project's fetched `README.md` is byte-identical to the committed snapshot and `repo` and `branch` in `meta.json` are unchanged, it writes nothing so `sha` and `fetchedAt` do not churn. When nothing changes across `content/projects/`, the workflow prints `No changes; no PR opened.` and opens no PR.
+
+When at least one project changes, the workflow commits only `content/projects/` to the bot-owned branch `bot/sync-github-projects` and opens (or updates) a PR into `version2` titled `Refresh GitHub project snapshots`. The PR body comes from `--summary "$RUNNER_TEMP/sync-summary.md"`, which lists only updated slugs, `owner/repo`, and 7-character SHAs (never README text). For any updated slug that has an `override.md`, the summary adds a note that the site-side override wins over `README.md` and should be re-checked against the new README.
+
+Known limits:
+
+- Scheduled workflows only run from the repository's default branch (`main`), so the schedule stays dormant until the site is launched; the workflow checks out and targets `version2` for now, and the target changes to `main` at launch.
+- The repository setting "Allow GitHub Actions to create and approve pull requests" must be turned on.
+- A PR opened with the built-in `GITHUB_TOKEN` does not start the other workflows, so required checks stay pending; a maintainer closes and reopens the PR to start CI, or a later change swaps in a fine-grained token or GitHub App (needs a new secret, not added here).
+- Squash-merging in the GitHub UI gives a verified commit; the bot commit itself is unsigned.
 
 ## Linear stage sync
 
