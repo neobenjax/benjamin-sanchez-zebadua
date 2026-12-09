@@ -39,7 +39,7 @@ function getPdfStreams(buf: Buffer): string[] {
 
     const slice = buf.subarray(dataStart, endIdx);
     try {
-      streams.push(zlib.inflateSync(slice).toString('latin1'));
+      streams.push(zlib.inflateSync(slice, { maxOutputLength: 32 * 1024 * 1024 }).toString('latin1'));
     } catch {
       streams.push(slice.toString('latin1'));
     }
@@ -51,8 +51,8 @@ function getPdfStreams(buf: Buffer): string[] {
 
 function decodeUtf16BeHex(hex: string): string {
   const clean = hex.replace(/\s+/g, '');
-  if (clean.length < 2 || clean.length % 2 !== 0) return '';
   if (clean.length === 2) return String.fromCharCode(parseInt(clean, 16));
+  if (clean.length < 4 || clean.length % 4 !== 0) return '';
   return Buffer.from(clean, 'hex').swap16().toString('utf16le');
 }
 
@@ -60,6 +60,7 @@ function parseCMapStreams(streams: string[]): Map<string, string> {
   const cmap = new Map<string, string>();
 
   for (const stream of streams) {
+    if (!stream.includes('endbfchar') && !stream.includes('endbfrange')) continue;
     if (!stream.includes('beginbfchar') && !stream.includes('beginbfrange')) continue;
 
     for (const block of stream.matchAll(/beginbfchar\b([\s\S]*?)endbfchar/g)) {
@@ -74,9 +75,10 @@ function parseCMapStreams(streams: string[]): Map<string, string> {
       )) {
         const loHex = entry[1];
         const hiHex = entry[2];
+        if (loHex.length > 8 || hiHex.length > 8) continue;
         const lo = parseInt(loHex, 16);
         const hi = parseInt(hiHex, 16);
-        if (Number.isNaN(lo) || Number.isNaN(hi) || hi < lo || hi - lo > 65536) continue;
+        if (!Number.isSafeInteger(lo) || !Number.isSafeInteger(hi) || hi < lo || hi - lo > 65536) continue;
 
         if (entry[3] !== undefined) {
           const dsts = Array.from(entry[3].matchAll(/<([0-9A-Fa-f]+)>/g), (m) => m[1]);
@@ -116,8 +118,9 @@ function decodeHexString(hex: string, cmap: Map<string, string>): string {
 }
 
 function extractStreamText(stream: string, cmap: Map<string, string>): string {
+  if (!stream.includes('Tj') && !stream.includes('TJ')) return '';
   const pieces: string[] = [];
-  const textOpRe = /(?:\[([\s\S]*?)\]\s*TJ\b|(<[0-9A-Fa-f\s]+>|\((?:\\.|[^\\()])*\))\s*Tj\b)/g;
+  const textOpRe = /(?:\[([^\]]*?)\]\s*TJ\b|(<[0-9A-Fa-f\s]+>|\((?:\\.|[^\\()])*\))\s*Tj\b)/g;
 
   for (const op of stream.matchAll(textOpRe)) {
     const body = op[1] ?? op[2] ?? '';
@@ -378,6 +381,56 @@ describe('guard: a CV tailored to one employer is never published (SIDE-57, D-01
       Buffer.from('\nendstream'),
     ]);
     expect(pdfMentionsEmployer(samplePdf)).toBe(true);
+  });
+
+  it('PDF scanner handles odd-byte ToUnicode destinations without throwing', () => {
+    const name = ['Commis', 'sionaires'].join('');
+    const bfcharLines = [
+      '<0001> <004142>',
+      ...Array.from(name, (ch, i) => {
+        const gid = (i + 2).toString(16).toUpperCase().padStart(4, '0');
+        const uni = ch.charCodeAt(0).toString(16).toUpperCase().padStart(4, '0');
+        return `<${gid}> <${uni}>`;
+      }),
+    ].join('\n');
+    const cmap = ['begincmap', `${name.length + 1} beginbfchar`, bfcharLines, 'endbfchar', 'endcmap'].join('\n');
+    const allGids = Array.from(name, (_, i) => (i + 2).toString(16).toUpperCase().padStart(4, '0')).join('');
+    const pdf = Buffer.concat([
+      Buffer.from('stream\n'),
+      zlib.deflateSync(Buffer.from(cmap)),
+      Buffer.from('\nendstream\nstream\n'),
+      zlib.deflateSync(Buffer.from(`BT <${allGids}> Tj ET`)),
+      Buffer.from('\nendstream'),
+    ]);
+    expect(() => pdfMentionsEmployer(pdf)).not.toThrow();
+    expect(pdfMentionsEmployer(pdf)).toBe(true);
+  });
+
+  it('PDF scanner handles non-safe-integer bfrange bounds without hanging or throwing', () => {
+    const cmap = 'begincmap\n1 beginbfrange\n<0020000000000000> <0020000000000000> <0041>\nendbfrange\nendcmap';
+    const pdf = Buffer.concat([
+      Buffer.from('stream\n'),
+      zlib.deflateSync(Buffer.from(cmap)),
+      Buffer.from('\nendstream'),
+    ]);
+    const start = performance.now();
+    expect(() => pdfMentionsEmployer(pdf)).not.toThrow();
+    expect(pdfMentionsEmployer(pdf)).toBe(false);
+    expect(performance.now() - start).toBeLessThan(500);
+  });
+
+  it('PDF scanner scans a 2 MB binary stream within 1500 ms', () => {
+    const size = 2 * 1024 * 1024;
+    const payload = Buffer.alloc(size);
+    let seed = 0x12345678;
+    for (let i = 0; i < size; i++) {
+      seed = (seed * 1664525 + 1013904223) >>> 0;
+      payload[i] = (seed >>> 24) & 0xff;
+    }
+    const pdf = Buffer.concat([Buffer.from('stream\n'), payload, Buffer.from('\nendstream')]);
+    const start = performance.now();
+    expect(pdfMentionsEmployer(pdf)).toBe(false);
+    expect(performance.now() - start).toBeLessThan(1500);
   });
 
   it('the configured CV href does not point at that employer', () => {
