@@ -29,7 +29,7 @@ Monumental name/line, main line = Jobber value-prop #2, supporting line = #1. <=
 
 As Benjamin, the site owner, I want the CV button to read its file from one config entry, so that I can drop in a new master CV without code changes.
 
-site.config cv: { href, status }. While status is todo the button is hidden (or shows "CV coming soon" per Benjamin). A CV tailored to one specific employer is never published.
+`SITE.cv` in `src/data/site.ts` is `{ href, status }`. While status is todo the CV slot shows nothing at all (Benjamin chose hidden on 2026-12-08, D-058). A CV tailored to one specific employer is never published.
 
 **Independent Test**: RTL with both configs.
 
@@ -54,7 +54,7 @@ site.config cv: { href, status }. While status is todo the button is hidden (or 
 - **FR-002**: The hero MUST render the supporting line from value-prop #1: 'I sit between business and tech. I make sure both sides understand the problem, then I help build a tool people can use.'
 - **FR-003**: Copy MUST come from a content file (`content/pages/home.md`), not hard-coded in components.
 - **FR-004**: Contact actions MUST be LinkedIn (profile URL) and email `mailto:benjaminsz.work@gmail.com` as one quiet action group, not a button wall.
-- **FR-005**: The CV action MUST read `site.config.ts > cv { href, status }`; when `status` is `todo` it is hidden. A CV tailored to one specific employer MUST NOT be published.
+- **FR-005**: The CV action MUST read `SITE.cv { href, status }` in `src/data/site.ts`; when `status` is `todo` the slot shows nothing at all (D-058); a `ready` link must be a same-origin file path. A CV tailored to one specific employer MUST NOT be published.
 - **FR-006**: The hero MUST follow gemini-frontend-design hero rules (no 50/50 split, monumental type, no KPI strip, bleed behind a borderless header).
 - **FR-007**: A copy lint MUST fail the build on em dashes and on the banned word list from docs/design/voice-and-tone.md.
 

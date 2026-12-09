@@ -136,7 +136,6 @@ html[data-landing] .v2-hero h1 { view-transition-name: hero-title; }
 .v2-cta-primary { background: var(--accent); color: var(--accent-ink); text-decoration: none; padding: 0.625rem 1.125rem; border-radius: var(--radius-1); }
 .v2-cta-primary:hover { background: color-mix(in oklch, var(--accent) 86%, var(--ink)); }
 .v2-cta-row { align-items: center; }
-.v2-cv-slot { color: var(--ink-subtle); }
 .v2-plate { margin: 0; }
 .v2-plate img { display: block; width: 100%; height: auto; mix-blend-mode: multiply; }
 .v2-plate figcaption { display: flex; justify-content: space-between; font-family: var(--font-mono); font-size: 0.8125rem; color: var(--ink-subtle); padding-top: var(--space-2); border-top: 1px solid var(--border); }
