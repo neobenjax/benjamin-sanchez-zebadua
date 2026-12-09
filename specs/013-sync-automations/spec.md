@@ -29,6 +29,8 @@ As Benjamin, the site owner, I want project metadata and READMEs refreshed autom
 
 Scheduled Action (and pnpm sync:github) pulls repo metadata + README for curated projects, writes content/projects/*, opens a PR into version2/main.
 
+Implementation: `pnpm sync:github` (`scripts/projects/sync-readmes.mjs`) supports `--dry-run` (or `SYNC_DRY_RUN=1`) and `--summary <path>` (writes a short Markdown list of updated slugs with `owner/repo` and 7-char sha, plus an `override.md` re-check note, and never README text). `.github/workflows/sync-github-projects.yml` runs weekly (Mondays 09:17 UTC) and on `workflow_dispatch` (`dry_run` input), committing only `content/projects/` to `bot/sync-github-projects` and opening or updating a PR into `version2` with the built-in `GITHUB_TOKEN`. Known limits: the schedule is dormant until this workflow is merged to the default branch (`main`) at launch, the repo setting allowing Actions to create PRs must be enabled, built-in token PRs do not start CI until closed and reopened, and bot commits are unsigned until squash-merged.
+
 **Independent Test**: Sync script unit tests with mocked API.
 
 **Acceptance Scenarios**:

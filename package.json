@@ -26,7 +26,11 @@
     "lint:docs": "node scripts/check-doc-links.mjs",
     "content:check": "node scripts/content/pr-guard.mjs",
     "teaser:draft": "node scripts/linkedin-teaser.mjs",
-    "sync:readmes": "node scripts/projects/sync-readmes.mjs"
+    "profile:readme": "node --experimental-strip-types scripts/profile/render-readme.mjs",
+    "sync:github": "node scripts/projects/sync-readmes.mjs",
+    "sync:readmes": "node scripts/projects/sync-readmes.mjs",
+    "perf:js": "node scripts/perf/js-budget.mjs",
+    "perf:lighthouse": "node scripts/perf/lighthouse.mjs"
   },
   "lint-staged": {
     "public/images/**/*.{jpg,jpeg,png}": [

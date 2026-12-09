@@ -2,12 +2,14 @@
 **Feature Branch**: `feat/015-seo-og-launch`
 **Milestone**: M5
 **Created**: 2026-12-04
-**Status**: Draft (foundations PR)
+**Status**: In Progress (US-026 Done via D-062; US-027 and US-028 pending)
 **Input**: Linear milestone 'SEO and Open Graph'; launch = version2 -> main with Benjamin's OK.
 
 ## User Scenarios & Testing *(mandatory)*
 
 ### User Story 1 - Metadata and OG images for every page (US-026, Priority: P2)
+
+**Status**: Done (D-062, SIDE-62)
 
 As a visitor (peer engineer, recruiter, collaborator), I want good link previews and search results, so that shared links look intentional.
 
@@ -33,6 +35,8 @@ Lighthouse CI budgets become blocking; remove /old and v1 dead code; image forma
 1. **Given** a PR to version2, **When** Lighthouse CI runs on /, **Then** Perf >= 90, A11y >= 95, LCP <= 2.5 s or the job fails  
    _id: `us-027-ac1` (maps to a test name and, for UI, a pixel-gate `acceptance.md` heading)_
 
+**Status**: Two-tier Lighthouse CI and first-load JS budgets landed as D-063 (see [performance-budgets.md](../../docs/qa/performance-budgets.md)); dead-code removal, image formats, and speculation rules remain open.
+
 ---
 
 ### User Story 3 - Launch: version2 to main with Benjamin's OK (US-028, Priority: P2)
@@ -53,8 +57,8 @@ Release checklist (content questions closed, budgets green, Vercel preview revie
 
 ### Functional Requirements
 
-- **FR-001**: Every route MUST have a unique title/description without Fintech wording, canonical URL, OG/Twitter images generated from tokens (`next/og`).
-- **FR-002**: sitemap.xml, robots.txt, JSON-LD Person.
+- **FR-001**: Every route MUST have a unique title/description without Fintech wording, canonical URL, OG/Twitter images generated from tokens (`next/og`). *(Implemented in D-062 via `src/lib/seo.ts`, `src/lib/og/index.tsx`, and per-route `opengraph-image.tsx` / `twitter-image.tsx` using `SIGNAL_PAPER_TOKENS` and static TTFs under `src/fonts/og/`.)*
+- **FR-002**: sitemap.xml, robots.txt, JSON-LD Person. *(Implemented in D-062 via `src/app/sitemap.ts` for indexable routes only, `src/app/robots.ts`, and `src/components/v2/PersonJsonLd.tsx` on `/`.)*
 - **FR-003**: Lighthouse CI budgets from the constitution become blocking.
 - **FR-004**: Remove `/old`, v1 Hero/Footer/Navigation and dead code.
 - **FR-005**: Release PR version2 -> main is opened by Fatha and merged only by Benjamin.

@@ -5,17 +5,20 @@ import { fontVariables } from "./fonts";
 import { Analytics } from "@vercel/analytics/next";
 import { isVercel } from "@/lib/runtimeEnv";
 import { HEAD_SCRIPT } from "@/lib/headScript";
+import { SITE } from "@/data/site";
+import { SITE_URL } from "@/lib/seo";
 import Script from "next/script";
 
 export const viewport: Viewport = {
   themeColor: "#F6F7F5",
 };
 
+const DEFAULT_TITLE = `${SITE.name} | ${SITE.role}`;
+
 export const metadata: Metadata = {
-  metadataBase: new URL('https://benjaminsz.com'),
-  title: "Benjamin Sanchez Zebadua | FinTech Architect",
-  description: "Bridging Software Engineering and Financial Strategy. Delivering precision-driven results for a digital-first economy.",
-  keywords: ["FinTech", "Software Engineer", "Wealth Management", "Ottawa", "BBVA", "Financial Strategist"],
+  metadataBase: new URL(SITE_URL),
+  title: DEFAULT_TITLE,
+  description: SITE.support,
   manifest: "/site.webmanifest",
   icons: {
     icon: [
@@ -26,29 +29,20 @@ export const metadata: Metadata = {
     apple: "/apple-touch-icon.png",
   },
   openGraph: {
-    title: "Benjamin Sanchez Zebadua | FinTech Architect",
-    description: "Precision in Code. Performance in Finance.",
-    url: "https://benjaminsz.com",
-    siteName: "Benjamin Sanchez Zebadua | FinTech Architect",
-    images: [
-      {
-        url: "/og-image.png",
-        width: 1200,
-        height: 630,
-        alt: "Benjamin Sanchez Zebadua | FinTech Architect",
-      },
-    ],
+    title: DEFAULT_TITLE,
+    description: SITE.support,
+    url: "/",
+    siteName: SITE.name,
     locale: "en_CA",
     type: "website",
   },
   twitter: {
     card: "summary_large_image",
-    title: "Benjamin Sanchez Zebadua | FinTech Architect",
-    description: "Precision in Code. Performance in Finance.",
-    images: ["/og-image.png"],
+    title: DEFAULT_TITLE,
+    description: SITE.support,
   },
   alternates: {
-    canonical: "https://benjaminsz.com",
+    canonical: "/",
   },
 };
 

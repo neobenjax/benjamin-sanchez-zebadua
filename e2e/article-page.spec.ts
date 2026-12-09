@@ -34,7 +34,8 @@ test.describe('article pages', () => {
       await expect(page.locator('meta[property="og:url"]')).toHaveAttribute('content', `${SITE}/articles/${slug}`);
       await expect(page.locator('meta[property="og:type"]')).toHaveAttribute('content', 'article');
       const ogImage = await page.locator('meta[property="og:image"]').first().getAttribute('content');
-      expect(ogImage ?? '').toMatch(new RegExp(`^${SITE}/(images/posts/|og-image\\.png$)`));
+      expect(ogImage ?? '').not.toContain('og-image.png');
+      expect(ogImage ?? '').toMatch(new RegExp(`^${SITE}/(images/posts/|articles/${slug}/opengraph-image$)`));
 
       const html = await (await request.get(`/articles/${slug}`)).text();
       expect(html).not.toMatch(/media\.licdn\.com/i);

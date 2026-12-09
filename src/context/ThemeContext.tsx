@@ -17,6 +17,7 @@ import {
 import {
   ThemeTypography,
   DEFAULT_TYPOGRAPHY,
+  SIGNAL_PAPER_TOKENS,
   resolveTypography,
   toV2Vars,
   typographyVars,
@@ -52,18 +53,7 @@ export const DEFAULT_SIGNAL_PAPER: ThemePreset = {
   name: 'Signal Paper',
   primarySeed: '#2446C8',
   typography: DEFAULT_TYPOGRAPHY,
-  tokens: {
-    primary_bg: '#F6F7F5',
-    secondary_bg: '#ECEFF2',
-    surface_card: '#FBFCFB',
-    text_primary: '#111318',
-    text_secondary: '#525866',
-    text_muted: '#646A78',
-    accent: '#2446C8',
-    slate_steel: '#BCC2CC',
-    border_subtle: 'rgba(17, 19, 24, 0.13)',
-    border_accent: 'rgba(36, 70, 200, 0.35)',
-  },
+  tokens: SIGNAL_PAPER_TOKENS,
 };
 
 // Legacy v1 default preset (kept exported for existing tests and preset remap)
