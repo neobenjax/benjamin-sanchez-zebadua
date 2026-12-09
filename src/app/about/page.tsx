@@ -94,7 +94,6 @@ export default function AboutPage() {
             How I work
           </h2>
           <p>{ABOUT_COPY.work}</p>
-          <AboutDrafts section="work" visible={draftsVisible} />
         </section>
 
         <section className="v2-about-section" aria-labelledby="about-hobbies">

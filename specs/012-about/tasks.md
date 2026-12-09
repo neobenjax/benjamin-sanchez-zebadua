@@ -8,5 +8,5 @@ Order: every `test` task before the `impl` task it covers. `[decide]` items need
 - [x] **T1204** [test] `scripts/pixel-gate/config.test.mjs`: the `about` route is report-only.
 - [x] **T1205** [impl] `src/lib/voiceLint.ts`, `src/data/about.ts`, `src/app/about/page.tsx`, `src/app/about/about.css`.
 - [x] **T1206** [impl] report-only pixel-gate route `about` (`blocking: false`, `maxDiff: 0.5`). No reference image is committed, same as the other non-home routes.
-- [ ] **T1207** [decide] Q-D1 to Q-D5 in `docs/content/open-questions.md`: the Mexico to Canada lines, how I work, hobby lines, illustrations approach, indexing.
-- [ ] **T1208** [later] Hobby illustrations, once Benjamin chooses reuse or a new Antigravity set (Q-D4). Any new image needs his approval before it ships.
+- [ ] **T1207** [decide] Q-D2, Q-D4 and Q-D5 answered 2026-12-08 (how I work reuses the home lines, six new illustrations approved one by one, noindex until the final-copy PR). Q-D1 (extra move text) and Q-D3 (one line per hobby) are still pending.
+- [ ] **T1208** [later] The six hobby illustrations: drafts made with Antigravity outside the repo, committed only after Benjamin approves each one (Q-D4).

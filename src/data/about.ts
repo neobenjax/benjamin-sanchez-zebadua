@@ -20,6 +20,8 @@ export const ABOUT_HOBBIES = [
   { id: 'cycling', label: 'Cycling' },
   { id: 'kayaking', label: 'Kayaking' },
   { id: 'fpv', label: 'FPV drones' },
+  { id: 'pets', label: 'Pets' },
+  { id: 'games', label: 'Games' },
 ] as const;
 
 export const ABOUT_COPY = {
@@ -29,7 +31,7 @@ export const ABOUT_COPY = {
   work: `${SITE.headline} ${SITE.support}`,
 } as const;
 
-export type AboutDraftSection = 'path' | 'work' | 'hobbies' | 'illustrations';
+export type AboutDraftSection = 'path' | 'hobbies' | 'illustrations';
 
 export interface AboutDraft {
   id: string;
@@ -46,23 +48,16 @@ export const ABOUT_DRAFTS: AboutDraft[] = [
     question: 'What do you want to say about the move from Mexico to Canada?',
   },
   {
-    id: 'work-detail',
-    section: 'work',
-    text: 'One or two sentences on how I work day to day.',
-    question: 'Which parts of how you work should go here, in your words?',
-  },
-  {
     id: 'hobby-lines',
     section: 'hobbies',
-    text: 'One short line for each hobby: snowboarding, cycling, kayaking and FPV.',
+    text: 'One short line for each hobby: snowboarding, cycling, kayaking, FPV, pets and games.',
     question: 'Do you want a short line for each hobby, and what should each say?',
   },
   {
     id: 'illustrations',
     section: 'illustrations',
-    text: 'Illustrations for the four hobbies in one art direction, made with Antigravity. No art is shown until the approach is chosen.',
-    question:
-      'Should the About page reuse the abstract plates from the front page, or get a new set made with Antigravity in the same art direction?',
+    text: 'Six illustrations, one per hobby, in the same art direction as the front page plates. None is shown until Benjamin approves each one.',
+    question: 'Which of the six new illustrations do you approve for the About page, one by one?',
   },
 ];
 
