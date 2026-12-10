@@ -105,7 +105,6 @@ export async function loadProfileInputs(rootDir = REPO_ROOT, options = {}) {
     headline: SITE.headline,
     support: SITE.support,
     linkedin: SITE.linkedin,
-    email: SITE.email,
   };
 
   const projects = Array.isArray(projectsMod.TOP_PROJECTS) ? projectsMod.TOP_PROJECTS : [];
