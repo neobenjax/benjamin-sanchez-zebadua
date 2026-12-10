@@ -74,3 +74,19 @@ Measured Lighthouse medians (5 runs each, mobile preset, same machine, `pnpm bui
 | Total byte weight | 1,988,247 B | 1,978,976 B |
 
 LCP stays near 3.6 s because the hero headline is revealed by the 2.5 s Story Mode intro, which keeps its length by decision (Q-R1); the deferred code now loads behind it. Total byte weight still includes the 1.9 MB favicon, which the D-081 icon set PR replaces.
+
+## D-081 icon set (2026-12-10)
+
+Replaced the legacy icon files with the v2 B-mark vector (`public/brand/logo-mark.svg`, 340 B) and `pnpm icons:generate` outputs:
+
+| File | Old size (bytes) | New size (bytes) | Notes |
+|---|---|---|---|
+| `public/brand/logo-mark.svg` | - | 340 | Source SVG |
+| `public/favicon.svg` | 1,964,034 | 340 | Replaced PNG-wrapped SVG |
+| `public/favicon.ico` | 15,086 | 1,457 | 16, 32, and 48 px PNG entries |
+| `public/favicon-96x96.png` | 16,435 | 1,208 | Direct SVG render |
+| `public/apple-touch-icon.png` | 50,607 | 2,151 | 180x180 opaque with padding |
+| `public/web-app-manifest-192x192.png` | 57,593 | 1,765 | 192x192 opaque with safe-zone padding |
+| `public/web-app-manifest-512x512.png` | 212,824 | 5,857 | 512x512 opaque with safe-zone padding |
+| `public/favicon.png` | 3,511 | deleted | Unreferenced |
+| `src/app/favicon.ico` | 15,086 | deleted | Duplicate of `public/favicon.ico` |
