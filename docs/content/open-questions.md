@@ -53,26 +53,51 @@ ID series: Q-E0 to Q-E7 are the Experience page questions (SIDE 55). Q-D1 to Q-D
 | Q-D3 | About, hobbies: production lists Snowboarding, Cycling, Kayaking and FPV drones with no sentences. Do you want one short line per hobby, and what should each say? Are games and pets (shown on the front page) part of this list? | Cody | PARTLY ANSWERED 2026-12-08 (Benjamin): the list has six items, Snowboarding, Cycling, Kayaking, FPV drones, Pets and Games, and production shows the six names. The one-line copy for each hobby is still pending and stays in a hidden draft slot (D-057). |
 | Q-D4 | About, illustrations: reuse the four abstract plates already on the front page (snow, cycling, kayak, FPV), or make a new set for About with Antigravity in one art direction (abstract gear and scenes, no likeness, Q-15)? Who approves each image before it ships? | Cody | ANSWERED 2026-12-08/09 (Benjamin): make a new set of six, one per hobby, with Antigravity in the same art direction as the four front page plates. Benjamin approved all six illustrations on Dec 8-9, 2026 (relayed by Fatha); they are now public on `/about` as WebP files while source PNGs stay outside the repo (D-059). |
 | Q-D5 | About: keep `noindex` until you approve the copy (SC-001)? If yes, should it switch to indexed in this story or in the metadata story for every page (US-026, SIDE-62)? | Cody | RESOLVED 2026-12-08 (Benjamin): `noindex, follow` stays now. It switches to indexed in the PR that lands his final copy, not in SIDE-56 (D-057). |
-| Q-P1 | Layout and wording of the profile README (heading, order, no emoji, no badges) and whether he wants a different shape. | Cody | Current plain layout (name, headline, support line, top 6 projects, newest 3 writing items, contact) stays as the generated output until confirmed. |
-| Q-P2 | Whether his public email address goes on the profile README (it is the same mailto as the site footer, but a profile page is easier to scrape). | Cody | Keep the email line in the generated output (same as the site footer) until confirmed. |
-| Q-P3 | Whether and when to create the public `neobenjax/neobenjax` repo and publish (Q-09 token or GitHub App, PR or direct commit, schedule). | Cody | Dry-run workflow only, uploading the file as an artifact; nothing publishes to the profile repo until confirmed. |
+| Q-P1 | Layout and wording of the profile README (heading, order, no emoji, no badges) and whether he wants a different shape. | Cody | RESOLVED 2026-12-10 08:00 ET (Benjamin, D-074): proceed with the current layout. |
+| Q-P2 | Whether his public email address goes on the profile README (it is the same mailto as the site footer, but a profile page is easier to scrape). | Cody | RESOLVED 2026-12-10 08:00 ET (Benjamin, D-071): no public email on GitHub, not even in commits, and no email on the profile README. The email appears only on the website. Before launch, a PR will obfuscate or encrypt the contact email so scrapers can't read it as plain text in the source. |
+| Q-P3 | Whether and when to create the public `neobenjax/neobenjax` repo and publish (Q-09 token or GitHub App, PR or direct commit, schedule). | Cody | RESOLVED 2026-12-10 08:00 ET (Benjamin, D-074): every change goes through PRs, including in `neobenjax/neobenjax`. |
 | Q-P4 | Whether the README should link to the experience page and the About page once they are public (today it does not, because the site does not show experience yet and `/about` is still `noindex` with copy pending, see D-057 and D-059). | Cody | Omit experience and About page links from the profile README until confirmed. |
 | Q-P5 | Profile README project order: today it follows the site's curated order (Q-01 still open). | Cody | Follow the site's curated project order in `src/data/projects.ts` until confirmed. |
 | Q-GH1 | Is "Allow GitHub Actions to create and approve pull requests" turned on in the repo settings (Settings > Actions > General)? The sync cannot open PRs without it. | Cody | RESOLVED 2026-12-09 07:46 ET (Benjamin): on Dec 9, 2026 at 7:46 AM ET, Benjamin turned on "Allow GitHub Actions to create and approve pull requests" in the repo settings. |
-| Q-GH2 | Should sync PRs start CI by themselves? That needs a fine-grained token or GitHub App stored as a repository secret; without it someone closes and reopens each sync PR to start CI. | Cody | Owner: Benjamin. Uses built-in `GITHUB_TOKEN` only; a maintainer closes and reopens sync PRs to start CI. |
-| Q-GH3 | Is a weekly run (Mondays, 09:17 UTC) the right rhythm, and should the sync keep targeting `version2` until launch? | Cody | Owner: Benjamin. Weekly on Mondays at 09:17 UTC targeting `version2` until launch. |
-| Q-GH4 | Project cards and pages show no "last updated" date today. Do you want one, and where? (No visual change in this PR.) | Cody | Owner: Benjamin. No "last updated" date shown on project cards or pages. |
+| Q-GH2 | Should sync PRs start CI by themselves? That needs a fine-grained token or GitHub App stored as a repository secret; without it someone closes and reopens each sync PR to start CI. | Cody | RESOLVED 2026-12-10 08:00 ET (Benjamin, D-073): no `SYNC_PR_TOKEN`, with one test run after integration. |
+| Q-GH3 | Is a weekly run (Mondays, 09:17 UTC) the right rhythm, and should the sync keep targeting `version2` until launch? | Cody | RESOLVED 2026-12-10 08:00 ET (Benjamin, D-073): run every two weeks instead of weekly, plus a manual run he can start locally. Post-launch only: `version2` gets merged and deleted, and a new `staging` branch becomes the integration branch before `main`; staging-to-main PRs must have CI on, and the sync targets `staging`. |
+| Q-GH4 | Project cards and pages show no "last updated" date today. Do you want one, and where? (No visual change in this PR.) | Cody | RESOLVED 2026-12-10 08:00 ET (Benjamin, D-073): yes, add a "last updated" date on project cards and pages. |
 
-Note: `mindbubble` has no public repo and is skipped by the GitHub projects sync until a link is given (Q-04).
+Note: `mindbubble` has no public repo and is skipped by the GitHub projects sync until a link is given (Q-04). Benjamin answered on 2026-12-10 08:00 ET (D-073): mindbubble stays on hold until its repo is public.
 
 ## OG and SEO design questions (SIDE-62)
 
 | ID | Question | Owner | Until confirmed |
 |---|---|---|---|
-| Q-G1 | OG card look: light paper card with ink text and accent rule (shipped) vs the dark Midnight palette vs something with the portrait or hero art. | Cody | The shipped default stays (light Signal Paper card with ink text and accent rule). |
-| Q-G2 | Should the home OG card show the headline "I find the real problem first. Then I build it." instead of the name and role? | Cody | The shipped default stays (name as title and `SITE.role` as sub line). |
-| Q-G3 | Are the home title "Benjamin Sanchez Zebadua \| Business analyst and developer" and the description (the hero support line) the wording you want in search results? | Cody | The shipped default stays (`SITE.name \| SITE.role` and `SITE.support`). |
-| Q-G4 | Should `/old` and `/theme-personalize` (non-v2 routes, still public) get `noindex`, or wait for the launch cleanup? | Cody | The shipped default stays (wait for the launch cleanup). |
-| Q-G5 | Old `/og-image.png` (the "FinTech Architect" banner) is no longer referenced; delete it in the launch cleanup (SIDE-64)? | Cody | The shipped default stays (file kept on disk until SIDE-64 launch cleanup). |
-| Q-G6 | OG font: Bricolage Grotesque (display) as shipped, or another family from the site pairings? | Cody | The shipped default stays (Bricolage Grotesque display with Public Sans and JetBrains Mono). |
-| Q-G7 | Article OG: keep each article's own cover image when it has one (shipped), or always use the generated card for consistency? | Cody | The shipped default stays (keep each article's own `/images/` cover/body image when present, otherwise use the generated card). |
+| Q-G1 | OG card look: light paper card with ink text and accent rule (shipped) vs the dark Midnight palette vs something with the portrait or hero art. | Cody | RESOLVED 2026-12-10 08:00 ET (Benjamin, D-068): use his portrait plus the hero art. |
+| Q-G2 | Should the home OG card show the headline "I find the real problem first. Then I build it." instead of the name and role? | Cody | RESOLVED 2026-12-10 08:00 ET (Benjamin, D-068): for now the home card shows his headline, not name and role. |
+| Q-G3 | Are the home title "Benjamin Sanchez Zebadua \| Business analyst and developer" and the description (the hero support line) the wording you want in search results? | Cody | RESOLVED 2026-12-10 08:00 ET (Benjamin, D-067): home title is "Benjamin Sanchez Zebadua \| Tech Business Analyst, Software Engineer and AI Enablement and Development". |
+| Q-G4 | Should `/old` and `/theme-personalize` (non-v2 routes, still public) get `noindex`, or wait for the launch cleanup? | Cody | RESOLVED 2026-12-10 08:00 ET (Benjamin, D-069): noindex now, reachable by direct URL only, with no links to them anywhere on the site. |
+| Q-G5 | Old `/og-image.png` (the "FinTech Architect" banner) is no longer referenced; delete it in the launch cleanup (SIDE-64)? | Cody | RESOLVED 2026-12-10 08:00 ET (Benjamin, D-070): delete the old FinTech Architect OG image. |
+| Q-G6 | OG font: Bricolage Grotesque (display) as shipped, or another family from the site pairings? | Cody | RESOLVED 2026-12-10 08:00 ET (Benjamin, D-070): the card font is Cody's judgement. |
+| Q-G7 | Article OG: keep each article's own cover image when it has one (shipped), or always use the generated card for consistency? | Cody | RESOLVED 2026-12-10 08:00 ET (Benjamin, D-068): articles keep their own cover image as the preview. |
+
+## Performance decisions (SIDE-63)
+
+| ID | Question | Raised by | Until confirmed |
+|---|---|---|---|
+| Q-R1 | Hero LCP (~3.6 s simulated vs 2.5 s target, tied to Story Mode boot D-030): change the boot sequence or hero reveal, or keep it? | Cody | RESOLVED 2026-12-10 08:00 ET (Benjamin, D-065): the intro animation keeps its current length. Load above-the-fold assets and scripts first and defer everything else so it loads behind the animation. On a reload without the animation, the deferred scripts come from cache. |
+| Q-R2 | CLS (0.06 vs 0.05 target, caused by boot log lines appearing during Story Mode boot): approve a fixed-height intro log? | Cody | RESOLVED 2026-12-10 08:00 ET (Benjamin, D-065): the fixed-height intro log is approved. |
+| Q-R3 | Favicon weight (`public/favicon.svg` weighs 1.9 MB on disk, ~1.48 MB transferred): drop or replace the icon file? | Cody | RESOLVED 2026-12-10 08:00 ET (Benjamin, D-066): generate a new icon set from the new header logo to replace the 1.9 MB file. |
+| Q-R4 | First-load JS (177.75 KiB gz vs 170 KiB target, ~8 KiB over): how to handle the JS over the 170 KiB budget? | Cody | RESOLVED 2026-12-10 08:00 ET (Benjamin, D-065): the JS over the 170 KiB budget gets handled by the same lazy-load and defer work. |
+
+## Content PR intake decisions (SIDE-59)
+
+| ID | Question | Raised by | Until confirmed |
+|---|---|---|---|
+| Q-I1 | Who may open content PRs and whether the `content/` branch prefix is enough or a GitHub label / `CODEOWNERS` rule is wanted? | Fatha | RESOLVED 2026-12-10 08:00 ET (Benjamin, D-072): bots and developers may open content PRs using a `content/` branch prefix that works like `chore/`. |
+| Q-I2 | Whether merging a content PR needs Benjamin's explicit approval each time or only for `confirm: true` flips? | Fatha | RESOLVED 2026-12-10 08:00 ET (Benjamin, D-072): Benjamin approves every content PR by default, except specific cases he names. |
+| Q-I3 | Whether new bot posts must land as `status: draft` first? | Fatha | RESOLVED 2026-12-10 08:00 ET (Benjamin, D-072): whether bot posts arrive as drafts is decided per PR. |
+| Q-I4 | Whether `content-intake` becomes a required check on `version2`? | Fatha | STILL OPEN (2026-12-10): making `content-intake` a required check on `version2` is not yet decided (D-072). |
+| Q-I5 | How to handle legacy post bodies with older wording (see Q-A4)? | Fatha | STILL OPEN (2026-12-10): older post wording (Q-A4) remains open (D-072). |
+
+## v1 cleanup
+
+| ID | Question | Raised by | Until confirmed |
+|---|---|---|---|
+| Q-V1 | How should v1 cleanup handle `/old` and unused v1 code (linked to Q-G4)? | Benjamin | RESOLVED 2026-12-10 08:00 ET (Benjamin, D-069): a chore PR keeps `/old` reachable only by URL as "the past version", unlinked and noindexed, as long as it does not burden CI. Remove only v1 code that `/old` does not need. |
