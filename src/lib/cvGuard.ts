@@ -35,7 +35,7 @@ export async function isCvRequestAllowed(request: Request): Promise<boolean> {
 
   try {
     const verification = await checkBotId();
-    return !verification.isBot;
+    return verification?.isBot === false;
   } catch {
     return false;
   }

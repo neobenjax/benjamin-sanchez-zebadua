@@ -82,6 +82,16 @@ describe('isCvRequestAllowed', () => {
     await expect(isCvRequestAllowed(req)).resolves.toBe(false);
   });
 
+  it('returns false when checkBotId resolves to an object without isBot or null (fail closed)', async () => {
+    mockCheckBotId.mockResolvedValueOnce({});
+    const req1 = new Request('https://example.com/api/cv', { method: 'POST' });
+    await expect(isCvRequestAllowed(req1)).resolves.toBe(false);
+
+    mockCheckBotId.mockResolvedValueOnce(null);
+    const req2 = new Request('https://example.com/api/cv', { method: 'POST' });
+    await expect(isCvRequestAllowed(req2)).resolves.toBe(false);
+  });
+
   it('returns false for cross-site Sec-Fetch-Site header', async () => {
     const req = new Request('https://example.com/api/cv', {
       method: 'POST',

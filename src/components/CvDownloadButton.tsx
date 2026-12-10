@@ -80,7 +80,7 @@ export default function CvDownloadButton({
         {children}
       </button>
       {status === "error" ? (
-        <p role="alert" className="text-xs text-red-600 mt-1">
+        <p role="alert" className="text-xs font-medium mt-1">
           The CV download did not work. Please try again.
         </p>
       ) : null}
