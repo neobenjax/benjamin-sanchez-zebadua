@@ -11,7 +11,7 @@ author: "Benjamin Sanchez Zebadua"
 tags: ["Branding", "DevOps", "SoftwareArchitecture", "Cloudflare", "Identity"]
 ---
 
-In the digital economy, your email address is the handshake before the meeting. While `myname@gmail.com` says "I am a user," `hello@benjaminsz.com` says "I am an entity." 
+I wrote this post to show why your email domain matters and how to set up a custom one without paying for a full mailbox. A free address like `myname@gmail.com` makes you look like an ordinary user, while an address on your own domain like `hello@yourdomain.com` shows that you own your setup.
 
 As a software engineer, I look at digital identity through two lenses: **Perceived Authority** and **Systemic Ownership**. If you are building in the FinTech or Software space, relying on a third-party domain is a technical debt you can't afford to carry.
 
