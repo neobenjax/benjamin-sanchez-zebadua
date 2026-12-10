@@ -160,7 +160,7 @@ describe('Hero CV slot, todo config (SIDE-62, us-021-ac1)', () => {
     expect(document.querySelector('a[download]')).toBeNull();
   });
 
-  it('the default config renders nothing in the CV slot: no button, no link, no "soon" text, no empty element (D-088)', () => {
+  it('the default config renders nothing in the CV slot: no button, no link, no "soon" text, no empty element (D-091)', () => {
     render(<Hero />);
     expect(SITE.cv).toEqual({ status: 'todo' });
     expect(screen.queryByRole('button', { name: /cv/i })).toBeNull();

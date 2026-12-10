@@ -29,7 +29,7 @@ Monumental name/line, main line = Jobber value-prop #2, supporting line = #1. <=
 
 As Benjamin, the site owner, I want the CV button to read its file from one config entry, so that I can drop in a new master CV without code changes.
 
-`SITE.cv` in `src/data/site.ts` is `{ status }` (`'todo' | 'ready'`). While status is todo the CV slot shows nothing at all (Benjamin chose hidden on 2026-12-08, D-058). When status is ready, the hero renders a button that downloads `private/cv/benjamin-cv.pdf` through `POST /api/cv` behind Vercel BotID (D-088), with no direct href in HTML. A CV tailored to one specific employer is never published.
+`SITE.cv` in `src/data/site.ts` is `{ status }` (`'todo' | 'ready'`). While status is todo the CV slot shows nothing at all (Benjamin chose hidden on 2026-12-08, D-058). When status is ready, the hero renders a button that downloads `private/cv/benjamin-cv.pdf` through `POST /api/cv` behind Vercel BotID (D-091), with no direct href in HTML. A CV tailored to one specific employer is never published.
 
 **Independent Test**: RTL with both configs.
 
@@ -54,7 +54,7 @@ As Benjamin, the site owner, I want the CV button to read its file from one conf
 - **FR-002**: The hero MUST render the supporting line from value-prop #1: 'I sit between business and tech. I make sure both sides understand the problem, then I help build a tool people can use.'
 - **FR-003**: Copy MUST come from a content file (`content/pages/home.md`), not hard-coded in components.
 - **FR-004**: Contact actions MUST be LinkedIn (profile URL) and email `mailto:benjaminsz.work@gmail.com` as one quiet action group, not a button wall.
-- **FR-005**: The CV action MUST read `SITE.cv { status }` in `src/data/site.ts`; when `status` is `todo` the slot shows nothing at all (D-058); when `status` is `ready`, it renders a `<button type="button">` that fetches `POST /api/cv` behind Vercel BotID to download `private/cv/benjamin-cv.pdf` with no direct href in HTML (D-088). A CV tailored to one specific employer MUST NOT be published.
+- **FR-005**: The CV action MUST read `SITE.cv { status }` in `src/data/site.ts`; when `status` is `todo` the slot shows nothing at all (D-058); when `status` is `ready`, it renders a `<button type="button">` that fetches `POST /api/cv` behind Vercel BotID to download `private/cv/benjamin-cv.pdf` with no direct href in HTML (D-091). A CV tailored to one specific employer MUST NOT be published.
 - **FR-006**: The hero MUST follow gemini-frontend-design hero rules (no 50/50 split, monumental type, no KPI strip, bleed behind a borderless header).
 - **FR-007**: A copy lint MUST fail the build on em dashes and on the banned word list from docs/design/voice-and-tone.md.
 

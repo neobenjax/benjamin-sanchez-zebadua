@@ -1,4 +1,4 @@
-# CV download hardening (SIDE-62, D-088)
+# CV download hardening (SIDE-62, D-091)
 
 Requested by Benjamin on 2026-12-10 after hiding the contact email elsewhere on the site. The CV PDF is the only place on the site allowed to show his real email, so it must not sit as a public static file or appear as a direct link in HTML.
 
