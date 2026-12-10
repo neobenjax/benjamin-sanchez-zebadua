@@ -48,12 +48,32 @@ When a fix brings a metric within the constitution target with comfortable headr
 
 ## Open decisions for Benjamin
 
-1. **Hero LCP (~3.6 s simulated vs 2.5 s target)**: Tied to Story Mode boot (D-030). Reaching 2.5 s under simulated slow 4G requires changing the boot sequence or hero reveal, which changes how the front page feels.
-2. **CLS (0.06 vs 0.05 target)**: Caused by the boot log lines appearing during the same Story Mode boot sequence.
-3. **Favicon weight (`public/favicon.svg`)**: Weighs 1.9 MB on disk (~1.48 MB transferred in Lighthouse) because it wraps a PNG inside an SVG. Dropping it from the icon list or replacing it changes the browser tab icon file, which is a visual choice.
-4. **First-load JS (177.75 KiB gz vs 170 KiB target, ~8 KiB over)**: Bundle trimming is a follow-up.
+Recorded answers from Benjamin (2026-12-10 08:00 ET, [open-questions.md](../content/open-questions.md) `Q-R1` to `Q-R4`, [D-065 and D-066](../decision-log.md)):
+
+1. **Hero LCP (~3.6 s simulated vs 2.5 s target)**: Tied to Story Mode boot (D-030). **RESOLVED 2026-12-10 (`Q-R1`, D-065)**: the intro animation keeps its current length. Load above-the-fold assets and scripts first and defer everything else so it loads behind the animation. On a reload without the animation, the deferred scripts come from cache.
+2. **CLS (0.06 vs 0.05 target)**: Caused by the boot log lines appearing during the same Story Mode boot sequence. **RESOLVED 2026-12-10 (`Q-R2`, D-065)**: the fixed-height intro log is approved.
+3. **Favicon weight (`public/favicon.svg`)**: Weighs 1.9 MB on disk (~1.48 MB transferred in Lighthouse) because it wraps a PNG inside an SVG. **RESOLVED 2026-12-10 (`Q-R3`, D-066)**: generate a new icon set from the new header logo to replace the 1.9 MB file.
+4. **First-load JS (177.75 KiB gz vs 170 KiB target, ~8 KiB over)**: **RESOLVED 2026-12-10 (`Q-R4`, D-065)**: the JS over the 170 KiB budget gets handled by the same lazy-load and defer work.
 
 Note: removing `/old` and v1 components, image-format work, and speculation rules from the SIDE-63 description are not included in this PR because `src/app/not-found.tsx`, `src/app/error.tsx`, `src/app/insights/`, and `src/app/entry/[slug]/` still use the v1 Footer, so removing them would change visible pages.
+
+## D-080 follow-up (2026-12-10)
+
+- **First-load JS (`/`) before**: 183,478 B (179.18 KiB across 12 files).
+- **First-load JS (`/`) after**: 173,294 B (169.23 KiB across 11 files), under the 170 KiB (174,080 B) target.
+
+Measured Lighthouse medians (5 runs each, mobile preset, same machine, `pnpm build` then `pnpm perf:lighthouse`):
+
+| Metric | Before (version2) | After (D-080) |
+|---|---|---|
+| Performance | 89 | 90 |
+| Accessibility / Best Practices / SEO | 100 / 100 / 100 | 100 / 100 / 100 |
+| LCP | 3,634 ms | 3,697 ms |
+| CLS | 0.0622 | 0.0000 |
+| TBT | 74 ms | 58 ms |
+| Total byte weight | 1,988,247 B | 1,978,976 B |
+
+LCP stays near 3.6 s because the hero headline is revealed by the 2.5 s Story Mode intro, which keeps its length by decision (Q-R1); the deferred code now loads behind it. Total byte weight still includes the 1.9 MB favicon, which the D-081 icon set PR replaces.
 
 ## D-081 icon set (2026-12-10)
 

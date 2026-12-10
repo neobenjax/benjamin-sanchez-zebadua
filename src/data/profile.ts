@@ -1,4 +1,5 @@
 import { Code, LineChart, Cpu, Briefcase, GraduationCap, BarChart } from "lucide-react";
+import { decodeContactEmail } from "@/lib/contactEmail";
 
 export interface HeroData {
   headline: string;
@@ -186,7 +187,7 @@ export const profileData: ProfileData = {
   ],
 
   social: {
-    email: "hello@benjaminsz.com",
+    email: decodeContactEmail("legacy"),
     linkedin: "https://www.linkedin.com/in/benjaminsanchezzebadua/",
     github: "https://github.com/neobenjax"
   }
