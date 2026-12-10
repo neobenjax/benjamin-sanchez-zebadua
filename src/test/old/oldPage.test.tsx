@@ -1,6 +1,6 @@
-import { describe, it, expect, vi, beforeAll } from 'vitest';
+import { describe, it, expect, vi, beforeAll, afterAll } from 'vitest';
 import { render, screen } from '@testing-library/react';
-import React from 'react';
+import type React from 'react';
 
 vi.mock('next/navigation', () => ({
   usePathname: () => '/old',
@@ -14,39 +14,6 @@ vi.mock('next/image', () => ({
   ),
 }));
 
-vi.mock('framer-motion', () => {
-  const motionProps = new Set([
-    'initial',
-    'animate',
-    'exit',
-    'whileInView',
-    'viewport',
-    'transition',
-    'variants',
-  ]);
-  const motionProxy = new Proxy(
-    {},
-    {
-      get(_target, tag: string) {
-        return React.forwardRef(function MockMotion(
-          { children, ...rest }: Record<string, unknown> & { children?: React.ReactNode },
-          ref: React.Ref<HTMLElement>
-        ) {
-          const domProps: Record<string, unknown> = {};
-          for (const [key, value] of Object.entries(rest)) {
-            if (!motionProps.has(key)) domProps[key] = value;
-          }
-          return React.createElement(tag, { ...domProps, ref }, children);
-        });
-      },
-    }
-  );
-  return {
-    motion: motionProxy,
-    AnimatePresence: ({ children }: { children: React.ReactNode }) => <>{children}</>,
-  };
-});
-
 import OldHome from '@/app/old/page';
 import { ThemeProvider } from '@/context/ThemeContext';
 
@@ -58,8 +25,15 @@ describe('/old page', () => {
         observe() {}
         unobserve() {}
         disconnect() {}
+        takeRecords() {
+          return [];
+        }
       }
     );
+  });
+
+  afterAll(() => {
+    vi.unstubAllGlobals();
   });
 
   it('renders without throwing and includes its main sections', () => {
@@ -69,8 +43,15 @@ describe('/old page', () => {
       </ThemeProvider>
     );
 
-    expect(screen.getByRole('heading', { name: /benjamin sanchez zebadua/i })).toBeInTheDocument();
+    expect(screen.getByRole('heading', { level: 1, name: /benjamin sanchez zebadua/i })).toBeInTheDocument();
     expect(screen.getByText(/dual-core fintech discipline/i)).toBeInTheDocument();
+    expect(screen.getByRole('heading', { name: /the synergy/i })).toBeInTheDocument();
+    expect(screen.getByRole('heading', { name: /journey timeline/i })).toBeInTheDocument();
+    expect(screen.getByRole('heading', { name: /purpose-driven community engagement/i })).toBeInTheDocument();
+    expect(screen.getByRole('heading', { name: /strategic feed/i })).toBeInTheDocument();
     expect(screen.getByRole('heading', { name: /the toolbox/i })).toBeInTheDocument();
+    expect(screen.getByRole('contentinfo')).toBeInTheDocument();
+
+    expect(screen.getAllByRole('link', { name: /read story/i }).length).toBeGreaterThan(0);
   });
 });
