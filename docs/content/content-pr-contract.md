@@ -119,9 +119,9 @@ Fix the file and push again.
 
 ## Open decisions
 
-Recorded in [D-064](../decision-log.md) and still open for Benjamin:
-1. Who may open content PRs and whether the branch prefix is enough or a GitHub label / `CODEOWNERS` rule is wanted.
-2. Whether merging a content PR needs Benjamin's explicit approval each time or only for `confirm: true` flips.
-3. Whether new bot posts must land as `status: draft` first.
-4. Whether `content-intake` becomes a required check on `version2`.
-5. How to handle legacy post bodies with older wording (Q-A4).
+Recorded in [D-064](../decision-log.md) and updated with Benjamin's answers on 2026-12-10 08:00 ET ([open-questions.md](open-questions.md) `Q-I1` to `Q-I5`, [D-072](../decision-log.md)):
+1. Who may open content PRs and whether the branch prefix is enough or a GitHub label / `CODEOWNERS` rule is wanted. **RESOLVED 2026-12-10 (`Q-I1`, D-072)**: bots and developers may open content PRs using a `content/` branch prefix that works like `chore/`.
+2. Whether merging a content PR needs Benjamin's explicit approval each time or only for `confirm: true` flips. **RESOLVED 2026-12-10 (`Q-I2`, D-072)**: Benjamin approves every content PR by default, except specific cases he names.
+3. Whether new bot posts must land as `status: draft` first. **RESOLVED 2026-12-10 (`Q-I3`, D-072)**: whether bot posts arrive as drafts is decided per PR.
+4. Whether `content-intake` becomes a required check on `version2`. **RESOLVED 2026-12-10 08:21 ET (`Q-I4`, D-075)**: `content-intake` becomes a required check on `version2`. Decided, pending Benjamin applying the ruleset change.
+5. How to handle legacy post bodies with older wording (Q-A4). **RESOLVED 2026-12-10 08:21 ET (`Q-I5`, D-075)**: update the older posts to follow the new wording rules, through content PRs he approves.
