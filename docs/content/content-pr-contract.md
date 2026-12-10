@@ -134,4 +134,4 @@ Recorded in [D-064](../decision-log.md) and [D-084](../decision-log.md):
 2. **Approval**: Benjamin approves every content PR by default unless he names an exception.
 3. **Drafts per PR**: Whether a bot post arrives as a draft is decided per PR in `## Draft or live` and checked against the article front matter.
 4. **Required check**: The check named `Content intake (schema + wording)` reports on every PR to `version2`. Benjamin applies the ruleset change himself.
-5. **Older posts (Q-A4)**: Older posts get a wording update through content PRs when touched.
+5. **Older posts (Q-A4)**: Older posts are updated to the new wording rules through content PRs that Benjamin approves.

@@ -311,9 +311,16 @@ export function checkPublishState(body, { kind, articleFiles } = {}) {
   const problems = [];
   for (const entry of articleFiles ?? []) {
     const filePath = typeof entry === 'string' ? entry : entry?.path;
-    if (!filePath || !filePath.startsWith(ARTICLES_PREFIX)) continue;
+    if (!filePath || !extractArticleSlug(filePath)) continue;
     if (typeof entry === 'object' && entry.status !== 'A' && entry.status !== 'M') continue;
-    if (!fs.existsSync(filePath)) continue;
+
+    let stat;
+    try {
+      stat = fs.lstatSync(filePath);
+    } catch {
+      continue;
+    }
+    if (!stat.isFile()) continue;
 
     const isDraft = hasDraftFrontMatter(filePath);
     if (answer === 'draft' && !isDraft) {

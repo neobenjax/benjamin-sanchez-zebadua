@@ -60,7 +60,7 @@ PR_EVENT=pull_request PR_ACTION=opened PR_TITLE="feat: SIDE-60" node scripts/lin
 
 ## Branch protection (recommended, needs repo admin)
 
-On `version2`: require PRs, require status checks `Lint, typecheck, unit tests`, `Build (next build)`, `E2E + a11y (Playwright on next start)`, and `pixel-perfect-gate (Linux, pinned; home blocking)`, require 1 approval, no force pushes. `main`: same plus restrict who can push. Fatha cannot set this; Benjamin can in GitHub Settings > Branches (or ask Fatha to draft the ruleset JSON).
+On `version2`: require PRs, require status checks `Lint, typecheck, unit tests`, `Build (next build)`, `E2E + a11y (Playwright on next start)`, `pixel-perfect-gate (Linux, pinned; home blocking)`, and `Content intake (schema + wording)` (Benjamin applies this ruleset change himself), require 1 approval, no force pushes. `main`: same plus restrict who can push. Fatha cannot set this; Benjamin can in GitHub Settings > Branches (or ask Fatha to draft the ruleset JSON).
 
 ## Deploys
 

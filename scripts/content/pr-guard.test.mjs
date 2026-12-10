@@ -309,6 +309,37 @@ describe('checkPublishState', () => {
       process.chdir(origCwd);
     }
   });
+
+  it('skips traversal paths, nested paths, and symlinks without throwing or reading them', () => {
+    const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'pr-guard-publish-safe-'));
+    tempDirs.push(dir);
+
+    fs.mkdirSync(path.join(dir, 'content/articles/nested'), { recursive: true });
+    fs.writeFileSync(path.join(dir, 'outside-draft.md'), '---\ntitle: Outside\nstatus: draft\n---\nBody\n');
+    fs.writeFileSync(
+      path.join(dir, 'content/articles/nested/nested-draft.md'),
+      '---\ntitle: Nested\nstatus: draft\n---\nBody\n',
+    );
+    fs.symlinkSync(path.join(dir, 'outside-draft.md'), path.join(dir, 'content/articles/symlink-post.md'));
+
+    const origCwd = process.cwd();
+    process.chdir(dir);
+    try {
+      expect(
+        checkPublishState('## Draft or live\nlive\n', {
+          kind: 'post',
+          articleFiles: [
+            'content/articles/../../etc/passwd.md',
+            'content/articles/../outside-draft.md',
+            'content/articles/nested/nested-draft.md',
+            'content/articles/symlink-post.md',
+          ],
+        }),
+      ).toEqual([]);
+    } finally {
+      process.chdir(origCwd);
+    }
+  });
 });
 
 describe('findUnsafeModes', () => {
