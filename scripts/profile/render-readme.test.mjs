@@ -6,6 +6,7 @@ import os from 'node:os';
 import { execFileSync } from 'node:child_process';
 import { parse as parseYaml } from 'yaml';
 import {
+  fetchPinnedRepos,
   renderProfileReadme,
   selectProjects,
   selectArticles,
@@ -25,12 +26,37 @@ const EXPERIENCE_PATH = path.join(ROOT, 'content', 'experience', 'experience.yam
 const PACKAGE_JSON_PATH = path.join(ROOT, 'package.json');
 
 const EXPECTED_HEADER_COMMENT =
-  '<!-- Generated from benjaminsz.com site data by scripts/profile/render-readme.mjs. Do not edit by hand. -->';
+  '<!-- Generated from benjaminsz.com site data and pinned GitHub repos by scripts/profile/render-readme.mjs. Do not edit by hand. -->';
+
+const SNAPSHOT_PINS_FIXTURE = [
+  {
+    name: 'Canadian-Open-Data-Agentic-Platform',
+    url: 'https://github.com/neobenjax/Canadian-Open-Data-Agentic-Platform',
+    description: 'MCP server for Canadian public open data with source citations.',
+    language: 'Python',
+  },
+  {
+    name: 'eval-tools-for-agents',
+    url: 'https://github.com/neobenjax/eval-tools-for-agents',
+    description: 'Deterministic visual, layout, and interaction evaluation gate for web UIs.',
+    language: 'TypeScript',
+  },
+  {
+    name: 'companion',
+    url: 'https://github.com/neobenjax/companion',
+    description: 'Meeting notes, screenshots, and live transcription in one small always-on-top window.',
+    language: 'TypeScript',
+  },
+];
 
 describe('scripts/profile/render-readme', () => {
-  it('us-025-ac1: matches the committed profile README snapshot from real site data', async () => {
-    const inputs = await loadProfileInputs(ROOT);
+  it('us-025-ac1: matches the committed profile README snapshot from real site data and fixed pinned repos fixture', async () => {
+    const inputs = await loadProfileInputs(ROOT, { pinnedRepos: SNAPSHOT_PINS_FIXTURE });
     const text = renderProfileReadme(inputs);
+
+    expect(inputs.site).not.toHaveProperty('email');
+    expect(text).not.toMatch(/\S+@\S+/);
+    expect(text.toLowerCase()).not.toContain('mailto:');
 
     await expect(text).toMatchFileSnapshot('./__snapshots__/profile-readme.md');
   });
@@ -42,23 +68,19 @@ describe('scripts/profile/render-readme', () => {
         headline: 'I find the real problem first. Then I build it.',
         support: 'I turn ambiguous needs into working tools.',
         linkedin: 'https://www.linkedin.com/in/adalovelace/',
-        email: 'ada@example.com',
       },
       projects: [
         {
-          id: 'engine',
           name: 'Analytical Engine',
-          status: 'In progress',
-          why: 'Mechanical calculation needed a programmable design.',
-          stack: ['Brass', 'Punch cards'],
-          href: 'https://github.com/example/engine',
+          url: 'https://github.com/example/engine',
+          description: 'Mechanical calculation needed a programmable design.',
+          language: 'Python',
         },
         {
-          id: 'notes',
           name: 'Note G',
-          status: 'Shipped v0.1.0',
-          why: 'A worked example makes the algorithm concrete.',
-          stack: ['Markdown'],
+          url: 'https://github.com/example/note-g',
+          description: '',
+          language: null,
         },
       ],
       articles: [
@@ -95,10 +117,9 @@ describe('scripts/profile/render-readme', () => {
       '',
       '## Current projects',
       '',
-      '- **[Analytical Engine](https://github.com/example/engine)**, In progress. Mechanical calculation needed a programmable design.',
-      '  Stack: Brass, Punch cards',
-      '- **Note G**, Shipped v0.1.0. A worked example makes the algorithm concrete.',
-      '  Stack: Markdown',
+      '- **[Analytical Engine](https://github.com/example/engine)**, Mechanical calculation needed a programmable design.',
+      '  Stack: Python',
+      '- **[Note G](https://github.com/example/note-g)**',
       '',
       '## Recent writing',
       '',
@@ -109,63 +130,303 @@ describe('scripts/profile/render-readme', () => {
       '',
       '- Website: https://benjaminsz.com',
       '- LinkedIn: https://www.linkedin.com/in/adalovelace/',
-      '- Email: ada@example.com',
       '',
     ].join('\n');
 
     expect(first).toBe(expected);
   });
 
-  it('omits why text when whyDraft is true while still listing the project in a mixed list', () => {
-    const output = renderProfileReadme({
+  it('renders no "@" email-like text, no mailto:, and no Experience or About links', async () => {
+    const inputs = await loadProfileInputs(ROOT, { pinnedRepos: SNAPSHOT_PINS_FIXTURE });
+    const text = renderProfileReadme({
+      ...inputs,
       site: {
-        name: 'Test User',
-        headline: 'Headline',
-        support: 'Support line.',
-        linkedin: 'https://www.linkedin.com/in/test/',
-        email: 'test@example.com',
+        ...inputs.site,
+        email: SITE.email,
       },
+    });
+
+    expect(text).not.toContain('@');
+    expect(text.toLowerCase()).not.toContain('mailto:');
+    expect(text).not.toContain(SITE.email);
+    expect(text).not.toContain('https://benjaminsz.com/experience');
+    expect(text).not.toContain('https://benjaminsz.com/about');
+    expect(text).not.toMatch(/\/experience\b/i);
+    expect(text).not.toMatch(/\/about\b/i);
+  });
+
+  it('fetchPinnedRepos sends Bearer token and login variable, keeps pin order, skips private and non-github URLs, and truncates nothing', async () => {
+    const longDesc = 'A'.repeat(260);
+    const calls = [];
+    const mockFetch = async (url, init) => {
+      calls.push({ url, init });
+      return {
+        ok: true,
+        status: 200,
+        json: async () => ({
+          data: {
+            user: {
+              pinnedItems: {
+                nodes: [
+                  {
+                    name: 'first-repo',
+                    url: 'https://github.com/neobenjax/first-repo',
+                    description: longDesc,
+                    isPrivate: false,
+                    primaryLanguage: { name: 'TypeScript' },
+                  },
+                  {
+                    name: 'secret-repo',
+                    url: 'https://github.com/neobenjax/secret-repo',
+                    description: 'Should be skipped',
+                    isPrivate: true,
+                    primaryLanguage: { name: 'Python' },
+                  },
+                  {
+                    name: 'bad-url-repo',
+                    url: 'http://github.com/neobenjax/bad-url-repo',
+                    description: 'Non-HTTPS should be skipped',
+                    isPrivate: false,
+                    primaryLanguage: { name: 'Go' },
+                  },
+                  {
+                    name: 'external-url-repo',
+                    url: 'https://gitlab.com/neobenjax/external',
+                    description: 'Non-github.com should be skipped',
+                    isPrivate: false,
+                    primaryLanguage: { name: 'Go' },
+                  },
+                  {
+                    name: 'second-repo',
+                    url: 'https://github.com/neobenjax/second-repo',
+                    description: null,
+                    isPrivate: false,
+                    primaryLanguage: null,
+                  },
+                ],
+              },
+            },
+          },
+        }),
+      };
+    };
+
+    const repos = await fetchPinnedRepos({
+      token: 'ghp_super_secret_token_123',
+      login: 'neobenjax',
+      fetchImpl: mockFetch,
+    });
+
+    expect(calls).toHaveLength(1);
+    expect(calls[0].url).toBe('https://api.github.com/graphql');
+    expect(calls[0].init.method).toBe('POST');
+    expect(calls[0].init.headers.Authorization).toBe('Bearer ghp_super_secret_token_123');
+
+    const body = JSON.parse(calls[0].init.body);
+    expect(body.variables).toEqual({ login: 'neobenjax' });
+    expect(body.query).toContain('$login');
+    expect(body.query).toContain('pinnedItems(first: 6, types: [REPOSITORY])');
+
+    expect(repos).toEqual([
+      {
+        name: 'first-repo',
+        url: 'https://github.com/neobenjax/first-repo',
+        description: longDesc,
+        language: 'TypeScript',
+      },
+      {
+        name: 'second-repo',
+        url: 'https://github.com/neobenjax/second-repo',
+        description: '',
+        language: null,
+      },
+    ]);
+    expect(repos[0].description).toHaveLength(260);
+  });
+
+  it('fetchPinnedRepos throws clear errors without leaking the token on missing token, HTTP 401, GraphQL errors, missing user, and empty pins', async () => {
+    const secretToken = 'ghp_leak_check_token_xyz';
+
+    await expect(fetchPinnedRepos({ token: '', fetchImpl: async () => ({}) })).rejects.toThrow(
+      /token/i,
+    );
+
+    const assertNoTokenLeak = async (mockFetch, expectedPattern) => {
+      let caught = null;
+      try {
+        await fetchPinnedRepos({ token: secretToken, login: 'neobenjax', fetchImpl: mockFetch });
+      } catch (err) {
+        caught = err;
+      }
+      expect(caught).toBeInstanceOf(Error);
+      expect(caught.message).toMatch(expectedPattern);
+      expect(caught.message).not.toContain(secretToken);
+    };
+
+    await assertNoTokenLeak(
+      async () => ({ ok: false, status: 401, json: async () => ({}) }),
+      /401/,
+    );
+
+    await assertNoTokenLeak(
+      async () => ({
+        ok: true,
+        status: 200,
+        json: async () => ({ errors: [{ message: 'Bad credentials' }] }),
+      }),
+      /Bad credentials/,
+    );
+
+    await assertNoTokenLeak(
+      async () => ({
+        ok: true,
+        status: 200,
+        json: async () => ({ data: { user: null } }),
+      }),
+      /not found/i,
+    );
+
+    await assertNoTokenLeak(
+      async () => ({
+        ok: true,
+        status: 200,
+        json: async () => ({
+          data: {
+            user: {
+              pinnedItems: {
+                nodes: [
+                  {
+                    name: 'only-private',
+                    url: 'https://github.com/neobenjax/only-private',
+                    description: 'Hidden',
+                    isPrivate: true,
+                    primaryLanguage: { name: 'TS' },
+                  },
+                ],
+              },
+            },
+          },
+        }),
+      }),
+      /No usable/i,
+    );
+  });
+
+  it('pin-driven rendering preserves order, reflects add/remove/reorder, truncates at word boundary <= 200 chars, handles missing description/language, and escapes hostile descriptions', () => {
+    const baseSite = {
+      name: 'Test User',
+      headline: 'Headline',
+      support: 'Support.',
+      linkedin: 'https://www.linkedin.com/in/test/',
+    };
+
+    const pinA = {
+      name: 'repo-a',
+      url: 'https://github.com/neobenjax/repo-a',
+      description: 'First repo',
+      language: 'TypeScript',
+    };
+    const pinB = {
+      name: 'repo-b',
+      url: 'https://github.com/neobenjax/repo-b',
+      description: 'Second repo',
+      language: 'Python',
+    };
+    const pinC = {
+      name: 'repo-c',
+      url: 'https://github.com/neobenjax/repo-c',
+      description: 'Third repo',
+      language: 'Go',
+    };
+
+    const outAB = renderProfileReadme({ site: baseSite, projects: [pinA, pinB], articles: [] });
+    const outBA = renderProfileReadme({ site: baseSite, projects: [pinB, pinA], articles: [] });
+    const outABC = renderProfileReadme({
+      site: baseSite,
+      projects: [pinA, pinB, pinC],
+      articles: [],
+    });
+    const outAOnly = renderProfileReadme({ site: baseSite, projects: [pinA], articles: [] });
+
+    expect(outAB.indexOf('repo-a')).toBeLessThan(outAB.indexOf('repo-b'));
+    expect(outBA.indexOf('repo-b')).toBeLessThan(outBA.indexOf('repo-a'));
+    expect(outABC).toContain('repo-c');
+    expect(outAOnly).not.toContain('repo-b');
+
+    const longWords = Array.from({ length: 40 }, (_, i) => `word${i + 1}`).join(' ');
+    const exact200 = 'x'.repeat(200);
+    const outEdgeCases = renderProfileReadme({
+      site: baseSite,
       projects: [
         {
-          id: 'draft-proj',
-          name: 'Secret Draft',
-          status: 'Planning',
-          why: 'UNCONFIRMED DRAFT REASON THAT MUST NOT LEAK',
-          whyDraft: true,
-          stack: ['TypeScript'],
-          href: 'https://github.com/example/draft-proj',
+          name: 'long-desc',
+          url: 'https://github.com/neobenjax/long-desc',
+          description: longWords,
+          language: 'Rust',
         },
         {
-          id: 'public-proj',
-          name: 'Public Tool',
-          status: 'In progress',
-          why: 'Confirmed public reason.',
-          whyDraft: false,
-          stack: ['Node'],
+          name: 'exact-200',
+          url: 'https://github.com/neobenjax/exact-200',
+          description: exact200,
+          language: '',
+        },
+        {
+          name: 'no-desc-no-lang',
+          url: 'https://github.com/neobenjax/no-desc-no-lang',
+          description: '',
+          language: null,
+        },
+        {
+          name: 'hostile-desc',
+          url: 'https://github.com/neobenjax/hostile-desc',
+          description: 'See [x](javascript:alert(1)) and <script>alert(1)</script>',
+          language: 'TypeScript',
         },
       ],
       articles: [],
     });
 
-    expect(output).not.toContain('UNCONFIRMED DRAFT REASON THAT MUST NOT LEAK');
-    expect(output).toContain('- **[Secret Draft](https://github.com/example/draft-proj)**, Planning.');
-    expect(output).not.toContain('Planning. ');
-    expect(output).toContain('  Stack: TypeScript');
-    expect(output).toContain('- **Public Tool**, In progress. Confirmed public reason.');
+    const longLine = outEdgeCases
+      .split('\n')
+      .find((line) => line.startsWith('- **[long-desc]'));
+    expect(longLine).toBeDefined();
+    const longRenderedDesc = longLine.replace('- **[long-desc](https://github.com/neobenjax/long-desc)**, ', '');
+    expect(longRenderedDesc.length).toBeLessThanOrEqual(200);
+    expect(longRenderedDesc.endsWith('...')).toBe(true);
+    expect(longRenderedDesc).not.toMatch(/\bwo\.\.\.$/);
+
+    const exactLine = outEdgeCases
+      .split('\n')
+      .find((line) => line.startsWith('- **[exact-200]'));
+    expect(exactLine).toBe(`- **[exact-200](https://github.com/neobenjax/exact-200)**, ${exact200}`);
+    expect(exactLine).not.toContain('...');
+
+    expect(outEdgeCases).toContain('- **[no-desc-no-lang](https://github.com/neobenjax/no-desc-no-lang)**\n');
+    expect(outEdgeCases).not.toContain('- **[no-desc-no-lang](https://github.com/neobenjax/no-desc-no-lang)**,');
+
+    expect(outEdgeCases).toContain('\\[x\\](javascript:alert(1))');
+    expect(outEdgeCases).toContain('\\<script\\>alert(1)\\</script\\>');
+    expect(outEdgeCases).not.toContain('<script>');
   });
 
   it('selectProjects caps at 6 and keeps order; selectArticles caps at 3', () => {
     const eightProjects = Array.from({ length: 8 }, (_, idx) => ({
-      id: `p-${idx + 1}`,
       name: `Project ${idx + 1}`,
-      status: 'In progress',
-      why: `Why ${idx + 1}`,
-      stack: ['JS'],
+      url: `https://github.com/example/p-${idx + 1}`,
+      description: `Description ${idx + 1}`,
+      language: 'JS',
     }));
 
     const selectedProjects = selectProjects(eightProjects);
     expect(selectedProjects).toHaveLength(6);
-    expect(selectedProjects.map((p) => p.id)).toEqual(['p-1', 'p-2', 'p-3', 'p-4', 'p-5', 'p-6']);
+    expect(selectedProjects.map((p) => p.name)).toEqual([
+      'Project 1',
+      'Project 2',
+      'Project 3',
+      'Project 4',
+      'Project 5',
+      'Project 6',
+    ]);
 
     const fiveArticles = Array.from({ length: 5 }, (_, idx) => ({
       title: `Article ${idx + 1}`,
@@ -185,56 +446,43 @@ describe('scripts/profile/render-readme', () => {
         headline: 'Line one\r\nLine two\t\x07',
         support: 'Support <b>bold</b> `tick`',
         linkedin: 'https://www.linkedin.com/in/benjamin(1) test/',
-        email: 'ben@example.com',
       },
       projects: [
         {
-          id: 'xss',
           name: 'Proj [x](https://bad.test) <img> `y` \\',
-          status: 'In progress',
-          why: 'Line 1\nLine 2\x1f <script>alert(1)</script> [click](https://bad.test)',
-          stack: ['Node`1`', '<Rust>'],
-          href: 'https://github.com/neobenjax/my repo(v1)',
+          url: 'https://github.com/neobenjax/my repo(v1)',
+          description: 'Line 1\nLine 2\x1f <script>alert(1)</script> [click](https://bad.test)',
+          language: 'Node`1`',
         },
         {
-          id: 'js-url',
           name: 'JS Link',
-          status: 'Planning',
-          why: 'Safe text.',
-          stack: ['TS'],
-          href: 'javascript:alert(1)',
+          url: 'javascript:alert(1)',
+          description: 'Safe text.',
+          language: 'TS',
         },
         {
-          id: 'http-url',
           name: 'HTTP Link',
-          status: 'Planning',
-          why: 'Safe text.',
-          stack: ['TS'],
-          href: 'http://example.com/insecure',
+          url: 'http://example.com/insecure',
+          description: 'Safe text.',
+          language: 'TS',
         },
         {
-          id: 'data-url',
           name: 'Data Link',
-          status: 'Planning',
-          why: 'Safe text.',
-          stack: ['TS'],
-          href: 'data:text/html,<script>alert(1)</script>',
+          url: 'data:text/html,<script>alert(1)</script>',
+          description: 'Safe text.',
+          language: 'TS',
         },
         {
-          id: 'proto-rel',
           name: 'Proto Rel Link',
-          status: 'Planning',
-          why: 'Safe text.',
-          stack: ['TS'],
-          href: '//evil.example.com/path',
+          url: '//evil.example.com/path',
+          description: 'Safe text.',
+          language: 'TS',
         },
         {
-          id: 'rel-url',
           name: 'Relative Link',
-          status: 'Planning',
-          why: 'Safe text.',
-          stack: ['TS'],
-          href: '/relative/path',
+          url: '/relative/path',
+          description: 'Safe text.',
+          language: 'TS',
         },
       ],
       articles: [
@@ -251,12 +499,10 @@ describe('scripts/profile/render-readme', () => {
       ],
     });
 
-    // Control chars stripped and newlines collapsed
     expect(output).not.toMatch(/[\x00-\x08\x0b\x0c\x0e-\x1f\x7f]/);
     expect(output).toContain('Line one Line two');
     expect(output).toContain('Line 1 Line 2');
 
-    // Escaped markdown/HTML/code characters
     expect(output).not.toContain('<script>');
     expect(output).not.toContain('<b>');
     expect(output).not.toContain('<img>');
@@ -264,23 +510,20 @@ describe('scripts/profile/render-readme', () => {
     expect(output).toContain('\\[Admin\\](https://evil.test)');
     expect(output).toContain('\\`code\\`');
 
-    // Encoded ")" and space in valid https URLs
     expect(output).toContain('https://github.com/neobenjax/my%20repo%28v1%29');
     expect(output).not.toContain('https://github.com/neobenjax/my repo(v1)');
     expect(output).toContain('https://www.linkedin.com/in/benjamin%281%29%20test/');
     expect(output).toContain('https://benjaminsz.com/articles/good%20%281%29');
 
-    // Unsafe project URLs dropped (rendered without link)
-    expect(output).toContain('- **JS Link**, Planning.');
-    expect(output).toContain('- **HTTP Link**, Planning.');
-    expect(output).toContain('- **Data Link**, Planning.');
-    expect(output).toContain('- **Proto Rel Link**, Planning.');
-    expect(output).toContain('- **Relative Link**, Planning.');
+    expect(output).toContain('- **JS Link**, Safe text.');
+    expect(output).toContain('- **HTTP Link**, Safe text.');
+    expect(output).toContain('- **Data Link**, Safe text.');
+    expect(output).toContain('- **Proto Rel Link**, Safe text.');
+    expect(output).toContain('- **Relative Link**, Safe text.');
     expect(output).not.toContain('javascript:');
     expect(output).not.toContain('data:text/');
     expect(output).not.toContain('http://example.com');
 
-    // Articles with unusable URLs are skipped; good one is kept
     expect(output).not.toContain('Bad JS');
     expect(output).not.toContain('Bad HTTP');
     expect(output).not.toContain('Bad Data');
@@ -289,23 +532,20 @@ describe('scripts/profile/render-readme', () => {
     expect(output).toContain('- [Good \\[Article\\] \\<1\\> \\`ok\\` \\\\](https://benjaminsz.com/articles/good%20%281%29)');
   });
 
-  it('rejects URLs with username or password (userinfo) in project href and article url', () => {
+  it('rejects URLs with username or password (userinfo) in project url and article url', () => {
     const output = renderProfileReadme({
       site: {
         name: 'Test User',
         headline: 'Headline',
         support: 'Support.',
         linkedin: 'https://www.linkedin.com/in/test/',
-        email: 'test@example.com',
       },
       projects: [
         {
-          id: 'userinfo-url',
           name: 'Userinfo Link',
-          status: 'Planning',
-          why: 'Safe text.',
-          stack: ['TS'],
-          href: 'https://user:pass@example.com/',
+          url: 'https://user:pass@example.com/',
+          description: 'Safe text.',
+          language: 'TS',
         },
       ],
       articles: [
@@ -313,28 +553,25 @@ describe('scripts/profile/render-readme', () => {
       ],
     });
 
-    expect(output).toContain('- **Userinfo Link**, Planning.');
+    expect(output).toContain('- **Userinfo Link**, Safe text.');
     expect(output).not.toContain('user:pass');
     expect(output).not.toContain('Bad Userinfo');
   });
 
-  it('percent-encodes trailing backslash in query as %5C in project href and article url', () => {
+  it('percent-encodes trailing backslash in query as %5C in project url and article url', () => {
     const output = renderProfileReadme({
       site: {
         name: 'Test User',
         headline: 'Headline',
         support: 'Support.',
         linkedin: 'https://www.linkedin.com/in/test/',
-        email: 'test@example.com',
       },
       projects: [
         {
-          id: 'backslash-proj',
           name: 'Backslash Link',
-          status: 'Planning',
-          why: 'Safe text.',
-          stack: ['TS'],
-          href: 'https://example.com/search?q=foo\\',
+          url: 'https://example.com/search?q=foo\\',
+          description: 'Safe text.',
+          language: 'TS',
         },
       ],
       articles: [
@@ -359,16 +596,13 @@ describe('scripts/profile/render-readme', () => {
         headline: 'Bold **headline** test',
         support: 'Support_line with *star*.',
         linkedin: 'https://www.linkedin.com/in/ada/',
-        email: 'ada@example.com',
       },
       projects: [
         {
-          id: 'star-proj',
           name: 'Proj **name**',
-          status: 'In progress',
-          why: 'Reason_with_underscores.',
-          stack: ['TS'],
-          href: 'https://github.com/example/star',
+          url: 'https://github.com/example/star',
+          description: 'Reason_with_underscores.',
+          language: 'TS',
         },
       ],
       articles: [],
@@ -376,14 +610,14 @@ describe('scripts/profile/render-readme', () => {
 
     expect(output).toContain('**Bold \\*\\*headline\\*\\* test**');
     expect(output).toContain(
-      '- **[Proj \\*\\*name\\*\\*](https://github.com/example/star)**, In progress. Reason_with_underscores.',
+      '- **[Proj \\*\\*name\\*\\*](https://github.com/example/star)**, Reason_with_underscores.',
     );
     expect(output).toContain('# Ada_Lovelace');
     expect(output).toContain('Support_line with \\*star\\*.');
   });
 
   it('loadProfileInputs matches loadArticleIndex on real articles and filters temp-dir drafts/unverified/dateless/duplicates', async () => {
-    const realInputs = await loadProfileInputs(ROOT);
+    const realInputs = await loadProfileInputs(ROOT, { pinnedRepos: SNAPSHOT_PINS_FIXTURE });
     const expectedIndex = loadArticleIndex(path.join(ROOT, 'content', 'articles'), LATEST_POSTS).map(
       (entry) => ({
         title: entry.title,
@@ -393,6 +627,7 @@ describe('scripts/profile/render-readme', () => {
     );
 
     expect(realInputs.articles).toEqual(expectedIndex);
+    expect(realInputs.projects).toEqual(SNAPSHOT_PINS_FIXTURE);
 
     const tmpDir = fs.mkdtempSync(path.join(os.tmpdir(), 'profile-readme-articles-'));
     try {
@@ -440,16 +675,14 @@ describe('scripts/profile/render-readme', () => {
 
       fs.writeFileSync(
         path.join(tmpDir, 'no-date-article.md'),
-        [
-          '---',
-          'title: "No Date Article"',
-          '---',
-          'Missing date.',
-        ].join('\n'),
+        ['---', 'title: "No Date Article"', '---', 'Missing date.'].join('\n'),
         'utf8',
       );
 
-      const tempInputs = await loadProfileInputs(ROOT, { articlesDir: tmpDir });
+      const tempInputs = await loadProfileInputs(ROOT, {
+        articlesDir: tmpDir,
+        pinnedRepos: SNAPSHOT_PINS_FIXTURE,
+      });
       const titles = tempInputs.articles.map((a) => a.title);
 
       expect(titles).toContain('Published Article');
@@ -457,14 +690,12 @@ describe('scripts/profile/render-readme', () => {
       expect(titles).not.toContain('Unverified Article');
       expect(titles).not.toContain('No Date Article');
 
-      // LinkedIn card with the same url as published-article's linkedinUrl must be deduplicated
       expect(tempInputs.articles.filter((a) => a.url === duplicateLinkedinUrl)).toHaveLength(0);
       expect(tempInputs.articles).toContainEqual({
         title: 'Published Article',
         url: 'https://benjaminsz.com/articles/published-article',
         source: 'site',
       });
-      // Remaining LinkedIn cards from LATEST_POSTS are still included
       expect(titles).toContain(LATEST_POSTS[1].title);
     } finally {
       fs.rmSync(tmpDir, { recursive: true, force: true });
@@ -503,7 +734,10 @@ describe('scripts/profile/render-readme', () => {
         'utf8',
       );
 
-      const tempInputs = await loadProfileInputs(ROOT, { articlesDir: tmpDir });
+      const tempInputs = await loadProfileInputs(ROOT, {
+        articlesDir: tmpDir,
+        pinnedRepos: SNAPSHOT_PINS_FIXTURE,
+      });
       const titles = tempInputs.articles.map((a) => a.title);
 
       expect(titles).not.toContain('Bad Slug Article');
@@ -515,10 +749,9 @@ describe('scripts/profile/render-readme', () => {
   });
 
   it('leaks no unconfirmed experience, about drafts/hobbies, unpaid, CV, extra HTML comments, em dashes, or voice issues', async () => {
-    const inputs = await loadProfileInputs(ROOT);
+    const inputs = await loadProfileInputs(ROOT, { pinnedRepos: SNAPSHOT_PINS_FIXTURE });
     const text = renderProfileReadme(inputs);
 
-    // 1. No unconfirmed experience roles from content/experience/experience.yaml
     const experience = parseYaml(fs.readFileSync(EXPERIENCE_PATH, 'utf8'));
     const unconfirmedStrings = [];
     for (const role of experience.roles ?? []) {
@@ -536,7 +769,6 @@ describe('scripts/profile/render-readme', () => {
       expect(text).not.toContain(secret);
     }
 
-    // 2. No about drafts or hobby alt texts from src/data/about.ts
     const aboutDraftTexts = ABOUT_DRAFTS.flatMap((d) => [d.text, d.question].filter(Boolean));
     expect(aboutDraftTexts.length).toBeGreaterThan(0);
     for (const draftText of aboutDraftTexts) {
@@ -550,11 +782,9 @@ describe('scripts/profile/render-readme', () => {
       expect(text).not.toContain(hobby.alt);
     }
 
-    // 2b. No SITE.role key or text leaked
     expect(inputs.site).not.toHaveProperty('role');
     expect(text).not.toContain(SITE.role);
 
-    // 3. No "unpaid" (case-insensitive), no "CV", no extra HTML comments, no em dash
     expect(text.toLowerCase()).not.toContain('unpaid');
     expect(text).not.toMatch(/\bcv\b/i);
 
@@ -563,45 +793,69 @@ describe('scripts/profile/render-readme', () => {
     expect(restLines.join('\n')).not.toContain('<!--');
     expect(text).not.toContain('\u2014');
 
-    // 4. Voice lint passes cleanly
     expect(lintVoice(text)).toEqual([]);
   });
 
-  it('us-025-ac1: CLI supports stdout, --out, --check (0 and 1), and unknown flags (2)', () => {
-    const stdout = execFileSync(
-      process.execPath,
-      ['--experimental-strip-types', SCRIPT_PATH],
-      { cwd: ROOT, encoding: 'utf8' },
-    );
-    const snapshotText = fs.readFileSync(SNAPSHOT_PATH, 'utf8');
-    expect(stdout).toBe(snapshotText);
+  it('CLI exits 1 with a helpful message when no token and no --pins-file are provided', () => {
+    const cleanEnv = { ...process.env };
+    delete cleanEnv.GITHUB_TOKEN;
+    delete cleanEnv.GH_TOKEN;
 
+    let status = null;
+    let stderr = '';
+    try {
+      execFileSync(process.execPath, ['--experimental-strip-types', SCRIPT_PATH], {
+        cwd: ROOT,
+        env: cleanEnv,
+        encoding: 'utf8',
+      });
+    } catch (err) {
+      status = err.status;
+      stderr = err.stderr ?? '';
+    }
+
+    expect(status).toBe(1);
+    expect(stderr).toContain('GITHUB_TOKEN');
+    expect(stderr).toContain('GH_TOKEN');
+    expect(stderr).toContain('--pins-file');
+  });
+
+  it('us-025-ac1: CLI supports --pins-file, stdout, --out, --check (0 and 1), and unknown flags (2)', () => {
     const tmpDir = fs.mkdtempSync(path.join(os.tmpdir(), 'profile-readme-cli-'));
     try {
+      const pinsFile = path.join(tmpDir, 'pins.json');
+      fs.writeFileSync(pinsFile, JSON.stringify(SNAPSHOT_PINS_FIXTURE), 'utf8');
+
+      const stdout = execFileSync(
+        process.execPath,
+        ['--experimental-strip-types', SCRIPT_PATH, '--pins-file', pinsFile],
+        { cwd: ROOT, encoding: 'utf8' },
+      );
+      const snapshotText = fs.readFileSync(SNAPSHOT_PATH, 'utf8');
+      expect(stdout).toBe(snapshotText);
+
       const outFile = path.join(tmpDir, 'nested', 'README.md');
       const outStdout = execFileSync(
         process.execPath,
-        ['--experimental-strip-types', SCRIPT_PATH, '--out', outFile],
+        ['--experimental-strip-types', SCRIPT_PATH, '--pins-file', pinsFile, '--out', outFile],
         { cwd: ROOT, encoding: 'utf8' },
       );
       expect(outStdout).toBe('');
       expect(fs.readFileSync(outFile, 'utf8')).toBe(snapshotText);
 
-      // --check passes with exit 0 when equal
       execFileSync(
         process.execPath,
-        ['--experimental-strip-types', SCRIPT_PATH, '--check', outFile],
+        ['--experimental-strip-types', SCRIPT_PATH, '--pins-file', pinsFile, '--check', outFile],
         { cwd: ROOT, encoding: 'utf8' },
       );
 
-      // --check exits 1 when file differs and writes message to stderr
       fs.writeFileSync(outFile, '# Changed\n', 'utf8');
       let checkFailedStatus = null;
       let checkFailedStderr = '';
       try {
         execFileSync(
           process.execPath,
-          ['--experimental-strip-types', SCRIPT_PATH, '--check', outFile],
+          ['--experimental-strip-types', SCRIPT_PATH, '--pins-file', pinsFile, '--check', outFile],
           { cwd: ROOT, encoding: 'utf8' },
         );
       } catch (err) {
@@ -613,14 +867,20 @@ describe('scripts/profile/render-readme', () => {
         `profile README check failed: ${outFile} is out of date, run pnpm profile:readme --out ${outFile}`,
       );
 
-      // --check exits 1 when file is missing and writes message to stderr
       const missingFile = path.join(tmpDir, 'does-not-exist.md');
       let missingStatus = null;
       let missingStderr = '';
       try {
         execFileSync(
           process.execPath,
-          ['--experimental-strip-types', SCRIPT_PATH, '--check', missingFile],
+          [
+            '--experimental-strip-types',
+            SCRIPT_PATH,
+            '--pins-file',
+            pinsFile,
+            '--check',
+            missingFile,
+          ],
           { cwd: ROOT, encoding: 'utf8' },
         );
       } catch (err) {
@@ -630,7 +890,6 @@ describe('scripts/profile/render-readme', () => {
       expect(missingStatus).toBe(1);
       expect(missingStderr.trim()).toBe(`profile README check failed: ${missingFile} is missing`);
 
-      // --out with no path exits 2
       let missingOutPathStatus = null;
       try {
         execFileSync(
@@ -643,7 +902,6 @@ describe('scripts/profile/render-readme', () => {
       }
       expect(missingOutPathStatus).toBe(2);
 
-      // --out together with --check exits 2
       let bothFlagsStatus = null;
       try {
         execFileSync(
@@ -656,7 +914,6 @@ describe('scripts/profile/render-readme', () => {
       }
       expect(bothFlagsStatus).toBe(2);
 
-      // Unknown flag exits 2
       let unknownFlagStatus = null;
       try {
         execFileSync(
@@ -673,12 +930,13 @@ describe('scripts/profile/render-readme', () => {
     }
   });
 
-  it('us-025-ac1: .github/workflows/profile-readme.yml is manual-only, read-only, secret-free, and uploads artifact', () => {
+  it('us-025-ac1: .github/workflows/profile-readme.yml is scheduled + manual dry run, read-only, secret-free, and uploads artifact', () => {
     expect(fs.existsSync(WORKFLOW_PATH)).toBe(true);
     const raw = fs.readFileSync(WORKFLOW_PATH, 'utf8');
     const workflow = parseYaml(raw);
 
-    expect(Object.keys(workflow.on ?? {})).toEqual(['workflow_dispatch']);
+    expect(Object.keys(workflow.on ?? {}).sort()).toEqual(['schedule', 'workflow_dispatch']);
+    expect(workflow.on.schedule).toEqual([{ cron: '23 7 * * 1' }]);
     expect(workflow.permissions).toEqual({ contents: 'read' });
 
     expect(raw).not.toContain('secrets.');
@@ -687,6 +945,7 @@ describe('scripts/profile/render-readme', () => {
     expect(raw).not.toContain('neobenjax/neobenjax');
 
     expect(raw).toContain('node --experimental-strip-types scripts/profile/render-readme.mjs');
+    expect(raw).toContain('GITHUB_TOKEN: ${{ github.token }}');
 
     const jobs = Object.values(workflow.jobs ?? {});
     expect(jobs.length).toBeGreaterThan(0);

@@ -1,4 +1,4 @@
-<!-- Generated from benjaminsz.com site data by scripts/profile/render-readme.mjs. Do not edit by hand. -->
+<!-- Generated from benjaminsz.com site data and pinned GitHub repos by scripts/profile/render-readme.mjs. Do not edit by hand. -->
 
 # Benjamin Sanchez Zebadua
 
@@ -8,18 +8,12 @@ Business people and developers often describe the same need in different words. 
 
 ## Current projects
 
-- **[CanData-MCP (Canadian Open Data Agentic Platform)](https://github.com/neobenjax/Canadian-Open-Data-Agentic-Platform)**, In progress. Canada publishes good public data, but each source has its own API and quirks. I wanted AI agents to pull real Canadian figures from the source and cite where every number came from.
-  Stack: FastMCP, DuckDB, LangGraph
-- **[eval-tools-for-agents (pixel-perfect-gate)](https://github.com/neobenjax/eval-tools-for-agents)**, Shipped v0.1.0. Coding agents will say a UI is done when it is not. I wanted a check the agent cannot argue with, so it loops until the page matches the design.
-  Stack: Node, Playwright, pixelmatch
-- **[companion](https://github.com/neobenjax/companion)**, In progress. Meetings move fast, and notes, screenshots and follow-up questions end up scattered. This keeps them together in one small window that stays on top while I work.
-  Stack: TypeScript, Python, faster-whisper
-- **[nudgenode](https://github.com/neobenjax/nudgenode)**, Early stage. Bad posture builds up slowly, and most of us only notice once it hurts. This app is built to watch posture on the phone itself, so video stays private, and to nudge early.
-  Stack: Kotlin, ML Kit
-- **[skills](https://github.com/neobenjax/skills)**, In progress. Some tasks kept coming back: organizing notes, converting documents, tailoring job applications. I wrote each one down once as a reusable skill, so an AI agent can follow it instead of starting from scratch.
-  Stack: Agent skills, Markdown
-- **mindbubble**, Planning. Social media makes it hard to stay focused. Still in planning, this is meant to be a phone app that helps people protect their attention.
-  Stack: Kotlin
+- **[Canadian-Open-Data-Agentic-Platform](https://github.com/neobenjax/Canadian-Open-Data-Agentic-Platform)**, MCP server for Canadian public open data with source citations.
+  Stack: Python
+- **[eval-tools-for-agents](https://github.com/neobenjax/eval-tools-for-agents)**, Deterministic visual, layout, and interaction evaluation gate for web UIs.
+  Stack: TypeScript
+- **[companion](https://github.com/neobenjax/companion)**, Meeting notes, screenshots, and live transcription in one small always-on-top window.
+  Stack: TypeScript
 
 ## Recent writing
 
