@@ -1,0 +1,93 @@
+# Copy this file to neobenjax/neobenjax at .github/workflows/regenerate-readme.yml.
+# Renders README.md from benjaminsz.com site data and neobenjax's pinned repos,
+# and opens or updates a pull request on the default branch when README.md changes.
+name: Regenerate profile README
+
+on:
+  schedule:
+    - cron: '41 7 * * *'
+  workflow_dispatch:
+    inputs:
+      site_ref:
+        description: 'Git ref of neobenjax/benjamin-sanchez-zebadua to render from'
+        required: false
+        type: string
+        default: 'main'
+
+permissions:
+  contents: write
+  pull-requests: write
+
+concurrency:
+  group: regenerate-profile-readme
+  cancel-in-progress: false
+
+jobs:
+  regenerate-readme:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - name: Checkout profile repository
+        uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+        with:
+          path: profile
+
+      - name: Checkout site repository
+        uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+        with:
+          repository: neobenjax/benjamin-sanchez-zebadua
+          ref: ${{ inputs.site_ref || vars.SITE_REF || 'main' }}
+          path: site
+          persist-credentials: false
+
+      - uses: pnpm/action-setup@b906affcce14559ad1aafd4ab0e942779e9f58b1 # v4.3.0
+        with:
+          version: '10.34.6'
+
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4.4.0
+        with:
+          node-version: '22'
+          cache: pnpm
+          cache-dependency-path: site/pnpm-lock.yaml
+
+      - name: Install site dependencies
+        working-directory: site
+        run: pnpm install --frozen-lockfile --ignore-scripts
+
+      - name: Render profile README
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
+        run: node --experimental-strip-types site/scripts/profile/render-readme.mjs --out profile/README.md
+
+      - name: Open or update pull request
+        working-directory: profile
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GITHUB_REPOSITORY: ${{ github.repository }}
+          DEFAULT_BRANCH: ${{ github.event.repository.default_branch || 'main' }}
+        run: |
+          set -euo pipefail
+          if [ -z "$(git status --porcelain -- README.md)" ]; then
+            echo "No changes to README.md; nothing to do."
+            exit 0
+          fi
+
+          git checkout -B bot/update-profile-readme
+          git add README.md
+          git -c user.name="github-actions[bot]" \
+            -c user.email="41898282+github-actions[bot]@users.noreply.github.com" \
+            commit -m "Update profile README"
+          git push --force origin HEAD:refs/heads/bot/update-profile-readme
+
+          existing_pr="$(gh pr list --repo "$GITHUB_REPOSITORY" --base "$DEFAULT_BRANCH" --head bot/update-profile-readme --state open --json number --jq '.[0].number // empty')"
+          if [ -n "$existing_pr" ]; then
+            gh pr edit "$existing_pr" --repo "$GITHUB_REPOSITORY" \
+              --title "Update profile README" \
+              --body "Automated update from benjaminsz.com site data and pinned GitHub repositories."
+          else
+            gh pr create --repo "$GITHUB_REPOSITORY" \
+              --base "$DEFAULT_BRANCH" \
+              --head bot/update-profile-readme \
+              --title "Update profile README" \
+              --body "Automated update from benjaminsz.com site data and pinned GitHub repositories."
+          fi

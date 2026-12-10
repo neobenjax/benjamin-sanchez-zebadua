@@ -1,4 +1,4 @@
-// Renders the GitHub profile README from benjaminsz.com site data.
+// Renders the GitHub profile README from benjaminsz.com site data and pinned GitHub repos.
 // Generates deterministic markdown only; publishing to the profile repo is not done here.
 
 import fs from 'node:fs';
@@ -8,8 +8,27 @@ import matter from 'gray-matter';
 
 const REPO_ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../..');
 const WEBSITE_URL = 'https://benjaminsz.com';
+const GITHUB_GRAPHQL_URL = 'https://api.github.com/graphql';
 const HEADER_COMMENT =
-  '<!-- Generated from benjaminsz.com site data by scripts/profile/render-readme.mjs. Do not edit by hand. -->';
+  '<!-- Generated from benjaminsz.com site data and pinned GitHub repos by scripts/profile/render-readme.mjs. Do not edit by hand. -->';
+
+const PINNED_REPOS_QUERY = `query($login: String!) {
+  user(login: $login) {
+    pinnedItems(first: 6, types: [REPOSITORY]) {
+      nodes {
+        ... on Repository {
+          name
+          url
+          description
+          isPrivate
+          primaryLanguage {
+            name
+          }
+        }
+      }
+    }
+  }
+}`;
 
 const MATTER_OPTIONS = {
   engines: {
@@ -56,6 +75,38 @@ function sanitizeUrl(value) {
   }
 }
 
+function isHttpsGithubUrl(value) {
+  if (typeof value !== 'string') return false;
+  try {
+    const parsed = new URL(value.trim());
+    return (
+      parsed.protocol === 'https:' &&
+      parsed.hostname.toLowerCase() === 'github.com' &&
+      !parsed.username &&
+      !parsed.password
+    );
+  } catch {
+    return false;
+  }
+}
+
+function truncateDescription(text, maxLength = 200) {
+  if (!text || text.length <= maxLength) return text;
+  const limit = maxLength - 3;
+  const head = text.slice(0, limit + 1);
+  const lastSpace = head.lastIndexOf(' ');
+  let cut = lastSpace > 0 ? head.slice(0, lastSpace) : text.slice(0, limit);
+  cut = cut.trimEnd();
+  let trailingBackslashes = 0;
+  for (let i = cut.length - 1; i >= 0 && cut[i] === '\\'; i -= 1) {
+    trailingBackslashes += 1;
+  }
+  if (trailingBackslashes % 2 === 1) {
+    cut = cut.slice(0, -1);
+  }
+  return `${cut}...`;
+}
+
 function normalizeDate(value) {
   if (value instanceof Date && !Number.isNaN(value.getTime())) {
     return value.toISOString().slice(0, 10);
@@ -82,6 +133,72 @@ function sanitizeLinkedinUrl(value) {
   return undefined;
 }
 
+export async function fetchPinnedRepos({
+  token,
+  login = 'neobenjax',
+  fetchImpl = globalThis.fetch,
+} = {}) {
+  if (typeof token !== 'string' || token.trim() === '') {
+    throw new Error('GitHub token is required to fetch pinned repositories');
+  }
+  if (typeof fetchImpl !== 'function') {
+    throw new Error('A fetch implementation is required to fetch pinned repositories');
+  }
+
+  const response = await fetchImpl(GITHUB_GRAPHQL_URL, {
+    method: 'POST',
+    headers: {
+      Authorization: `Bearer ${token.trim()}`,
+      'Content-Type': 'application/json',
+      Accept: 'application/vnd.github+json',
+    },
+    body: JSON.stringify({
+      query: PINNED_REPOS_QUERY,
+      variables: { login },
+    }),
+  });
+
+  if (!response.ok) {
+    throw new Error(`GitHub GraphQL request failed with status ${response.status}`);
+  }
+
+  const payload = await response.json();
+
+  if (Array.isArray(payload?.errors) && payload.errors.length > 0) {
+    const messages = payload.errors
+      .map((err) => (typeof err?.message === 'string' ? err.message : 'Unknown GraphQL error'))
+      .join('; ');
+    throw new Error(`GitHub GraphQL returned errors: ${messages}`);
+  }
+
+  const user = payload?.data?.user;
+  if (!user) {
+    throw new Error(`GitHub user "${login}" was not found`);
+  }
+
+  const nodes = Array.isArray(user.pinnedItems?.nodes) ? user.pinnedItems.nodes : [];
+  const repos = [];
+
+  for (const node of nodes) {
+    if (!node || node.isPrivate === true) continue;
+    if (typeof node.name !== 'string' || node.name.trim() === '') continue;
+    if (!isHttpsGithubUrl(node.url)) continue;
+
+    repos.push({
+      name: node.name,
+      url: node.url,
+      description: typeof node.description === 'string' ? node.description : '',
+      language: typeof node.primaryLanguage?.name === 'string' ? node.primaryLanguage.name : null,
+    });
+  }
+
+  if (repos.length === 0) {
+    throw new Error(`No usable public pinned repositories found for "${login}"`);
+  }
+
+  return repos;
+}
+
 export function selectProjects(projects) {
   return Array.isArray(projects) ? projects.slice(0, 6) : [];
 }
@@ -92,10 +209,10 @@ export function selectArticles(articles) {
 
 export async function loadProfileInputs(rootDir = REPO_ROOT, options = {}) {
   const articlesDir = options.articlesDir ?? path.join(rootDir, 'content', 'articles');
+  const pinnedRepos = Array.isArray(options.pinnedRepos) ? options.pinnedRepos : [];
 
-  const [siteMod, projectsMod, postsMod] = await Promise.all([
+  const [siteMod, postsMod] = await Promise.all([
     import(pathToFileURL(path.join(rootDir, 'src', 'data', 'site.ts')).href),
-    import(pathToFileURL(path.join(rootDir, 'src', 'data', 'projects.ts')).href),
     import(pathToFileURL(path.join(rootDir, 'src', 'data', 'posts.ts')).href),
   ]);
 
@@ -105,10 +222,8 @@ export async function loadProfileInputs(rootDir = REPO_ROOT, options = {}) {
     headline: SITE.headline,
     support: SITE.support,
     linkedin: SITE.linkedin,
-    email: SITE.email,
   };
 
-  const projects = Array.isArray(projectsMod.TOP_PROJECTS) ? projectsMod.TOP_PROJECTS : [];
   const latestPosts = Array.isArray(postsMod.LATEST_POSTS) ? postsMod.LATEST_POSTS : [];
 
   const mdEntries = [];
@@ -168,7 +283,7 @@ export async function loadProfileInputs(rootDir = REPO_ROOT, options = {}) {
     .sort((a, b) => b.date.localeCompare(a.date) || b.slug.localeCompare(a.slug))
     .map(({ title, url, source }) => ({ title, url, source }));
 
-  return { site, projects, articles };
+  return { site, projects: pinnedRepos, articles };
 }
 
 export function renderProfileReadme({ site, projects, articles }) {
@@ -186,19 +301,17 @@ export function renderProfileReadme({ site, projects, articles }) {
   ];
 
   for (const project of selectProjects(projects)) {
-    const name = sanitizeText(project.name);
-    const safeHref = sanitizeUrl(project.href);
-    const titlePart = safeHref ? `**[${name}](${safeHref})**` : `**${name}**`;
-    const statusPart = sanitizeText(project.status);
-    const whyPart = project.whyDraft === true ? '' : sanitizeText(project.why);
-    const summaryLine = `- ${titlePart}, ${statusPart}.${whyPart ? ` ${whyPart}` : ''}`;
+    const name = sanitizeText(project?.name);
+    const safeUrl = sanitizeUrl(project?.url);
+    const titlePart = safeUrl ? `**[${name}](${safeUrl})**` : `**${name}**`;
+    const rawDesc = sanitizeText(project?.description);
+    const descPart = truncateDescription(rawDesc, 200);
+    const summaryLine = descPart ? `- ${titlePart}, ${descPart}` : `- ${titlePart}`;
     lines.push(summaryLine);
 
-    const stackItems = Array.isArray(project.stack)
-      ? project.stack.map(sanitizeText).filter(Boolean)
-      : [];
-    if (stackItems.length > 0) {
-      lines.push(`  Stack: ${stackItems.join(', ')}`);
+    const language = sanitizeText(project?.language);
+    if (language) {
+      lines.push(`  Stack: ${language}`);
     }
   }
 
@@ -222,17 +335,13 @@ export function renderProfileReadme({ site, projects, articles }) {
     lines.push(`- LinkedIn: ${safeLinkedin}`);
   }
 
-  const safeEmail = sanitizeText(site.email);
-  if (safeEmail) {
-    lines.push(`- Email: ${safeEmail}`);
-  }
-
   return `${lines.join('\n')}\n`;
 }
 
 function parseArgs(argv) {
   let outPath = null;
   let checkPath = null;
+  let pinsFilePath = null;
 
   for (let i = 0; i < argv.length; i += 1) {
     const arg = argv[i];
@@ -246,6 +355,11 @@ function parseArgs(argv) {
       if (!next || next.startsWith('--')) return { error: 'Missing path for --check' };
       checkPath = next;
       i += 1;
+    } else if (arg === '--pins-file') {
+      const next = argv[i + 1];
+      if (!next || next.startsWith('--')) return { error: 'Missing path for --pins-file' };
+      pinsFilePath = next;
+      i += 1;
     } else {
       return { error: `Unknown flag: ${arg}` };
     }
@@ -255,7 +369,7 @@ function parseArgs(argv) {
     return { error: 'Cannot use --out and --check together' };
   }
 
-  return { outPath, checkPath };
+  return { outPath, checkPath, pinsFilePath };
 }
 
 async function runCli() {
@@ -265,7 +379,27 @@ async function runCli() {
     process.exit(2);
   }
 
-  const inputs = await loadProfileInputs(REPO_ROOT);
+  let pinnedRepos;
+  if (parsed.pinsFilePath) {
+    const resolvedPins = path.resolve(process.cwd(), parsed.pinsFilePath);
+    const rawPins = fs.readFileSync(resolvedPins, 'utf8');
+    const data = JSON.parse(rawPins);
+    if (!Array.isArray(data)) {
+      throw new Error(`Expected JSON array in ${parsed.pinsFilePath}`);
+    }
+    pinnedRepos = data;
+  } else {
+    const token = process.env.GITHUB_TOKEN || process.env.GH_TOKEN || '';
+    if (!token.trim()) {
+      process.stderr.write(
+        'Missing GitHub token: set GITHUB_TOKEN or GH_TOKEN, or pass --pins-file PATH for offline rendering.\n',
+      );
+      process.exit(1);
+    }
+    pinnedRepos = await fetchPinnedRepos({ token });
+  }
+
+  const inputs = await loadProfileInputs(REPO_ROOT, { pinnedRepos });
   const text = renderProfileReadme(inputs);
 
   if (parsed.outPath) {
