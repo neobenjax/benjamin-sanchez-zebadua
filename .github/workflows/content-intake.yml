@@ -20,6 +20,7 @@ env:
   NEXT_TELEMETRY_DISABLED: '1'
 
 jobs:
+  # This job name is the required check name on version2; do not rename it without updating the ruleset.
   content-intake:
     name: Content intake (schema + wording)
     runs-on: ubuntu-latest

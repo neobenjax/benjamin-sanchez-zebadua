@@ -8,6 +8,7 @@ import {
   classifyBranch,
   checkChangedFiles,
   checkPrBody,
+  checkPublishState,
   changedArticleSlugs,
   findUnsafeModes,
 } from './pr-guard.mjs';
@@ -62,6 +63,9 @@ Updated experience entry for recent role.
 
 ## Where the facts come from
 Verified against the signed offer letter and public repo history.
+
+## Draft or live
+live
 
 ## Checklist
 - [x] Facts come from a source named above
@@ -231,6 +235,79 @@ Notes from session.
 `,
     );
     expect(unticked.length).toBeGreaterThan(0);
+  });
+});
+
+describe('checkPublishState', () => {
+  function writeArticle(dir, slug, frontMatter) {
+    const relPath = `content/articles/${slug}.md`;
+    const fullPath = path.join(dir, relPath);
+    fs.mkdirSync(path.dirname(fullPath), { recursive: true });
+    fs.writeFileSync(fullPath, `---\n${frontMatter}\n---\nBody\n`);
+    return fullPath;
+  }
+
+  it('ignores non-post PRs', () => {
+    expect(checkPublishState('## What changed\nUpdated role.\n', { kind: 'experience', articleFiles: [] })).toEqual([]);
+  });
+
+  it('rejects missing section, comment-only section, and invalid answers', () => {
+    const missing = checkPublishState('## What changed\nAdded post.\n', { kind: 'post', articleFiles: [] });
+    expect(missing.length).toBe(1);
+    expect(missing[0]).toContain('## Draft or live');
+    expect(missing[0].toLowerCase()).toContain('template');
+
+    const commentOnly = checkPublishState('## Draft or live\n<!-- write draft or live -->\n', {
+      kind: 'post',
+      articleFiles: [],
+    });
+    expect(commentOnly.length).toBe(1);
+    expect(commentOnly[0]).toContain('## Draft or live');
+    expect(commentOnly[0].toLowerCase()).toContain('template');
+
+    const badWord = checkPublishState('## Draft or live\nmaybe\n', { kind: 'post', articleFiles: [] });
+    expect(badWord.length).toBe(1);
+    expect(badWord[0]).toContain('## Draft or live');
+    expect(badWord[0].toLowerCase()).toContain('template');
+  });
+
+  it('accepts matching draft and live states and rejects mismatches', () => {
+    const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'pr-guard-publish-'));
+    tempDirs.push(dir);
+
+    const draftFull = writeArticle(dir, 'draft-post', 'title: Draft\nstatus: draft');
+    const liveFull = writeArticle(dir, 'live-post', 'title: Live\nstatus: published');
+
+    const origCwd = process.cwd();
+    process.chdir(dir);
+    try {
+      const draftRel = path.relative(dir, draftFull);
+      const liveRel = path.relative(dir, liveFull);
+
+      expect(
+        checkPublishState('## Draft or live\nDraft\n', { kind: 'post', articleFiles: [draftRel] }),
+      ).toEqual([]);
+
+      expect(
+        checkPublishState('## Draft or live\n  LIVE  \n', { kind: 'post', articleFiles: [liveRel] }),
+      ).toEqual([]);
+
+      const draftMismatch = checkPublishState('## Draft or live\ndraft\n', {
+        kind: 'post',
+        articleFiles: [liveRel],
+      });
+      expect(draftMismatch.length).toBe(1);
+      expect(draftMismatch[0]).toContain('status: draft');
+
+      const liveMismatch = checkPublishState('## Draft or live\nlive\n', {
+        kind: 'post',
+        articleFiles: [draftRel],
+      });
+      expect(liveMismatch.length).toBe(1);
+      expect(liveMismatch[0]).toContain('status: draft');
+    } finally {
+      process.chdir(origCwd);
+    }
   });
 });
 

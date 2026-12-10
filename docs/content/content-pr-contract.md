@@ -4,6 +4,8 @@ This contract defines how content bots (Jobber for experience and pos-t-er for p
 
 ## Branches and allowed paths
 
+`content/` is an ordinary branch prefix like `chore/`. Bots and developers may open content PRs. Benjamin approves every content PR by default unless he names an exception.
+
 Every content PR targets `version2` (never `main`) and uses a `content/` branch name matching `[a-z0-9][a-z0-9-]*` after the prefix:
 
 | Content type | Owner | Branch pattern | Allowed file changes |
@@ -82,14 +84,22 @@ Body checks:
 
 ## Opening a content PR and PR template
 
-Open a PR against `version2` with `?template=content.md` (which loads [content.md](../../.github/PULL_REQUEST_TEMPLATE/content.md)). Fill in `## What changed`, `## Where the facts come from` (no HTML-comment-only sections), and tick every box under `## Checklist`.
+Open a PR against `version2` with `?template=content.md` (which loads [content.md](../../.github/PULL_REQUEST_TEMPLATE/content.md)). Fill in `## What changed`, `## Where the facts come from` (no HTML-comment-only sections), `## Draft or live` for post PRs, and tick every box under `## Checklist`.
 
 Run `pnpm content:check` locally before pushing.
 
+## Draft or live
+
+Post PRs must include a `## Draft or live` section with `draft` or `live` (case-insensitive, comments stripped). For a new bot post, state whether it lands as a draft or live. For an edit to a post that is already live, write `live`.
+
+CI checks this field against each changed article's YAML front matter:
+- If the PR says `draft`, every added or modified file under `content/articles/` must have `status: draft`.
+- If the PR says `live`, no added or modified file under `content/articles/` may have `status: draft`.
+
 ## What CI checks
 
-The `content-intake` job in [content-intake.yml](../../.github/workflows/content-intake.yml) runs `pnpm content:check` (`scripts/content/pr-guard.mjs`) on `pull_request` (`opened`, `synchronize`, `reopened`, `edited`) targeting `version2`:
-1. Validates the `content/` branch name, changed-file allowlist (no symlinks or submodules) against `origin/<base_ref>`, and PR body template sections.
+The `content-intake` job in [content-intake.yml](../../.github/workflows/content-intake.yml) is named `Content intake (schema + wording)`. It is the required check on `version2` (once Benjamin applies the ruleset change) and runs on every PR to `version2`, not only content PRs. It runs `pnpm content:check` (`scripts/content/pr-guard.mjs`) on `pull_request` (`opened`, `synchronize`, `reopened`, `edited`) targeting `version2`:
+1. Validates the `content/` branch name, changed-file allowlist (no symlinks or submodules) against `origin/<base_ref>`, PR body template sections, and `## Draft or live` consistency for post PRs.
 2. Runs `pnpm exec vitest run src/test/contentIntake` with `CONTENT_CHANGED_ARTICLES` set to the changed article slugs (computed for every PR, not only `content/` branches).
 
 If the PR template check fails, edit the PR description to fix the template and the check re-runs by itself; "Re-run jobs" replays the old description.
@@ -117,11 +127,11 @@ Fix the file and push again.
 - Add `.svg` images.
 - Publish to LinkedIn (teasers and posts remain drafts for Benjamin).
 
-## Open decisions
+## Decisions
 
-Recorded in [D-064](../decision-log.md) and still open for Benjamin:
-1. Who may open content PRs and whether the branch prefix is enough or a GitHub label / `CODEOWNERS` rule is wanted.
-2. Whether merging a content PR needs Benjamin's explicit approval each time or only for `confirm: true` flips.
-3. Whether new bot posts must land as `status: draft` first.
-4. Whether `content-intake` becomes a required check on `version2`.
-5. How to handle legacy post bodies with older wording (Q-A4).
+Recorded in [D-064](../decision-log.md) and [D-084](../decision-log.md):
+1. **Who may open content PRs**: Bots and developers may open content PRs using the `content/` branch prefix, which works like `chore/`.
+2. **Approval**: Benjamin approves every content PR by default unless he names an exception.
+3. **Drafts per PR**: Whether a bot post arrives as a draft is decided per PR in `## Draft or live` and checked against the article front matter.
+4. **Required check**: The check named `Content intake (schema + wording)` reports on every PR to `version2`. Benjamin applies the ruleset change himself.
+5. **Older posts (Q-A4)**: Older posts get a wording update through content PRs when touched.
