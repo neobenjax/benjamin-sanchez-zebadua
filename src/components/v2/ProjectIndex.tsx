@@ -1,4 +1,5 @@
 import { TOP_PROJECTS } from '@/data/projects';
+import { formatProjectUpdated, getProjectUpdated } from '@/lib/projectContent';
 import { visibleWhy } from '@/lib/projects';
 
 /** SIDE-47: editorial index, "why I built it" first. 1px rules, no cards. */
@@ -12,6 +13,7 @@ export default function ProjectIndex() {
       <ol className="v2-projects">
         {TOP_PROJECTS.map((p) => {
           const whyInfo = visibleWhy(p, process.env);
+          const updatedIso = getProjectUpdated(p.id);
           return (
             <li key={p.id} className="v2-project v2-reveal" data-testid={`project-${p.id}`}>
               <h3 className="v2-project-name">
@@ -21,6 +23,7 @@ export default function ProjectIndex() {
               <p className="v2-project-meta">
                 <span className="v2-status" data-shipped={p.status.startsWith('Shipped')}>{p.status}</span>
                 <span>{p.stack.join(', ')}</span>
+                {updatedIso && <span>Updated <time dateTime={updatedIso}>{formatProjectUpdated(updatedIso)}</time></span>}
                 {whyInfo?.draft && <span className="v2-draft">Why line is a draft</span>}
               </p>
             </li>

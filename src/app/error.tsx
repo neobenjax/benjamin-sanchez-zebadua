@@ -1,8 +1,9 @@
 "use client";
 
-import { useEffect } from "react";
-import Navigation from "@/components/Navigation";
-import Footer from "@/components/Footer";
+import { lazy, Suspense, useEffect } from "react";
+
+// Dynamic import keeps v1 Footer (framer-motion + lucide-react) out of / first-load JS
+const Footer = lazy(() => import("@/components/Footer"));
 
 export default function ErrorPage({
   error,
@@ -33,7 +34,9 @@ export default function ErrorPage({
           Reinitialize Component
         </button>
       </div>
-      <Footer />
+      <Suspense fallback={null}>
+        <Footer />
+      </Suspense>
     </>
   );
 }

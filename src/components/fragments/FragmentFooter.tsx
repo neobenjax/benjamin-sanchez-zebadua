@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { ArrowUpRight, Mail } from "lucide-react";
 import type { FooterAST, FooterColumnAST, FragmentLink } from "@/types/fragments";
+import ContactMailLink from "@/components/ContactMailLink";
 
 interface FragmentFooterProps {
   ast: FooterAST;
@@ -102,15 +103,17 @@ function RenderFooterLink({ item }: { item: FragmentLink }) {
 
   // Render mailto email CTA button
   if (item.isMailto) {
+    const qIndex = item.href.indexOf("?");
+    const query = qIndex !== -1 ? item.href.slice(qIndex + 1) : undefined;
     return (
-      <a
-        href={item.href}
+      <ContactMailLink
+        query={query}
         className="inline-flex items-center text-[var(--color-accent)] font-semibold text-base hover:text-[var(--color-text-primary)] transition-colors group mt-2"
       >
         <Mail className="w-4 h-4 mr-2 group-hover:scale-110 transition-transform" />
         {item.text}
         <ArrowUpRight className="ml-1.5 w-4 h-4 group-hover:translate-x-0.5 group-hover:-translate-y-0.5 transition-transform" />
-      </a>
+      </ContactMailLink>
     );
   }
 

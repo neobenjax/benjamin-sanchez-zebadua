@@ -3,7 +3,7 @@ import { describe, it, expect, afterEach } from 'vitest';
 import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
-import { getProjectContent, listProjectPageSlugs } from '@/lib/projectContent';
+import { formatProjectUpdated, getProjectContent, getProjectUpdated, listProjectPageSlugs } from '@/lib/projectContent';
 
 const tempDirs: string[] = [];
 
@@ -177,6 +177,45 @@ describe('projectContent', () => {
       expect(content.markdown, slug).not.toMatch(banned);
       expect(content.basedOn, slug).toMatch(/^[0-9a-f]{40}$/);
     }
+  });
+
+  it('getProjectUpdated returns valid ISO string from meta.json committedAt or null, and formatProjectUpdated formats in UTC', () => {
+    const root = makeTempRoot();
+    const withDate = path.join(root, 'content', 'projects', 'with-date');
+    fs.mkdirSync(withDate, { recursive: true });
+    fs.writeFileSync(
+      path.join(withDate, 'meta.json'),
+      JSON.stringify({
+        repo: 'neobenjax/with-date',
+        branch: 'main',
+        sha: '1111111111111111111111111111111111111111',
+        committedAt: '2026-12-02T23:59:59Z',
+        fetchedAt: '2026-12-05T12:00:00.000Z',
+      }),
+      'utf8',
+    );
+    expect(getProjectUpdated('with-date', root)).toBe('2026-12-02T23:59:59.000Z');
+    expect(formatProjectUpdated('2026-12-02T23:59:59.000Z')).toBe('Dec 2, 2026');
+
+    writeMeta(root, 'no-date');
+    expect(getProjectUpdated('no-date', root)).toBeNull();
+
+    const badDate = path.join(root, 'content', 'projects', 'bad-date');
+    fs.mkdirSync(badDate, { recursive: true });
+    fs.writeFileSync(
+      path.join(badDate, 'meta.json'),
+      JSON.stringify({ committedAt: 'not-a-date' }),
+      'utf8',
+    );
+    expect(getProjectUpdated('bad-date', root)).toBeNull();
+
+    const malformed = path.join(root, 'content', 'projects', 'malformed');
+    fs.mkdirSync(malformed, { recursive: true });
+    fs.writeFileSync(path.join(malformed, 'meta.json'), '{bad json', 'utf8');
+    expect(getProjectUpdated('malformed', root)).toBeNull();
+
+    expect(getProjectUpdated('../escape', root)).toBeNull();
+    expect(getProjectUpdated('missing', root)).toBeNull();
   });
 });
 

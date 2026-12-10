@@ -139,17 +139,18 @@ export default function BootSequence() {
         <div className="v2-boot" data-boot="1" role="dialog" aria-modal="true" aria-label="Intro" aria-describedby="v2-boot-desc">
           <p id="v2-boot-desc" className="v2-vh">A 2.5 second intro. Press Escape or Skip intro to go to the page.</p>
           <ol className="v2-boot-log" aria-hidden="true">
-            {BOOT_LINES.slice(0, shown).map((l, i) => {
+            {BOOT_LINES.map((l, i) => {
+              const hiddenStyle = i < shown ? undefined : ({ visibility: 'hidden', animation: 'none', viewTransitionName: 'none' } as const);
               const last = i === BOOT_LINES.length - 1;
               if (last) {
                 return (
-                  <li key={l.text} className="v2-boot-final">
+                  <li key={l.text} className="v2-boot-final" style={hiddenStyle}>
                     <span className="v2-h1-a">{first}.</span> <span className="v2-h1-b">{rest.join('. ')}</span>
                   </li>
                 );
               }
               return (
-                <li key={l.text}>
+                <li key={l.text} style={hiddenStyle}>
                   {l.tag ? <span className="v2-tag" data-kind={l.tag === 'run' ? 'run' : 'ok'}>[{l.tag}]</span> : <span className="v2-boot-prompt">$</span>}
                   <span>{l.text}</span>
                 </li>

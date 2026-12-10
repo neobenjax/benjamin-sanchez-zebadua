@@ -2,7 +2,6 @@
 
 import React, { createContext, useContext, useEffect, useRef, useState } from 'react';
 import { pickLucky, runWithWipe } from '@/lib/feelingLucky';
-import preInstalledManifest from '@/app/pre-installed-themes/manifest.json';
 import {
   generateThemeFromPrimary,
   generateRandomAccessibleTheme,
@@ -108,25 +107,29 @@ const SAVED_PRESETS_KEY = 'benjaminsz_saved_theme_presets';
 
 const ThemeContext = createContext<ThemeContextType | undefined>(undefined);
 
-const PRE_INSTALLED_PRESETS: ThemePreset[] = (
-  preInstalledManifest as Array<{
-    id: string;
-    name: string;
-    tokens: ThemeTokens;
-    primarySeed?: string;
-  }>
-).map(({ id, name, tokens, primarySeed }) => ({
-  id,
-  name,
-  tokens,
-  primarySeed,
-}));
+type ManifestEntry = {
+  id: string;
+  name: string;
+  tokens: ThemeTokens;
+  primarySeed?: string;
+};
 
-const INITIAL_PRESETS: ThemePreset[] = Array.from(
-  new Map(
-    [DEFAULT_SIGNAL_PAPER, DEFAULT_FINTECH_MIDNIGHT, ...PRE_INSTALLED_PRESETS].map((p) => [p.id, p]),
-  ).values(),
-);
+let preInstalledCache: ThemePreset[] | null = null;
+
+async function loadPreInstalledPresets(): Promise<ThemePreset[]> {
+  if (preInstalledCache) return preInstalledCache;
+  const mod = await import('@/app/pre-installed-themes/manifest.json');
+  const entries = (mod.default ?? mod) as ManifestEntry[];
+  preInstalledCache = entries.map(({ id, name, tokens, primarySeed }) => ({
+    id,
+    name,
+    tokens,
+    primarySeed,
+  }));
+  return preInstalledCache;
+}
+
+const INITIAL_PRESETS: ThemePreset[] = [DEFAULT_SIGNAL_PAPER, DEFAULT_FINTECH_MIDNIGHT];
 
 export function ThemeProvider({ children }: { children: React.ReactNode }) {
   const [tokens, setTokens] = useState<ThemeTokens>(DEFAULT_SIGNAL_PAPER.tokens);
@@ -246,7 +249,8 @@ export function ThemeProvider({ children }: { children: React.ReactNode }) {
           }
         }
       } else {
-        for (const p of INITIAL_PRESETS) {
+        const preInstalled = await loadPreInstalledPresets();
+        for (const p of [...INITIAL_PRESETS, ...preInstalled]) {
           combinedMap.set(p.id, p);
         }
         for (const p of configFileThemes) {

@@ -4,6 +4,7 @@ import { motion } from "framer-motion";
 import { ArrowUpRight, Download } from "lucide-react";
 import { profileData } from "@/data/profile";
 import { downloadExecutiveBrief } from "@/lib/exportBrief";
+import ContactMailLink from "@/components/ContactMailLink";
 
 export default function Footer() {
   const mailSubject = encodeURIComponent("Exploration: Bridging Tech & Finance with Benjamin");
@@ -27,13 +28,14 @@ export default function Footer() {
               Bringing quantitative rigor and software scaling discipline to holistic wealth and risk management.
             </p>
             <div className="flex flex-wrap gap-4 items-center">
-              <a
-                href={`mailto:hello@benjaminsz.com?subject=${mailSubject}&body=${mailBody}`}
+              <ContactMailLink
+                kind="legacy"
+                query={`subject=${mailSubject}&body=${mailBody}`}
                 className="inline-flex items-center text-accent font-semibold text-lg hover:text-white transition-colors"
               >
                 Reach Out via Email
                 <ArrowUpRight className="ml-2 w-5 h-5" />
-              </a>
+              </ContactMailLink>
               <button
                 onClick={downloadExecutiveBrief}
                 className="inline-flex items-center px-4 py-2 text-sm rounded-sm bg-slate-800 border border-slate-700 text-slate-200 hover:text-white hover:border-accent transition-colors"
