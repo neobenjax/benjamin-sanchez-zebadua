@@ -129,7 +129,7 @@ Fix the file and push again.
 
 ## Decisions
 
-Recorded in [D-064](../decision-log.md) and [D-084](../decision-log.md):
+Recorded in [D-064](../decision-log.md), [D-072](../decision-log.md), [D-075](../decision-log.md), and [D-084](../decision-log.md):
 1. **Who may open content PRs**: Bots and developers may open content PRs using the `content/` branch prefix, which works like `chore/`.
 2. **Approval**: Benjamin approves every content PR by default unless he names an exception.
 3. **Drafts per PR**: Whether a bot post arrives as a draft is decided per PR in `## Draft or live` and checked against the article front matter.
