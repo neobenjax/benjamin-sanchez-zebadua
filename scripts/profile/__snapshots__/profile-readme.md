@@ -31,4 +31,3 @@ Business people and developers often describe the same need in different words. 
 
 - Website: https://benjaminsz.com
 - LinkedIn: https://www.linkedin.com/in/benjaminsanchezzebadua/
-- Email: benjaminsz.work@gmail.com

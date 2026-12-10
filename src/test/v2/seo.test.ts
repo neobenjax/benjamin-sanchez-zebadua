@@ -8,8 +8,18 @@ vi.mock('next/font/local', () => ({
   }),
 }));
 
-import { SITE_URL, buildPageMetadata, buildProjectMetadata } from '@/lib/seo';
+import fs from 'node:fs';
+import path from 'node:path';
+import {
+  HOME_TITLE,
+  NOINDEX_NOFOLLOW_ROBOTS,
+  SITE_URL,
+  buildPageMetadata,
+  buildProjectMetadata,
+} from '@/lib/seo';
 import { SITE } from '@/data/site';
+import sitemap from '@/app/sitemap';
+import robots from '@/app/robots';
 import { visibleWhy } from '@/lib/projects';
 import { listProjectPageSlugs } from '@/lib/projectContent';
 import { listArticleSlugs } from '@/lib/articles';
@@ -20,6 +30,8 @@ import { metadata as projectsMetadata } from '@/app/projects/page';
 import { metadata as articlesMetadata } from '@/app/articles/page';
 import { metadata as experienceMetadata } from '@/app/experience/page';
 import { metadata as aboutMetadata } from '@/app/about/page';
+import { metadata as oldMetadata } from '@/app/old/page';
+import { metadata as themePersonalizeMetadata } from '@/app/theme-personalize/layout';
 import { generateMetadata as generateProjectMetadata } from '@/app/projects/[slug]/page';
 import { generateMetadata as generateArticleMetadata } from '@/app/articles/[slug]/page';
 
@@ -81,16 +93,39 @@ describe('Route metadata hygiene (no FinTech, unique titles, approved copy)', ()
     expect(rootMetadata.keywords).toBeUndefined();
   });
 
-  it('uses SITE.name + SITE.role for home title and SITE.support for home description', () => {
-    expect(homeMetadata.title).toBe(`${SITE.name} | ${SITE.role}`);
+  it('uses HOME_TITLE for home title and SITE.support for home description', () => {
+    expect(HOME_TITLE).toBe(
+      'Benjamin Sanchez Zebadua | Tech Business Analyst, Software Engineer and AI Enablement and Development',
+    );
+    expect(homeMetadata.title).toBe(HOME_TITLE);
     expect(homeMetadata.description).toBe(SITE.support);
     expect(homeMetadata.alternates?.canonical).toBe('/');
     const og = homeMetadata.openGraph as Record<string, unknown>;
-    expect(og.title).toBe(`${SITE.name} | ${SITE.role}`);
+    expect(og.title).toBe(HOME_TITLE);
     expect(og.description).toBe(SITE.support);
     const tw = homeMetadata.twitter as Record<string, unknown>;
-    expect(tw.title).toBe(`${SITE.name} | ${SITE.role}`);
+    expect(tw.title).toBe(HOME_TITLE);
     expect(tw.description).toBe(SITE.support);
+  });
+
+  it('marks /old and /theme-personalize noindex, nofollow without disallowing them in robots.txt', () => {
+    expect(oldMetadata.robots).toEqual(NOINDEX_NOFOLLOW_ROBOTS);
+    expect(themePersonalizeMetadata.robots).toEqual(NOINDEX_NOFOLLOW_ROBOTS);
+    expect(NOINDEX_NOFOLLOW_ROBOTS).toEqual({ index: false, follow: false });
+
+    const sitemapUrls = sitemap().map((entry) => entry.url);
+    expect(sitemapUrls).not.toContain(`${SITE_URL}/old`);
+    expect(sitemapUrls).not.toContain(`${SITE_URL}/theme-personalize`);
+
+    const robotsConfig = robots();
+    const rules = Array.isArray(robotsConfig.rules) ? robotsConfig.rules : [robotsConfig.rules];
+    for (const rule of rules) {
+      expect(rule.disallow).toBeUndefined();
+    }
+  });
+
+  it('removes public/og-image.png from disk', () => {
+    expect(fs.existsSync(path.join(process.cwd(), 'public/og-image.png'))).toBe(false);
   });
 
   it('every static and dynamic route has a unique title, non-empty description, canonical, og+twitter, and zero FinTech or voice violations', async () => {
