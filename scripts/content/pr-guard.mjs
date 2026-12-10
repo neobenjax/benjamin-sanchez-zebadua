@@ -4,6 +4,7 @@
  * then runs the contentIntake Vitest suite.
  */
 import { spawnSync } from 'node:child_process';
+import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 
@@ -284,6 +285,58 @@ export function checkPrBody(body) {
   return problems;
 }
 
+function hasDraftFrontMatter(filePath) {
+  const content = fs.readFileSync(filePath, 'utf8');
+  const fmMatch = /^---\r?\n([\s\S]*?)\r?\n---(?:\r?\n|$)/.exec(content);
+  if (!fmMatch) return false;
+  return /^\s*status\s*:\s*['"]?draft['"]?\s*(?:#.*)?$/m.test(fmMatch[1]);
+}
+
+export function checkPublishState(body, { kind, articleFiles } = {}) {
+  if (kind !== 'post') {
+    return [];
+  }
+
+  const sections = extractSections(body);
+  const rawSection = sections.get('draft or live');
+  if (rawSection === undefined) {
+    return [`PR body is missing required "## Draft or live" section. ${TEMPLATE_HINT}`];
+  }
+
+  const answer = stripHtmlComments(rawSection).trim().toLowerCase();
+  if (answer !== 'draft' && answer !== 'live') {
+    return [`PR body "## Draft or live" must be exactly "draft" or "live". ${TEMPLATE_HINT}`];
+  }
+
+  const problems = [];
+  for (const entry of articleFiles ?? []) {
+    const filePath = typeof entry === 'string' ? entry : entry?.path;
+    if (!filePath || !extractArticleSlug(filePath)) continue;
+    if (typeof entry === 'object' && entry.status !== 'A' && entry.status !== 'M') continue;
+
+    let stat;
+    try {
+      stat = fs.lstatSync(filePath);
+    } catch {
+      continue;
+    }
+    if (!stat.isFile()) continue;
+
+    const isDraft = hasDraftFrontMatter(filePath);
+    if (answer === 'draft' && !isDraft) {
+      problems.push(
+        `PR body "## Draft or live" is "draft", but "${filePath}" does not have "status: draft" in its YAML front matter.`,
+      );
+    } else if (answer === 'live' && isDraft) {
+      problems.push(
+        `PR body "## Draft or live" is "live", but "${filePath}" has "status: draft" in its YAML front matter.`,
+      );
+    }
+  }
+
+  return problems;
+}
+
 function isValidBaseRef(ref) {
   if (!ref || ref.startsWith('-') || ref.includes('..')) {
     return false;
@@ -357,10 +410,15 @@ export function main() {
       return `Path "${filePath}" has disallowed git mode ${mode} (${label}). Symlinks and submodules are not allowed in content PRs.`;
     });
 
+    const articleFiles = changes
+      .filter((c) => (c.status === 'A' || c.status === 'M') && c.path.startsWith(ARTICLES_PREFIX))
+      .map((c) => c.path);
+
     const problems = [
       ...unsafeModeProblems,
       ...checkChangedFiles({ kind, changes }),
       ...checkPrBody(prBody),
+      ...checkPublishState(prBody, { kind, articleFiles }),
     ];
 
     if (problems.length > 0) {

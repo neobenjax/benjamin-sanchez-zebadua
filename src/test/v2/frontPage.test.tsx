@@ -1,7 +1,9 @@
 import { describe, it, expect, vi, beforeEach } from 'vitest';
-import { render, screen, within } from '@testing-library/react';
+import { render, screen, within, waitFor } from '@testing-library/react';
+import { renderToStaticMarkup } from 'react-dom/server';
 import { axe } from 'vitest-axe';
 import React from 'react';
+import { buildMailtoHref, decodeContactEmail } from '@/lib/contactEmail';
 
 let mockPathname = '/';
 vi.mock('next/navigation', () => ({
@@ -74,7 +76,11 @@ describe('SiteNav (SIDE-44)', () => {
 });
 
 describe('Hero (SIDE-45)', () => {
-  it('uses value-prop v2 #1 as the headline (<= 10 words) with its support line, with LinkedIn, email and a CV slot', () => {
+  it('uses value-prop v2 #1 as the headline (<= 10 words) with its support line, with LinkedIn, email and a CV slot', async () => {
+    const ssrHtml = renderToStaticMarkup(<Hero />);
+    expect(ssrHtml).not.toMatch(/[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\.[A-Za-z]{2,}/);
+    expect(ssrHtml).toContain('href="mailto:"');
+
     render(<Hero />);
     expect(screen.getAllByRole('heading', { level: 1 })).toHaveLength(1);
     expect(screen.getByRole('heading', { level: 1 })).toHaveTextContent(
@@ -84,7 +90,10 @@ describe('Hero (SIDE-45)', () => {
     expect(screen.getByText(SITE.support)).toBeInTheDocument();
     expect(document.body.textContent).not.toMatch(/Hello, I am/);
     expect(document.body.textContent).not.toMatch(/since 2010\b/);
-    expect(screen.getByRole('link', { name: /email/i })).toHaveAttribute('href', 'mailto:benjaminsz.work@gmail.com');
+    const emailLink = screen.getByRole('link', { name: /email/i });
+    await waitFor(() =>
+      expect(emailLink).toHaveAttribute('href', buildMailtoHref(decodeContactEmail())),
+    );
     expect(screen.getByRole('link', { name: /linkedin/i })).toHaveAttribute('href', 'https://www.linkedin.com/in/benjaminsanchezzebadua/');
     // CV is a pluggable asset: with no file configured nothing shows (D-058)
     expect(SITE.cv.status).toBe('todo');
@@ -177,16 +186,23 @@ describe('ActiveLife (About / off the clock)', () => {
 });
 
 describe('SiteFooter (SIDE-49)', () => {
-  it('is minimal: name, email, LinkedIn, GitHub and the source repo', () => {
+  it('is minimal: name, email, LinkedIn, GitHub and the source repo', async () => {
+    const ssrHtml = renderToStaticMarkup(<SiteFooter />);
+    expect(ssrHtml).not.toMatch(/[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\.[A-Za-z]{2,}/);
+    expect(ssrHtml).toContain('href="mailto:"');
+
     render(<SiteFooter />);
     const f = screen.getByRole('contentinfo');
-    expect(within(f).getByRole('link', { name: /email/i })).toHaveAttribute('href', 'mailto:benjaminsz.work@gmail.com');
+    const emailLink = within(f).getByRole('link', { name: /email/i });
+    await waitFor(() =>
+      expect(emailLink).toHaveAttribute('href', buildMailtoHref(decodeContactEmail())),
+    );
     expect(within(f).getByRole('link', { name: /github/i })).toHaveAttribute('href', 'https://github.com/neobenjax');
     expect(within(f).getByRole('link', { name: /source/i })).toHaveAttribute('href', 'https://github.com/neobenjax/benjamin-sanchez-zebadua');
-    expect(within(f).getAllByRole('link').length).toBeLessThanOrEqual(5);
+    expect(within(f).getAllByRole('link').length).toBeLessThanOrEqual(4);
   });
 
-  it('shows the 2026 notice, approved end quote, Personalize link, and no version or engine claims (T305)', () => {
+  it('shows the 2026 notice, approved end quote, no Personalize link, and no version or engine claims (T305)', () => {
     render(<SiteFooter />);
     const f = screen.getByRole('contentinfo');
     const text = f.textContent ?? '';
@@ -194,8 +210,8 @@ describe('SiteFooter (SIDE-49)', () => {
     expect(text).toContain('Found it. Built it. Shipped.');
     expect(text).not.toContain('Built step-by-step, in public.');
     expect(text).not.toMatch(/v1\.0|\bversion\b|\bengine\b/i);
-    expect(within(f).getByRole('link', { name: /personalize/i })).toHaveAttribute('href', '/theme-personalize');
-    expect(within(f).getAllByRole('link').length).toBeLessThanOrEqual(5);
+    expect(within(f).queryByRole('link', { name: /personalize/i })).toBeNull();
+    expect(within(f).getAllByRole('link').length).toBeLessThanOrEqual(4);
   });
 });
 
