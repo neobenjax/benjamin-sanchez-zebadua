@@ -28,7 +28,7 @@ When at least one project changes, the workflow commits only `content/projects/`
 
 Known limits:
 
-- GitHub only runs scheduled workflows from the repository's default branch (`main`), and `workflow_dispatch` also needs the workflow file on `main` before it appears in the Actions UI or API. The schedule stays dormant until this workflow file is on `main`.
+- GitHub only runs scheduled workflows from the repository's default branch (`main`), and `workflow_dispatch` also needs the workflow file on `main` before it appears in the Actions UI or API. Both the schedule and `workflow_dispatch` stay dormant until this workflow file is on `main`.
 - The repository setting "Allow GitHub Actions to create and approve pull requests" must be turned on.
 - PRs opened with the built-in `GITHUB_TOKEN` do not start CI by themselves (Benjamin chose no `SYNC_PR_TOKEN`, D-085), so close and reopen the sync PR to start CI.
 - Squash-merging in the GitHub UI gives a verified commit; the bot commit itself is unsigned.
