@@ -54,3 +54,19 @@ When a fix brings a metric within the constitution target with comfortable headr
 4. **First-load JS (177.75 KiB gz vs 170 KiB target, ~8 KiB over)**: Bundle trimming is a follow-up.
 
 Note: removing `/old` and v1 components, image-format work, and speculation rules from the SIDE-63 description are not included in this PR because `src/app/not-found.tsx`, `src/app/error.tsx`, `src/app/insights/`, and `src/app/entry/[slug]/` still use the v1 Footer, so removing them would change visible pages.
+
+## D-081 icon set (2026-12-10)
+
+Replaced the legacy icon files with the v2 B-mark vector (`public/brand/logo-mark.svg`, 340 B) and `pnpm icons:generate` outputs:
+
+| File | Old size (bytes) | New size (bytes) | Notes |
+|---|---|---|---|
+| `public/brand/logo-mark.svg` | - | 340 | Source SVG |
+| `public/favicon.svg` | 1,964,034 | 340 | Replaced PNG-wrapped SVG |
+| `public/favicon.ico` | 15,086 | 1,457 | 16, 32, and 48 px PNG entries |
+| `public/favicon-96x96.png` | 16,435 | 1,208 | Direct SVG render |
+| `public/apple-touch-icon.png` | 50,607 | 2,151 | 180x180 opaque with padding |
+| `public/web-app-manifest-192x192.png` | 57,593 | 1,765 | 192x192 opaque with safe-zone padding |
+| `public/web-app-manifest-512x512.png` | 212,824 | 5,857 | 512x512 opaque with safe-zone padding |
+| `public/favicon.png` | 3,511 | deleted | Unreferenced |
+| `src/app/favicon.ico` | 15,086 | deleted | Duplicate of `public/favicon.ico` |
