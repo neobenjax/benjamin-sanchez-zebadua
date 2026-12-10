@@ -1,3 +1,4 @@
+import type { Metadata } from "next";
 import SplitHero from "@/components/SplitHero";
 import Synergy from "@/components/Synergy";
 import Journey from "@/components/Journey";
@@ -8,6 +9,11 @@ import Footer from "@/components/Footer";
 
 import { FooterFragment } from "@/components/fragments/FragmentRenderer";
 import { getSortedContentByType } from "@/lib/content";
+import { NOINDEX_NOFOLLOW_ROBOTS } from "@/lib/seo";
+
+export const metadata: Metadata = {
+  robots: NOINDEX_NOFOLLOW_ROBOTS,
+};
 
 export default function OldHome() {
   const allPosts = getSortedContentByType("posts");
