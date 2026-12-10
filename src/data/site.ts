@@ -18,7 +18,8 @@ export const SITE = {
     'Business people and developers often describe the same need in different words. I make it clear, then I ship it.',
   footerQuote: 'Found it. Built it. Shipped.',
   /**
-   * TODO(SIDE-62): to publish, set status 'ready'; to swap the CV replace private/cv/benjamin-cv.pdf.
+   * The CV is published; to swap it replace private/cv/benjamin-cv.pdf (one-file change);
+   * to hide the button set status back to 'todo'.
    */
-  cv: { status: 'todo' } satisfies CvConfig,
+  cv: { status: 'ready' } satisfies CvConfig,
 } as const;

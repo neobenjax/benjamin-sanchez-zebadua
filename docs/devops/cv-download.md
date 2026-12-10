@@ -43,10 +43,13 @@ In `next dev` (`NODE_ENV=development`), `checkBotId()` already treats requests a
 
 ## Swap steps
 
+The Download CV button is already published (`SITE.cv.status` is `'ready'`, D-092). Swapping the PDF is a one-file change:
+
 1. Replace `private/cv/benjamin-cv.pdf` and keep the exact same filename.
 2. Change nothing else: no code changes and no test changes.
 3. Open the PR.
-4. When ready to publish the button on the home page, set `SITE.cv.status` to `'ready'` in `src/data/site.ts`. Changing `status` to `'ready'` changes the home page pixels, so refresh the pixel references from CI captures only with Benjamin's OK.
+
+Note: to hide the button on the home page, set `SITE.cv.status` back to `'todo'` in `src/data/site.ts` (that changes the home page pixels, so refresh pixel references from CI captures only with Benjamin's OK).
 
 ## What it stops and what it does not
 

@@ -95,9 +95,15 @@ describe('Hero (SIDE-45)', () => {
       expect(emailLink).toHaveAttribute('href', buildMailtoHref(decodeContactEmail())),
     );
     expect(screen.getByRole('link', { name: /linkedin/i })).toHaveAttribute('href', 'https://www.linkedin.com/in/benjaminsanchezzebadua/');
-    // CV is a pluggable asset: with no file configured nothing shows (D-058)
-    expect(SITE.cv.status).toBe('todo');
+    // CV is published (D-092): button only, no anchor with an href
+    expect(SITE.cv.status).toBe('ready');
+    expect(screen.getByRole('button', { name: 'Download CV' })).toHaveAttribute('type', 'button');
     expect(screen.queryByRole('link', { name: /cv/i })).toBeNull();
+    for (const a of screen.getAllByRole('link')) {
+      const href = (a.getAttribute('href') ?? '').toLowerCase();
+      expect(href).not.toContain('cv');
+      expect(href).not.toContain('pdf');
+    }
     expect(screen.queryByText(/CV.*soon/i)).toBeNull();
   });
 });
