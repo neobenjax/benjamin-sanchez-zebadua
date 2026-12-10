@@ -9,7 +9,7 @@ This folder holds the template files for the GitHub profile repository `neobenja
    - `regenerate-readme.yml` -> `.github/workflows/regenerate-readme.yml`
    - `CODEOWNERS` -> `.github/CODEOWNERS` (or `CODEOWNERS`)
 3. In `neobenjax/neobenjax`, go to **Settings > Actions > General** and enable **"Allow GitHub Actions to create and approve pull requests"**.
-4. (Optional) Set a repository variable named `SITE_REF` (for example `version2` before launch; it defaults to `main` when unset). You can also pass `site_ref` when triggering the workflow manually.
+4. (Optional) Set a repository variable named `SITE_REF` (for example `version2` before launch; it defaults to `main` when unset). You can also pass `site_ref` when triggering the workflow manually (leave it blank to use `SITE_REF`, or `main` when unset).
 
 ## How it works
 

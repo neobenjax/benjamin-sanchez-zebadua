@@ -16,7 +16,7 @@ Create public neobenjax/neobenjax (approved). An Action renders README.md from p
 **Independent Test**: Snapshot test of the generated README.
 
 **Acceptance Scenarios**:
-1. **Given** projects.yaml changes on main, **When** the profile workflow runs, **Then** neobenjax/neobenjax README is updated by PR  
+1. **Given** pinned GitHub repos or site data change, **When** the scheduled or manual profile workflow runs, **Then** neobenjax/neobenjax README is updated by PR  
    _id: `us-025-ac1` (maps to a test name and, for UI, a pixel-gate `acceptance.md` heading)_
 
 ---
@@ -42,7 +42,7 @@ Create public neobenjax/neobenjax (approved). An Action renders README.md from p
 
 ### Measurable Outcomes
 
-- **SC-001**: Profile README matches site data after each main merge.
+- **SC-001**: Profile README matches pinned GitHub repos and site data after each scheduled or manual workflow run (landed via PR).
 
 ## Assumptions
 

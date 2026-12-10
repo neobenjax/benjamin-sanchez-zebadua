@@ -9,10 +9,9 @@ on:
   workflow_dispatch:
     inputs:
       site_ref:
-        description: 'Git ref of neobenjax/benjamin-sanchez-zebadua to render from'
+        description: 'Git ref of neobenjax/benjamin-sanchez-zebadua to render from; leave blank to use the SITE_REF repository variable, or main if that is not set'
         required: false
         type: string
-        default: 'main'
 
 permissions:
   contents: write
