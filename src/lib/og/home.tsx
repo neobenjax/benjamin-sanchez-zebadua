@@ -69,7 +69,7 @@ export async function renderHomeOgImage(): Promise<Response> {
   const fonts = getOgFonts();
   const { portrait, heroArt } = await loadHomeOgImages();
   const [first, ...rest] = SITE.headline.split('. ');
-  const line1 = `${first}.`;
+  const line1 = rest.length > 0 ? `${first}.` : first;
   const line2 = rest.join('. ');
   const hasMedia = Boolean(heroArt || portrait);
 
@@ -167,6 +167,7 @@ export async function renderHomeOgImage(): Promise<Response> {
                   boxShadow: '0 10px 28px rgba(17, 19, 24, 0.08)',
                 }}
               >
+                {/* eslint-disable-next-line @next/next/no-img-element */}
                 <img
                   src={heroArt}
                   alt=""
@@ -198,6 +199,7 @@ export async function renderHomeOgImage(): Promise<Response> {
                   backgroundColor: SIGNAL_PAPER_TOKENS.surface_card,
                 }}
               >
+                {/* eslint-disable-next-line @next/next/no-img-element */}
                 <img
                   src={portrait}
                   alt=""

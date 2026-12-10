@@ -72,12 +72,22 @@ test.describe('SEO metadata, OG images, sitemap, robots, and JSON-LD (SIDE-62 / 
         html,
         /<meta\s+property="og:image"\s+content="([^"]+)"/i,
       );
+      const twitterTitle = extractTagContent(
+        html,
+        /<meta\s+name="twitter:title"\s+content="([^"]+)"/i,
+      );
       const twitterImage = extractTagContent(
         html,
         /<meta\s+name="twitter:image"\s+content="([^"]+)"/i,
       );
 
       expect(ogTitle, `${route} og:title`).toBeTruthy();
+      if (route === '/') {
+        const expectedHomeOgTitle =
+          'Benjamin Sanchez Zebadua | Tech Business Analyst, Software Engineer and AI Enablement and Development';
+        expect(ogTitle).toBe(expectedHomeOgTitle);
+        expect(twitterTitle).toBe(expectedHomeOgTitle);
+      }
       expect(ogDescription, `${route} og:description`).toBeTruthy();
       expect(ogImage, `${route} og:image`).toBeTruthy();
       expect(ogImage, `${route} og:image should not be og-image.png`).not.toContain('og-image.png');
@@ -161,6 +171,7 @@ test.describe('SEO metadata, OG images, sitemap, robots, and JSON-LD (SIDE-62 / 
     expect(homeRes.status()).toBe(200);
     const homeHtml = await homeRes.text();
     const hrefs = [...homeHtml.matchAll(/<a[^>]+href="([^"]+)"/gi)].map((m) => m[1]);
+    expect(hrefs.length).toBeGreaterThan(0);
     for (const href of hrefs) {
       expect(href).not.toContain('/old');
       expect(href).not.toContain('/theme-personalize');

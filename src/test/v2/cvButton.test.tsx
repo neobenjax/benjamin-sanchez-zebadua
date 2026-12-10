@@ -294,9 +294,7 @@ describe('guard: a CV tailored to one employer is never published (SIDE-57, D-01
   }
 
   function fileMentionsEmployer(relPath: string): boolean {
-    const full = path.join(root, relPath);
-    if (!fs.existsSync(full)) return false;
-    const buf = fs.readFileSync(full);
+    const buf = fs.readFileSync(path.join(root, relPath));
     if (/\.pdf$/i.test(relPath)) return pdfMentionsEmployer(buf);
     return employer.test(buf.toString('latin1'));
   }
