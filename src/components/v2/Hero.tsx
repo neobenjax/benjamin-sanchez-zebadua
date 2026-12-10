@@ -2,6 +2,7 @@ import Image from 'next/image';
 import { SITE } from '@/data/site';
 import { resolveCvLink, type CvConfig } from '@/lib/cv';
 import BootSequence from './BootSequence';
+import ContactMailLink from '@/components/ContactMailLink';
 
 /** Hero (SIDE-45, Story Mode). Headline: Jobber value-prop v2 #1. */
 export default function Hero({ cv = SITE.cv }: { cv?: CvConfig }) {
@@ -21,7 +22,7 @@ export default function Hero({ cv = SITE.cv }: { cv?: CvConfig }) {
       <div className="v2-hero-body">
         <p className="v2-hero-support">{SITE.support}</p>
         <div className="v2-cta-row">
-          <a className="v2-cta v2-cta-primary" href={`mailto:${SITE.email}`}>Email me</a>
+          <ContactMailLink className="v2-cta v2-cta-primary">Email me</ContactMailLink>
           <a className="v2-cta" href={SITE.linkedin} rel="me noopener" target="_blank">LinkedIn</a>
           {cvHref !== null ? (
             <a className="v2-cta" href={cvHref} download>Download CV</a>

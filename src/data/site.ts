@@ -9,7 +9,6 @@ export const SITE = {
   name: 'Benjamin Sanchez Zebadua',
   shortName: 'Benjamin',
   role: 'Business analyst and developer',
-  email: 'benjaminsz.work@gmail.com',
   linkedin: 'https://www.linkedin.com/in/benjaminsanchezzebadua/',
   github: 'https://github.com/neobenjax',
   repo: 'https://github.com/neobenjax/benjamin-sanchez-zebadua',
