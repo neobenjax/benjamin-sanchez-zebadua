@@ -47,7 +47,6 @@ export const metadata: Metadata = {
 };
 
 import { ThemeProvider } from "@/context/ThemeContext";
-import DevTunerLauncher from "@/components/DevTunerLauncher";
 import SiteNav from "@/components/v2/SiteNav";
 
 export default function RootLayout({
@@ -68,12 +67,6 @@ export default function RootLayout({
           type="speculationrules"
           dangerouslySetInnerHTML={{
             __html: JSON.stringify({
-              prefetch: [
-                {
-                  source: "list",
-                  urls: ["/theme-personalize"]
-                }
-              ],
               prerender: [
                 {
                   source: "document",
@@ -97,7 +90,6 @@ export default function RootLayout({
           <SiteNav />
           {children}
           {isVercel() && <Analytics />}
-          {process.env.NODE_ENV === "development" && <DevTunerLauncher />}
         </ThemeProvider>
       </body>
     </html>
