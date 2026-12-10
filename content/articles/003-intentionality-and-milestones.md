@@ -11,9 +11,7 @@ coverAlt: "Benjamin seated in a classroom, resting an arm on the back of a chair
 tags: ["WealthManagement", "CareerGrowth", "Leadership", "FinTech", "SoftwareArchitecture"]
 ---
 
-"A waste of time."
-
-That’s a phrase I heard echoed in the hallways more than once at the start of this Work-Integrated Learning (WIL) project. With no hand-holding and ambiguous expectations, half the room was waiting for a script that didn't exist.
+This post is about my Work-Integrated Learning (WIL) project and what I learned from working without a fixed plan. At the start, some people called it a waste of time because there was no hand-holding and the expectations were ambiguous. Half the room waited for a script that did not exist.
 
 But as a software engineer, I know that an undefined environment isn't a bug. It's an open-source sandbox. I quickly realized that this project is a **mirror**. If you commit zero resources, the output is zero. If you "lock in," the system transforms completely.
 
