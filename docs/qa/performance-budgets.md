@@ -56,3 +56,21 @@ Recorded answers from Benjamin (2026-12-10 08:00 ET, [open-questions.md](../cont
 4. **First-load JS (177.75 KiB gz vs 170 KiB target, ~8 KiB over)**: **RESOLVED 2026-12-10 (`Q-R4`, D-065)**: the JS over the 170 KiB budget gets handled by the same lazy-load and defer work.
 
 Note: removing `/old` and v1 components, image-format work, and speculation rules from the SIDE-63 description are not included in this PR because `src/app/not-found.tsx`, `src/app/error.tsx`, `src/app/insights/`, and `src/app/entry/[slug]/` still use the v1 Footer, so removing them would change visible pages.
+
+## D-080 follow-up (2026-12-10)
+
+- **First-load JS (`/`) before**: 183,478 B (179.18 KiB across 12 files).
+- **First-load JS (`/`) after**: 173,294 B (169.23 KiB across 11 files), under the 170 KiB (174,080 B) target.
+
+Measured Lighthouse medians (5 runs each, mobile preset, same machine, `pnpm build` then `pnpm perf:lighthouse`):
+
+| Metric | Before (version2) | After (D-080) |
+|---|---|---|
+| Performance | 89 | 90 |
+| Accessibility / Best Practices / SEO | 100 / 100 / 100 | 100 / 100 / 100 |
+| LCP | 3,634 ms | 3,697 ms |
+| CLS | 0.0622 | 0.0000 |
+| TBT | 74 ms | 58 ms |
+| Total byte weight | 1,988,247 B | 1,978,976 B |
+
+LCP stays near 3.6 s because the hero headline is revealed by the 2.5 s Story Mode intro, which keeps its length by decision (Q-R1); the deferred code now loads behind it. Total byte weight still includes the 1.9 MB favicon, which the D-081 icon set PR replaces.

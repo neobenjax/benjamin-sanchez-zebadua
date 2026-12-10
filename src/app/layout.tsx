@@ -62,7 +62,7 @@ export default function RootLayout({
       <head>
         {/* SIDE-40: ?pg=1 turns off motion so pixel-perfect-gate captures a fixed frame */}
         <script dangerouslySetInnerHTML={{ __html: HEAD_SCRIPT }} />
-        <Script
+        <script
           id="speculation-rules"
           type="speculationrules"
           dangerouslySetInnerHTML={{
