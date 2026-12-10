@@ -36,7 +36,7 @@ describe('Accessibility Automated Testing (axe-core)', () => {
   });
 
   it('FragmentHeader has zero accessibility violations', async () => {
-    const headerAst = parseHeaderMarkdown('# LEFT_SIDE_HEADER\n[Home](/)\n# RIGHT_SIDE_HEADER\n[About](/about)\n[CV](/cv.pdf)');
+    const headerAst = parseHeaderMarkdown('# LEFT_SIDE_HEADER\n[Home](/)\n# RIGHT_SIDE_HEADER\n[About](/about)\n[Download CV](/api/cv)');
     const { container } = render(
       <ThemeProvider>
         <FragmentHeader ast={headerAst} />

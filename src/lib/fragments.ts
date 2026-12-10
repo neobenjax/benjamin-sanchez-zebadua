@@ -16,7 +16,7 @@ const STATIC_HEADER_MD = `# LEFT_SIDE_HEADER
 
 # RIGHT_SIDE_HEADER
 
-[Download CV](/benjamin-cv.pdf)
+[Download CV](/api/cv)
 `;
 
 const STATIC_FOOTER_MD = `# THREE_COLUMN_LAYOUT
@@ -89,7 +89,7 @@ function parseLinksFromText(text: string): FragmentLink[] {
       href,
       isExternal: href.startsWith("http://") || href.startsWith("https://"),
       isAction: false,
-      isDownload: href.endsWith(".pdf"),
+      isDownload: href.endsWith(".pdf") || href === "/api/cv",
       isMailto: href.startsWith("mailto:"),
       imageUrl: imgUrl,
       imageAlt: alt,
@@ -104,7 +104,7 @@ function parseLinksFromText(text: string): FragmentLink[] {
   while ((match = stdLinkRegex.exec(processedText)) !== null) {
     const linkText = match[1]?.trim() || "";
     const href = match[2]?.trim() || "";
-    const isDownload = href.endsWith(".pdf") || linkText.toLowerCase().includes("download");
+    const isDownload = href.endsWith(".pdf") || href === "/api/cv" || linkText.toLowerCase().includes("download");
     const isMailto = href.startsWith("mailto:");
 
     links.push({
@@ -259,7 +259,7 @@ I am Benjamin Sanchez Zebadua. I apply a computing mindset to bridge the gap bet
 ## HERO_ACTIONS
 [Let's Connect](https://www.linkedin.com/in/benjaminsanchezzebadua/)
 [Reach Out via Email](mailto:benjaminsz.work@gmail.com?subject=Exploration%3A%20Bridging%20Tech%20%26%20Finance%20with%20Benjamin&body=Hi%20Benjamin%2C%20I%20came%20across%20your%20FinTech%20Architect%20portfolio.%20I%E2%80%99m%20interested%20in%20your%20dual-core%20approach%E2%80%94specifically%20how%20you%E2%80%99re%20applying%20a%20computing%20mindset%20to%20financial%20strategy.%20Are%20you%20available%20for%20a%20brief%20sync%20regarding%20%5BProject%2FRole%5D%3F)
-[Download CV](/benjamin-cv.pdf)
+[Download CV](/api/cv)
 
 # COMING_SOON_SECTION
 

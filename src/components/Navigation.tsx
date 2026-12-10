@@ -4,6 +4,7 @@ import { useState, useEffect } from "react";
 import { Menu, X } from "lucide-react";
 import Link from "next/link";
 import { motion, AnimatePresence } from "framer-motion";
+import CvDownloadButton from "@/components/CvDownloadButton";
 
 const navItems = [
   { name: "Home", href: "/" },
@@ -51,13 +52,11 @@ export default function Navigation() {
                 </Link>
               ))}
             </div>
-            <a
-              href="/benjamin-cv.pdf"
-              download
+            <CvDownloadButton
               className="px-6 py-2.5 rounded-sm bg-accent text-primary font-semibold text-sm hover:brightness-110 transition-all whitespace-nowrap"
             >
               Download CV
-            </a>
+            </CvDownloadButton>
           </div>
 
           {/* Mobile menu button */}
@@ -92,13 +91,11 @@ export default function Navigation() {
                   {item.name}
                 </Link>
               ))}
-              <a
-                href="/benjamin-cv.pdf"
-                download
+              <CvDownloadButton
                 className="block px-3 py-3 mt-4 text-center rounded-sm bg-accent text-primary font-bold text-base hover:brightness-110 transition-all"
               >
                 Download CV
-              </a>
+              </CvDownloadButton>
             </div>
           </motion.div>
         )}

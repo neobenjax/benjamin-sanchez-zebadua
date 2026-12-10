@@ -5,6 +5,7 @@ import { Menu, X, Download } from "lucide-react";
 import Link from "next/link";
 import Image from "next/image";
 import { motion, AnimatePresence } from "framer-motion";
+import CvDownloadButton from "@/components/CvDownloadButton";
 import type { HeaderAST, FragmentLink } from "@/types/fragments";
 
 interface FragmentHeaderProps {
@@ -143,15 +144,36 @@ function RenderActionButton({
   isMobile?: boolean;
   onClick?: () => void;
 }) {
+  if (item.isDownload) {
+    if (isMobile) {
+      return (
+        <CvDownloadButton
+          onClick={onClick}
+          className="mt-3 w-full inline-flex items-center justify-center px-4 py-3 rounded-sm bg-[var(--color-accent)] text-[var(--color-primary)] font-bold text-base hover:brightness-110 transition-all shadow-md"
+        >
+          <Download className="w-4 h-4 mr-2" />
+          {item.text}
+        </CvDownloadButton>
+      );
+    }
+
+    return (
+      <CvDownloadButton
+        className="inline-flex items-center px-5 py-2.5 rounded-sm bg-[var(--color-accent)] text-[var(--color-primary)] font-semibold text-sm hover:brightness-110 transition-all shadow-sm whitespace-nowrap"
+      >
+        <Download className="w-4 h-4 mr-2" />
+        {item.text}
+      </CvDownloadButton>
+    );
+  }
+
   if (isMobile) {
     return (
       <a
         href={item.href}
-        download={item.isDownload}
         onClick={onClick}
         className="mt-3 w-full inline-flex items-center justify-center px-4 py-3 rounded-sm bg-[var(--color-accent)] text-[var(--color-primary)] font-bold text-base hover:brightness-110 transition-all shadow-md"
       >
-        {item.isDownload && <Download className="w-4 h-4 mr-2" />}
         {item.text}
       </a>
     );
@@ -160,10 +182,8 @@ function RenderActionButton({
   return (
     <a
       href={item.href}
-      download={item.isDownload}
       className="inline-flex items-center px-5 py-2.5 rounded-sm bg-[var(--color-accent)] text-[var(--color-primary)] font-semibold text-sm hover:brightness-110 transition-all shadow-sm whitespace-nowrap"
     >
-      {item.isDownload && <Download className="w-4 h-4 mr-2" />}
       {item.text}
     </a>
   );

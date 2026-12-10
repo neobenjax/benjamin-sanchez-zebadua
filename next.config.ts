@@ -2,7 +2,22 @@ import type { NextConfig } from "next";
 import { articleHref, listArticleSlugs } from "./src/lib/articles";
 
 const nextConfig: NextConfig = {
-  /* config options here */
+  outputFileTracingIncludes: {
+    "/api/cv": ["./private/cv/**/*"],
+  },
+  async headers() {
+    return [
+      {
+        source: "/api/cv",
+        headers: [
+          {
+            key: "X-Robots-Tag",
+            value: "noindex, nofollow",
+          },
+        ],
+      },
+    ];
+  },
   async redirects() {
     return [
       // D-048: old article URLs. One rule per published article slug (FR-007, SC-002).

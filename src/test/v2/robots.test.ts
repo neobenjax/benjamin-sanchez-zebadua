@@ -11,7 +11,7 @@ describe('robots.txt (SIDE-62 / FR-002)', () => {
     const wildcardRule = rules.find((r) => r.userAgent === '*');
     expect(wildcardRule).toBeDefined();
     expect(wildcardRule?.allow).toBe('/');
-    expect(wildcardRule?.disallow).toBeUndefined();
+    expect(wildcardRule?.disallow).toEqual(['/api/']);
     expect(config.sitemap).toBe(`${SITE_URL}/sitemap.xml`);
   });
 });
