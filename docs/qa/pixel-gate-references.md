@@ -14,10 +14,12 @@ On 2026-12-08, for SIDE 66 (the nav disclosure menu, D-052), Benjamin approved r
 
 On 2026-12-08, for SIDE 57 (the hero CV slot shows nothing while `cv.status` is `todo`, D-058), Benjamin approved refreshing the four home captures that change because the "CV available soon" text is gone: `home` desktop, `home` mobile, `home-fold` desktop and `home-fold` mobile. They are the `actual.png` files from the `pixel-gate-reports` artifact of CI run `48191773691` (commit `dd3bfff`, branch `neobenjax/side-57-cv-button-as-a-pluggable-asset`), byte-identical to that artifact. Measured against the old references: `home` 0.009% / 0.012%, `home-fold` 0.021% / 0.084% (desktop / mobile; only `home-fold` mobile was over the 0.08% limit). The two `home-footer` references are unchanged (0% on both).
 
+On 2026-12-10, for SIDE 62 (metadata follow-up, D-082: the footer "Personalize" link to /theme-personalize was removed, Q-G4), Benjamin approved at 8:51 AM ET refreshing three references, `home` mobile, `home-footer` desktop and `home-footer` mobile, with the `actual.png` files from the `pixel-gate-reports` artifact of CI run `48559212356` (job `pixel-perfect-gate (Linux, pinned; home blocking)`, commit `a44ab60`, branch `neobenjax/side-62-metadata-followup`, PR #37). The footer lost its "Personalize" link, so the mobile footer is now 146px tall (was 192px) and the mobile full-page home capture is now 390x5889 (was 390x5935). The other references (`home` desktop and `home-fold` desktop and mobile) are unchanged. Thresholds, routes, config, and the gate pin did not change.
+
 | Field | Value |
 |---|---|
-| Captured on | GitHub Actions `ubuntu-latest`. `home-fold` desktop and `home-footer` desktop: 2026-12-04. `home` desktop and `home-footer` mobile: 2026-12-05, CI run `47595057550`. `home` mobile and `home-fold` mobile: 2026-12-08, CI run `48178991478`. SIDE 57 (2026-12-08, CI run `48191773691`) then replaced `home` and `home-fold`, desktop and mobile. |
-| Source commit | `home-fold` desktop and `home-footer` desktop: `a44b753`. `home` desktop and `home-footer` mobile: `c15f644`. `home` mobile and `home-fold` mobile: `901ae8f`. SIDE 57 then replaced `home` and `home-fold`, desktop and mobile: `dd3bfff`. |
+| Captured on | GitHub Actions `ubuntu-latest`. `home-fold` desktop and `home-footer` desktop: 2026-12-04. `home` desktop and `home-footer` mobile: 2026-12-05, CI run `47595057550`. `home` mobile and `home-fold` mobile: 2026-12-08, CI run `48178991478`. SIDE 57 (2026-12-08, CI run `48191773691`) then replaced `home` and `home-fold`, desktop and mobile. SIDE 62 (2026-12-10, CI run `48559212356`) then replaced `home` mobile and `home-footer` desktop and mobile. |
+| Source commit | `home-fold` desktop and `home-footer` desktop: `a44b753`. `home` desktop and `home-footer` mobile: `c15f644`. `home` mobile and `home-fold` mobile: `901ae8f`. SIDE 57 then replaced `home` and `home-fold`, desktop and mobile: `dd3bfff`. SIDE 62 then replaced `home` mobile and `home-footer` desktop and mobile: `a44ab60`. |
 | Re-verified | CI run `47442741626` (commit `20eaa09`, gate `2ce8c75`, D-041). CI run `47457281636` (commit `b6869b3`, gate `b9370f8`, D-042): every `actual.png` is byte-identical to the committed reference (same sha256), so the gate bump did not change them. CI run `47464389000` (commit `827aab5`, SIDE 69, D-043): self-hosted fonts via `next/font/local`; again every `actual.png` is byte-identical to the committed reference (same sha256), so no reference was recaptured. CI run `47595057550` (commit `c15f644`, SIDE 50): `home-fold` desktop, `home-fold` mobile, and `home-footer` desktop were byte-identical (0%); `home` desktop, `home` mobile, and `home-footer` mobile were recaptured from that run's `actual.png` files. |
 | Chromium | `159.0.8154.6` (Playwright's bundled build) |
 | Playwright | `1.65.1` |
@@ -26,9 +28,9 @@ On 2026-12-08, for SIDE 57 (the hero CV slot shows nothing while `cv.status` is 
 
 | Route ID | Size (desktop / mobile) | Captured by |
 |---|---|---|
-| `home` | 1440x3717 / 390x5935 | `pixel-gate --url http://127.0.0.1:3311/?pg=1 --viewport <W>x<H> --full-page --dpr 1 ...` (run by `scripts/pixel-gate/run.mjs`) |
+| `home` | 1440x3717 / 390x5889 | `pixel-gate --url http://127.0.0.1:3311/?pg=1 --viewport <W>x<H> --full-page --dpr 1 ...` (run by `scripts/pixel-gate/run.mjs`) |
 | `home-fold` | 1440x900 / 390x844 | same, without `--full-page` |
-| `home-footer` | 1440x87 / 390x192 | same, with `--full-page --selector footer` |
+| `home-footer` | 1440x87 / 390x146 | same, with `--full-page --selector footer` |
 
 ### How to refresh them
 

@@ -2,6 +2,7 @@
 import { describe, it, expect, vi, beforeEach } from 'vitest';
 import fs from 'node:fs';
 import path from 'node:path';
+import sharp from 'sharp';
 
 const { renderOgImageSpy } = vi.hoisted(() => ({
   renderOgImageSpy: vi.fn(),
@@ -22,10 +23,13 @@ import {
   OG_CONTENT_TYPE,
   OG_SIZE,
   formatOgTitle,
+  renderHomeOgImage,
   renderOgImage,
+  resetHomeOgImageCache,
 } from '@/lib/og';
 import { SITE } from '@/data/site';
 import { SECTION_SEO } from '@/lib/seo';
+import HomeOgImage, { alt as homeAlt } from '@/app/opengraph-image';
 import { metadata as aboutMetadata } from '@/app/about/page';
 import { metadata as experienceMetadata } from '@/app/experience/page';
 import { metadata as articlesMetadata } from '@/app/articles/page';
@@ -55,14 +59,40 @@ describe('OG image renderer (SIDE-62 / US-026)', () => {
     const sectionBuf = await sectionRes.arrayBuffer();
     expect(sectionBuf.byteLength).toBeGreaterThan(100);
 
-    const homeRes = await renderOgImage({
-      title: SITE.name,
-      kicker: SITE.role,
-    });
+    const homeRes = await HomeOgImage();
+    expect(homeAlt).toBe(SITE.headline);
     expect(homeRes).toBeInstanceOf(Response);
     expect(homeRes.headers.get('content-type')).toContain('image/png');
-    const homeBuf = await homeRes.arrayBuffer();
-    expect(homeBuf.byteLength).toBeGreaterThan(100);
+    const homeBuf = Buffer.from(await homeRes.arrayBuffer());
+    const homeMeta = await sharp(homeBuf).metadata();
+    expect(homeMeta.format).toBe('png');
+    expect(homeMeta.width).toBe(1200);
+    expect(homeMeta.height).toBe(630);
+  });
+
+  it('falls back to a 1200x630 text-only PNG when home OG image files are missing', async () => {
+    resetHomeOgImageCache();
+    const origReadFileSync = fs.readFileSync;
+    const spy = vi.spyOn(fs, 'readFileSync').mockImplementation((filePath, ...args) => {
+      const p = String(filePath);
+      if (p.endsWith('.jpg') || p.endsWith('.webp')) {
+        throw new Error('ENOENT: mocked missing image');
+      }
+      return origReadFileSync(filePath, ...(args as []));
+    });
+
+    try {
+      const res = await renderHomeOgImage();
+      expect(res.headers.get('content-type')).toContain('image/png');
+      const buf = Buffer.from(await res.arrayBuffer());
+      const meta = await sharp(buf).metadata();
+      expect(meta.format).toBe('png');
+      expect(meta.width).toBe(1200);
+      expect(meta.height).toBe(630);
+    } finally {
+      spy.mockRestore();
+      resetHomeOgImageCache();
+    }
   });
 
   it('truncates overly long titles safely without throwing', async () => {
