@@ -7,6 +7,7 @@ export interface ProjectMeta {
   repo: string;
   branch: string;
   sha: string;
+  committedAt?: string;
   fetchedAt: string;
 }
 
@@ -18,6 +19,7 @@ export interface ProjectOverrideContent {
   repo: string;
   branch: string;
   sha: string;
+  committedAt?: string;
 }
 
 export interface ProjectReadmeContent {
@@ -26,6 +28,7 @@ export interface ProjectReadmeContent {
   repo: string;
   branch: string;
   sha: string;
+  committedAt?: string;
   fetchedAt: string;
 }
 
@@ -70,6 +73,7 @@ export function getProjectContent(slug: string, root: string = process.cwd()): P
       repo: meta.repo,
       branch: meta.branch,
       sha: meta.sha,
+      ...(typeof meta.committedAt === 'string' ? { committedAt: meta.committedAt } : {}),
     };
   }
 
@@ -82,8 +86,40 @@ export function getProjectContent(slug: string, root: string = process.cwd()): P
     repo: meta.repo,
     branch: meta.branch,
     sha: meta.sha,
+    ...(typeof meta.committedAt === 'string' ? { committedAt: meta.committedAt } : {}),
     fetchedAt: meta.fetchedAt,
   };
+}
+
+const PROJECT_UPDATED_FORMATTER = new Intl.DateTimeFormat('en-US', {
+  timeZone: 'UTC',
+  month: 'short',
+  day: 'numeric',
+  year: 'numeric',
+});
+
+/**
+ * Reads `committedAt` from `content/projects/<slug>/meta.json` and returns a valid ISO string,
+ * or `null` when missing or invalid. Never throws.
+ */
+export function getProjectUpdated(slug: string, root: string = process.cwd()): string | null {
+  if (!SAFE_SLUG_RE.test(slug)) return null;
+  try {
+    const metaPath = path.join(root, 'content', 'projects', slug, 'meta.json');
+    if (!fs.existsSync(metaPath)) return null;
+    const meta = JSON.parse(fs.readFileSync(metaPath, 'utf8')) as Partial<ProjectMeta>;
+    if (typeof meta?.committedAt !== 'string' || meta.committedAt.trim() === '') return null;
+    const ms = Date.parse(meta.committedAt);
+    if (Number.isNaN(ms)) return null;
+    return new Date(ms).toISOString();
+  } catch {
+    return null;
+  }
+}
+
+/** Formats an ISO timestamp as a stable UTC date such as `Dec 2, 2026`. */
+export function formatProjectUpdated(iso: string): string {
+  return PROJECT_UPDATED_FORMATTER.format(new Date(iso));
 }
 
 /**

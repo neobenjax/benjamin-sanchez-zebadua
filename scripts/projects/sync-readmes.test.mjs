@@ -205,7 +205,7 @@ describe('sync-readmes', () => {
       );
       fs.writeFileSync(path.join(alphaDir, 'override.md'), '---\nreason: test\nbasedOn: 0000000\n---\nOverride body\n', 'utf8');
 
-      // gamma exists with identical README, repo, and branch -> must not be written
+      // gamma exists with identical README, repo, branch, and sha -> must not be written
       const gammaDir = path.join(tmpDir, 'content', 'projects', 'gamma');
       fs.mkdirSync(gammaDir, { recursive: true });
       const gammaReadmeBytes = Buffer.from('# Gamma\nSame content.\n', 'utf8');
@@ -214,7 +214,7 @@ describe('sync-readmes', () => {
           {
             repo: 'neobenjax/gamma',
             branch: 'main',
-            sha: '2222222222222222222222222222222222222222',
+            sha: '3333333333333333333333333333333333333333',
             fetchedAt: '2026-12-01T00:00:00.000Z',
           },
           null,
@@ -308,7 +308,7 @@ describe('sync-readmes', () => {
     }
   });
 
-  it('us-022-ac2: writes nothing and does not churn sha/fetchedAt when README, repo, and branch are unchanged', async () => {
+  it('us-022-ac2: writes nothing and does not churn sha/fetchedAt when README, repo, branch, and sha are unchanged', async () => {
     const existingReadme = '# Companion\n\nSame content.\n';
     const existingMeta = {
       repo: 'neobenjax/companion',
@@ -327,7 +327,7 @@ describe('sync-readmes', () => {
     const writeFile = vi.fn(async () => {});
     const fetchImpl = vi.fn(async (url) => {
       if (url.endsWith('/commits/main')) {
-        return { ok: true, status: 200, json: async () => ({ sha: 'bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb' }) };
+        return { ok: true, status: 200, json: async () => ({ sha: 'aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa' }) };
       }
       if (url.endsWith('/readme')) {
         return { ok: true, status: 200, text: async () => existingReadme };
@@ -603,5 +603,135 @@ describe('sync-readmes', () => {
     expect(out).toBe('');
     expect(fetchImpl).not.toHaveBeenCalled();
     expect(writeFile).not.toHaveBeenCalled();
+  });
+
+  it('stores committedAt from commitData.commit.committer.date and ignores invalid dates', async () => {
+    const written = new Map();
+    const fetchImpl = vi.fn(async (url) => {
+      if (url.endsWith('/commits/main')) {
+        return {
+          ok: true,
+          status: 200,
+          json: async () => ({
+            sha: 'aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa',
+            commit: { committer: { date: '2026-12-02T14:30:00Z' } },
+          }),
+        };
+      }
+      if (url.endsWith('/readme')) {
+        return { ok: true, status: 200, text: async () => '# Demo\n' };
+      }
+      return { ok: true, status: 200, json: async () => ({ default_branch: 'main' }) };
+    });
+    const readFile = vi.fn(async () => {
+      const err = new Error('ENOENT');
+      err.code = 'ENOENT';
+      throw err;
+    });
+    const writeFile = vi.fn(async (filePath, content) => {
+      written.set(filePath, content);
+    });
+
+    const result = await syncProject(
+      { slug: 'demo', owner: 'neobenjax', repo: 'demo' },
+      { fetchImpl, readFile, writeFile, fileExists: async () => false, now: () => new Date('2026-12-10T00:00:00.000Z') },
+    );
+    expect(result.status).toBe('updated');
+    const metaEntry = [...written.entries()].find(([p]) => p.endsWith('meta.json'));
+    expect(JSON.parse(metaEntry?.[1] ?? '{}').committedAt).toBe('2026-12-02T14:30:00Z');
+
+    // Invalid date upstream is omitted
+    const writtenBad = new Map();
+    const fetchBad = vi.fn(async (url) => {
+      if (url.endsWith('/commits/main')) {
+        return {
+          ok: true,
+          status: 200,
+          json: async () => ({
+            sha: 'aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa',
+            commit: { committer: { date: 'not-an-iso-date' } },
+          }),
+        };
+      }
+      if (url.endsWith('/readme')) {
+        return { ok: true, status: 200, text: async () => '# Demo\n' };
+      }
+      return { ok: true, status: 200, json: async () => ({ default_branch: 'main' }) };
+    });
+    await syncProject(
+      { slug: 'demo', owner: 'neobenjax', repo: 'demo' },
+      {
+        fetchImpl: fetchBad,
+        readFile,
+        writeFile: async (p, c) => writtenBad.set(p, c),
+        fileExists: async () => false,
+        now: () => new Date('2026-12-10T00:00:00.000Z'),
+      },
+    );
+    const badMetaEntry = [...writtenBad.entries()].find(([p]) => p.endsWith('meta.json'));
+    expect(JSON.parse(badMetaEntry?.[1] ?? '{}')).not.toHaveProperty('committedAt');
+  });
+
+  it('updates old meta without committedAt when upstream provides one, and stays unchanged when sha and committedAt match', async () => {
+    const existingReadme = '# Demo\n';
+    const baseSha = 'aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa';
+    const commitDate = '2026-12-02T14:30:00Z';
+
+    const fetchImpl = vi.fn(async (url) => {
+      if (url.endsWith('/commits/main')) {
+        return {
+          ok: true,
+          status: 200,
+          json: async () => ({ sha: baseSha, commit: { committer: { date: commitDate } } }),
+        };
+      }
+      if (url.endsWith('/readme')) {
+        return { ok: true, status: 200, text: async () => existingReadme };
+      }
+      return { ok: true, status: 200, json: async () => ({ default_branch: 'main' }) };
+    });
+
+    // Old meta without committedAt -> updated
+    const written = new Map();
+    const res1 = await syncProject(
+      { slug: 'demo', owner: 'neobenjax', repo: 'demo' },
+      {
+        fetchImpl,
+        readFile: async (p) =>
+          p.endsWith('README.md')
+            ? existingReadme
+            : JSON.stringify({ repo: 'neobenjax/demo', branch: 'main', sha: baseSha, fetchedAt: '2026-12-01T00:00:00.000Z' }),
+        writeFile: async (p, c) => written.set(p, c),
+        fileExists: async () => false,
+        now: () => new Date('2026-12-10T00:00:00.000Z'),
+      },
+    );
+    expect(res1.status).toBe('updated');
+    const updatedMeta = JSON.parse([...written.entries()].find(([p]) => p.endsWith('meta.json'))?.[1] ?? '{}');
+    expect(updatedMeta.committedAt).toBe(commitDate);
+
+    // Same sha and committedAt -> unchanged
+    const writeFile2 = vi.fn();
+    const res2 = await syncProject(
+      { slug: 'demo', owner: 'neobenjax', repo: 'demo' },
+      {
+        fetchImpl,
+        readFile: async (p) =>
+          p.endsWith('README.md')
+            ? existingReadme
+            : JSON.stringify({
+                repo: 'neobenjax/demo',
+                branch: 'main',
+                sha: baseSha,
+                committedAt: commitDate,
+                fetchedAt: '2026-12-01T00:00:00.000Z',
+              }),
+        writeFile: writeFile2,
+        fileExists: async () => false,
+        now: () => new Date('2026-12-10T00:00:00.000Z'),
+      },
+    );
+    expect(res2.status).toBe('unchanged');
+    expect(writeFile2).not.toHaveBeenCalled();
   });
 });
