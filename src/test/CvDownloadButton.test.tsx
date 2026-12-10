@@ -54,12 +54,11 @@ describe('CvDownloadButton', () => {
   it('click triggers POST /api/cv and downloads through a temporary anchor', async () => {
     const user = userEvent.setup();
     const blob = new Blob(['%PDF-1.4'], { type: 'application/pdf' });
-    const mockFetch = vi.fn().mockResolvedValueOnce(
-      new Response(blob, {
-        status: 200,
-        headers: { 'Content-Type': 'application/pdf' },
-      })
-    );
+    const mockFetch = vi.fn().mockResolvedValueOnce({
+      ok: true,
+      status: 200,
+      blob: async () => blob,
+    });
     globalThis.fetch = mockFetch as unknown as typeof fetch;
 
     const createObjectURL = vi.fn().mockReturnValue('blob:http://localhost/cv-blob');
@@ -92,9 +91,10 @@ describe('CvDownloadButton', () => {
 
   it('shows a role="alert" message when the download response fails', async () => {
     const user = userEvent.setup();
-    globalThis.fetch = vi.fn().mockResolvedValueOnce(
-      new Response(JSON.stringify({ error: 'Forbidden' }), { status: 403 })
-    ) as unknown as typeof fetch;
+    globalThis.fetch = vi.fn().mockResolvedValueOnce({
+      ok: false,
+      status: 403,
+    }) as unknown as typeof fetch;
 
     render(<CvDownloadButton>Download CV</CvDownloadButton>);
     await user.click(screen.getByRole('button', { name: 'Download CV' }));

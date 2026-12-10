@@ -41,7 +41,7 @@ describe('private CV storage and configuration guards (SIDE-62)', () => {
   it('no tracked file other than tests, docs, specs, content/fragments, and generated cache mentions "/benjamin-cv.pdf" as a URL', () => {
     const tracked = listTrackedFiles();
     const binary = /\.(png|jpe?g|webp|ico|gif|woff2?|ttf|otf|mp4|pdf)$/i;
-    const allowedPrefix = /^(src\/test\/|docs\/|specs\/|content\/fragments\/|src\/lib\/generated-fragments-cache\.json$)/;
+    const allowedPrefix = /^(src\/test\/|e2e\/|docs\/|specs\/|content\/fragments\/|src\/lib\/generated-fragments-cache\.json$)/;
     const urlPattern = /(?<!private\/cv)\/benjamin-cv\.pdf/;
     const hits = tracked.filter((rel) => {
       if (binary.test(rel) || allowedPrefix.test(rel)) return false;
