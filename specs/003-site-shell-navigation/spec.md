@@ -49,7 +49,7 @@ LinkedIn, email, GitHub, a short line and (c) 2026. No "engine v1.0" claims or F
 ### Functional Requirements
 
 - **FR-001**: Nav MUST show 'Benjamin Sanchez Zebadua' as the wordmark linking to `/`, with no job title.
-- **FR-002**: Nav items MUST be route links: Projects (`/projects`), Articles (`/articles`), Experience (`/experience`), About (`/about`). The personalizer stays reachable from the footer and Feeling Lucky.
+- **FR-002**: Nav items MUST be route links: Projects (`/projects`), Articles (`/articles`), Experience (`/experience`), About (`/about`). The personalizer (`/theme-personalize`) is reachable by direct URL only (no nav or footer link, D-082).
 - **FR-003**: Nav MUST stay on one line at 1440px and collapse to an accessible disclosure menu at narrow widths (under 48rem): an icon-only hamburger button with accessible name "Open menu" when closed and "Close menu" when open, `aria-expanded` and `aria-controls`, and a tap target of at least 44x44px, Escape closes and returns focus to the button, choosing a link or changing route closes it, DOM order equals visual and tab order. Without JavaScript the plain wrapped link row stays and the button is hidden (SIDE-66, D-052).
 - **FR-004**: Current page MUST be indicated with `aria-current=page`.
 - **FR-005**: A skip link MUST be the first focusable element.

@@ -29,9 +29,9 @@ Known limits:
 
 ## Content intake
 
-Workflow: [.github/workflows/content-intake.yml](../../.github/workflows/content-intake.yml). Triggers on `pull_request` (`opened`, `synchronize`, `reopened`, `edited`) for `version2`. Not yet a required check; 10m timeout.
+Workflow: [.github/workflows/content-intake.yml](../../.github/workflows/content-intake.yml). Triggers on `pull_request` (`opened`, `synchronize`, `reopened`, `edited`) for `version2`. Going to be a required check on `version2` (`Content intake (schema + wording)`) once Benjamin applies the ruleset change; 10m timeout.
 
-Runs `pnpm content:check` (`scripts/content/pr-guard.mjs`) to validate `content/experience/*` and `content/post/*` branch allowlists, symlinks/submodules, PR template sections, experience schema/rules, and article front matter/body rules (body wording is checked for changed articles on every PR into `version2`). It lives in its own workflow so editing a PR description re-runs the template check without restarting `build`, `e2e`, or `pixel-gate`.
+Runs `pnpm content:check` (`scripts/content/pr-guard.mjs`) to validate `content/experience/*` and `content/post/*` branch allowlists, symlinks/submodules, PR template sections (including the `Draft or live` field for post PRs), experience schema/rules, and article front matter/body rules (body wording is checked for changed articles on every PR into `version2`). It lives in its own workflow so editing a PR description re-runs the template check without restarting `build`, `e2e`, or `pixel-gate`.
 
 ## Linear stage sync
 
@@ -60,7 +60,7 @@ PR_EVENT=pull_request PR_ACTION=opened PR_TITLE="feat: SIDE-60" node scripts/lin
 
 ## Branch protection (recommended, needs repo admin)
 
-On `version2`: require PRs, require status checks `Lint, typecheck, unit tests`, `Build (next build)`, `E2E + a11y (Playwright on next start)`, and `pixel-perfect-gate (Linux, pinned; home blocking)`, require 1 approval, no force pushes. `main`: same plus restrict who can push. Fatha cannot set this; Benjamin can in GitHub Settings > Branches (or ask Fatha to draft the ruleset JSON).
+On `version2`: require PRs, require status checks `Lint, typecheck, unit tests`, `Build (next build)`, `E2E + a11y (Playwright on next start)`, `pixel-perfect-gate (Linux, pinned; home blocking)`, and `Content intake (schema + wording)` (Benjamin applies this ruleset change himself), require 1 approval, no force pushes. `main`: same plus restrict who can push. Fatha cannot set this; Benjamin can in GitHub Settings > Branches (or ask Fatha to draft the ruleset JSON).
 
 ## Deploys
 

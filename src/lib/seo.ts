@@ -5,6 +5,11 @@ import { visibleWhy } from '@/lib/projects';
 
 export const SITE_URL = 'https://benjaminsz.com';
 
+export const HOME_TITLE =
+  'Benjamin Sanchez Zebadua | Tech Business Analyst, Software Engineer and AI Enablement and Development';
+
+export const NOINDEX_NOFOLLOW_ROBOTS = { index: false, follow: false } as const;
+
 /**
  * Static routes that should be indexed by search engines and included in sitemap.xml.
  * /about and /experience are intentionally excluded while they remain noindex (Q-D5, Q-E7, D-056, D-057).
