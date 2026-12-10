@@ -1,7 +1,7 @@
 import type { Metadata } from 'next';
 import SiteFooter from '@/components/v2/SiteFooter';
 import { TOP_PROJECTS } from '@/data/projects';
-import { listProjectPageSlugs } from '@/lib/projectContent';
+import { formatProjectUpdated, getProjectUpdated, listProjectPageSlugs } from '@/lib/projectContent';
 import { groupProjects, visibleWhy } from '@/lib/projects';
 import { buildSectionMetadata } from '@/lib/seo';
 
@@ -31,6 +31,7 @@ export default function ProjectsPage() {
             <ol className="v2-projects">
               {group.projects.map((p) => {
                 const whyInfo = visibleWhy(p, process.env);
+                const updatedIso = getProjectUpdated(p.id);
                 return (
                   <li key={p.id} className="v2-project" data-testid={`project-${p.id}`}>
                     <h3 className="v2-project-name">
@@ -40,6 +41,7 @@ export default function ProjectsPage() {
                     <p className="v2-project-meta">
                       <span className="v2-status" data-shipped={p.status.startsWith('Shipped')}>{p.status}</span>
                       <span>{p.stack.join(', ')}</span>
+                      {updatedIso && <span>Updated <time dateTime={updatedIso}>{formatProjectUpdated(updatedIso)}</time></span>}
                       {pageSlugs.has(p.id) && (
                         <a href={`/projects/${p.id}`} className="v2-link">
                           Project notes<span className="sr-only"> for {p.name}</span>

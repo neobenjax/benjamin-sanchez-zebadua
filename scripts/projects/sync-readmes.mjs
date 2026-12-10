@@ -142,6 +142,13 @@ export async function syncProject(
     if (!/^[0-9a-f]{40}$/i.test(sha)) {
       throw new Error('commit response did not include a 40-hex sha');
     }
+    const rawCommitDate = commitData?.commit?.committer?.date;
+    const committedAt =
+      typeof rawCommitDate === 'string' &&
+      /^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}/.test(rawCommitDate) &&
+      !Number.isNaN(Date.parse(rawCommitDate))
+        ? rawCommitDate
+        : undefined;
 
     const readmeRes = await fetchImpl(`${baseUrl}/readme`, {
       headers: buildHeaders('application/vnd.github.raw', token),
@@ -169,7 +176,9 @@ export async function syncProject(
       existingMeta !== null &&
       existingReadme === readmeBody &&
       existingMeta.repo === repoName &&
-      existingMeta.branch === branch;
+      existingMeta.branch === branch &&
+      existingMeta.sha === sha &&
+      (committedAt === undefined || existingMeta.committedAt === committedAt);
 
     if (isUnchanged) {
       return {
@@ -186,6 +195,7 @@ export async function syncProject(
       repo: repoName,
       branch,
       sha,
+      ...(committedAt !== undefined ? { committedAt } : {}),
       fetchedAt: now().toISOString(),
     };
 
