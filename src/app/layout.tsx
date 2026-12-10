@@ -63,7 +63,7 @@ export default function RootLayout({
       <head>
         {/* SIDE-40: ?pg=1 turns off motion so pixel-perfect-gate captures a fixed frame */}
         <script dangerouslySetInnerHTML={{ __html: HEAD_SCRIPT }} />
-        <Script
+        <script
           id="speculation-rules"
           type="speculationrules"
           dangerouslySetInnerHTML={{
@@ -97,7 +97,7 @@ export default function RootLayout({
           <SiteNav />
           {children}
           {isVercel() && <Analytics />}
-          <DevTunerLauncher />
+          {process.env.NODE_ENV === "development" && <DevTunerLauncher />}
         </ThemeProvider>
       </body>
     </html>
