@@ -69,13 +69,13 @@ Note: `mindbubble` has no public repo and is skipped by the GitHub projects sync
 
 | ID | Question | Owner | Until confirmed |
 |---|---|---|---|
-| Q-G1 | OG card look: light paper card with ink text and accent rule (shipped) vs the dark Midnight palette vs something with the portrait or hero art. | Cody | RESOLVED 2026-12-10 08:00 ET (Benjamin, D-068): use his portrait plus the hero art. |
-| Q-G2 | Should the home OG card show the headline "I find the real problem first. Then I build it." instead of the name and role? | Cody | RESOLVED 2026-12-10 08:00 ET (Benjamin, D-068): for now the home card shows his headline, not name and role. |
-| Q-G3 | Are the home title "Benjamin Sanchez Zebadua \| Business analyst and developer" and the description (the hero support line) the wording you want in search results? | Cody | RESOLVED 2026-12-10 08:00 ET (Benjamin, D-067): home title is "Benjamin Sanchez Zebadua \| Tech Business Analyst, Software Engineer and AI Enablement and Development". |
-| Q-G4 | Should `/old` and `/theme-personalize` (non-v2 routes, still public) get `noindex`, or wait for the launch cleanup? | Cody | RESOLVED 2026-12-10 08:00 ET (Benjamin, D-069): noindex now, reachable by direct URL only, with no links to them anywhere on the site. |
-| Q-G5 | Old `/og-image.png` (the "FinTech Architect" banner) is no longer referenced; delete it in the launch cleanup (SIDE-64)? | Cody | RESOLVED 2026-12-10 08:00 ET (Benjamin, D-070): delete the old FinTech Architect OG image. |
-| Q-G6 | OG font: Bricolage Grotesque (display) as shipped, or another family from the site pairings? | Cody | RESOLVED 2026-12-10 08:00 ET (Benjamin, D-070): the card font is Cody's judgement. |
-| Q-G7 | Article OG: keep each article's own cover image when it has one (shipped), or always use the generated card for consistency? | Cody | RESOLVED 2026-12-10 08:00 ET (Benjamin, D-068): articles keep their own cover image as the preview. |
+| Q-G1 | OG card look: light paper card with ink text and accent rule (shipped) vs the dark Midnight palette vs something with the portrait or hero art. | Cody | RESOLVED 2026-12-10 08:00 ET (Benjamin, D-068, D-082): light Signal Paper card with Benjamin's portrait plus the hero art. |
+| Q-G2 | Should the home OG card show the headline "I find the real problem first. Then I build it." instead of the name and role? | Cody | RESOLVED 2026-12-10 08:00 ET (Benjamin, D-068, D-082): the home card shows his headline ("I find the real problem first. Then I build it.") instead of name and role for now. |
+| Q-G3 | Are the home title "Benjamin Sanchez Zebadua \| Business analyst and developer" and the description (the hero support line) the wording you want in search results? | Cody | RESOLVED 2026-12-10 08:00 ET (Benjamin, D-067, D-082): home title is `Benjamin Sanchez Zebadua \| Tech Business Analyst, Software Engineer and AI Enablement and Development` (`HOME_TITLE`) and description stays `SITE.support`. |
+| Q-G4 | Should `/old` and `/theme-personalize` (non-v2 routes, still public) get `noindex`, or wait for the launch cleanup? | Cody | RESOLVED 2026-12-10 08:00 ET (Benjamin, D-069, D-082): `/old` and `/theme-personalize` are `noindex, nofollow` now, direct URL only, no internal links anywhere, and not in the sitemap. |
+| Q-G5 | Old `/og-image.png` (the "FinTech Architect" banner) is no longer referenced; delete it in the launch cleanup (SIDE-64)? | Cody | RESOLVED 2026-12-10 08:00 ET (Benjamin, D-070, D-082): old FinTech Architect `/og-image.png` deleted now. |
+| Q-G6 | OG font: Bricolage Grotesque (display) as shipped, or another family from the site pairings? | Cody | RESOLVED 2026-12-10 08:00 ET (Benjamin, D-070, D-082): Cody's call, keep Bricolage Grotesque display with Public Sans and JetBrains Mono (same display face as the hero). |
+| Q-G7 | Article OG: keep each article's own cover image when it has one (shipped), or always use the generated card for consistency? | Cody | RESOLVED 2026-12-10 08:00 ET (Benjamin, D-068, D-082): articles keep their own cover image as the preview. |
 
 ## Performance decisions (SIDE-63)
 

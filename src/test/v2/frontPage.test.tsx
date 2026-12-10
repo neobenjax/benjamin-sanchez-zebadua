@@ -183,10 +183,10 @@ describe('SiteFooter (SIDE-49)', () => {
     expect(within(f).getByRole('link', { name: /email/i })).toHaveAttribute('href', 'mailto:benjaminsz.work@gmail.com');
     expect(within(f).getByRole('link', { name: /github/i })).toHaveAttribute('href', 'https://github.com/neobenjax');
     expect(within(f).getByRole('link', { name: /source/i })).toHaveAttribute('href', 'https://github.com/neobenjax/benjamin-sanchez-zebadua');
-    expect(within(f).getAllByRole('link').length).toBeLessThanOrEqual(5);
+    expect(within(f).getAllByRole('link').length).toBeLessThanOrEqual(4);
   });
 
-  it('shows the 2026 notice, approved end quote, Personalize link, and no version or engine claims (T305)', () => {
+  it('shows the 2026 notice, approved end quote, no Personalize link, and no version or engine claims (T305)', () => {
     render(<SiteFooter />);
     const f = screen.getByRole('contentinfo');
     const text = f.textContent ?? '';
@@ -194,8 +194,8 @@ describe('SiteFooter (SIDE-49)', () => {
     expect(text).toContain('Found it. Built it. Shipped.');
     expect(text).not.toContain('Built step-by-step, in public.');
     expect(text).not.toMatch(/v1\.0|\bversion\b|\bengine\b/i);
-    expect(within(f).getByRole('link', { name: /personalize/i })).toHaveAttribute('href', '/theme-personalize');
-    expect(within(f).getAllByRole('link').length).toBeLessThanOrEqual(5);
+    expect(within(f).queryByRole('link', { name: /personalize/i })).toBeNull();
+    expect(within(f).getAllByRole('link').length).toBeLessThanOrEqual(4);
   });
 });
 

@@ -4,6 +4,8 @@ import { ImageResponse } from 'next/og';
 import { SITE } from '@/data/site';
 import { SIGNAL_PAPER_TOKENS } from '@/lib/tokens';
 
+export { renderHomeOgImage, resetHomeOgImageCache } from './home';
+
 export const OG_SIZE = { width: 1200, height: 630 } as const;
 export const OG_CONTENT_TYPE = 'image/png' as const;
 
@@ -23,7 +25,7 @@ function readFontBuffer(filename: string): ArrayBuffer {
   return buf.buffer.slice(buf.byteOffset, buf.byteOffset + buf.byteLength);
 }
 
-function getOgFonts(): OgFontSet {
+export function getOgFonts(): OgFontSet {
   if (!cachedFonts) {
     cachedFonts = {
       display: readFontBuffer('bricolage-grotesque-latin-700.ttf'),
