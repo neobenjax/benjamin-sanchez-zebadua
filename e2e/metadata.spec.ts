@@ -38,6 +38,11 @@ test.describe('SEO metadata, OG images, sitemap, robots, and JSON-LD (SIDE-62 / 
 
       const title = extractTagContent(html, /<title>([^<]+)<\/title>/i);
       expect(title, `${route} <title>`).toBeTruthy();
+      if (route === '/') {
+        expect(title).toBe(
+          'Benjamin Sanchez Zebadua | Tech Business Analyst, Software Engineer and AI Enablement and Development',
+        );
+      }
       expect(title, `${route} FinTech check`).not.toMatch(/fintech/i);
       expect(seenTitles.has(title!), `duplicate title on ${route}: ${title}`).toBe(false);
       seenTitles.add(title!);
@@ -67,12 +72,22 @@ test.describe('SEO metadata, OG images, sitemap, robots, and JSON-LD (SIDE-62 / 
         html,
         /<meta\s+property="og:image"\s+content="([^"]+)"/i,
       );
+      const twitterTitle = extractTagContent(
+        html,
+        /<meta\s+name="twitter:title"\s+content="([^"]+)"/i,
+      );
       const twitterImage = extractTagContent(
         html,
         /<meta\s+name="twitter:image"\s+content="([^"]+)"/i,
       );
 
       expect(ogTitle, `${route} og:title`).toBeTruthy();
+      if (route === '/') {
+        const expectedHomeOgTitle =
+          'Benjamin Sanchez Zebadua | Tech Business Analyst, Software Engineer and AI Enablement and Development';
+        expect(ogTitle).toBe(expectedHomeOgTitle);
+        expect(twitterTitle).toBe(expectedHomeOgTitle);
+      }
       expect(ogDescription, `${route} og:description`).toBeTruthy();
       expect(ogImage, `${route} og:image`).toBeTruthy();
       expect(ogImage, `${route} og:image should not be og-image.png`).not.toContain('og-image.png');
@@ -136,5 +151,30 @@ test.describe('SEO metadata, OG images, sitemap, robots, and JSON-LD (SIDE-62 / 
     expect(body).toMatch(/User-agent:\s*\*/i);
     expect(body).toMatch(/Allow:\s*\//i);
     expect(body).toContain('https://benjaminsz.com/sitemap.xml');
+  });
+
+  test('/old and /theme-personalize have noindex, nofollow and are not linked from the home page', async ({
+    request,
+  }) => {
+    for (const route of ['/old', '/theme-personalize']) {
+      const res = await request.get(route);
+      expect(res.status(), route).toBe(200);
+      const html = await res.text();
+      const robotsMeta = extractTagContent(
+        html,
+        /<meta\s+name="robots"\s+content="([^"]+)"/i,
+      );
+      expect(robotsMeta, `${route} robots`).toBe('noindex, nofollow');
+    }
+
+    const homeRes = await request.get('/');
+    expect(homeRes.status()).toBe(200);
+    const homeHtml = await homeRes.text();
+    const hrefs = [...homeHtml.matchAll(/<a[^>]+href="([^"]+)"/gi)].map((m) => m[1]);
+    expect(hrefs.length).toBeGreaterThan(0);
+    for (const href of hrefs) {
+      expect(href).not.toContain('/old');
+      expect(href).not.toContain('/theme-personalize');
+    }
   });
 });

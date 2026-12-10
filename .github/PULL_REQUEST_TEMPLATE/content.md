@@ -6,6 +6,10 @@
 
 <!-- Link or name the exact source for every fact, date, and number. -->
 
+## Draft or live
+
+<!-- For post PRs, write exactly `draft` or `live` below this comment (the comment alone does not count). For a new bot post, say which; for an edit to a post that is already live, write `live`. -->
+
 ## Checklist
 
 - [ ] Facts come from a source named above

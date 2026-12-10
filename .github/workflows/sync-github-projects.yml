@@ -1,4 +1,4 @@
-# Refreshes curated project README snapshots weekly and opens a PR into version2.
+# Refreshes curated project README snapshots every two weeks and opens a PR into version2.
 # Uses only the built-in GITHUB_TOKEN. Never targets main.
 name: GitHub projects sync
 
@@ -35,8 +35,12 @@ jobs:
       - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4.4.0
         with:
           node-version: '22'
+      - name: Biweekly gate
+        id: gate
+        run: node scripts/projects/biweekly-gate.mjs
       - name: Sync project READMEs
         id: sync
+        if: steps.gate.outputs.run == 'true'
         continue-on-error: true
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
@@ -49,6 +53,7 @@ jobs:
           fi
           node scripts/projects/sync-readmes.mjs "${args[@]}"
       - name: Open or update pull request
+        if: steps.gate.outputs.run == 'true'
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
           GITHUB_REPOSITORY: ${{ github.repository }}

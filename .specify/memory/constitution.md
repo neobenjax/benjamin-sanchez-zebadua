@@ -55,7 +55,7 @@ This constitution governs every spec, plan, task, PR and agent run in this repos
 
 ## Delivery rules
 
-- Branching: `main` is production and is never pushed to directly. `version2` is the integration branch. Work happens on `feat/*`, `fix/*`, `docs/*`, `chore/*` branches off `version2`, one PR per story or tightly related set.
+- Branching: `main` is production and is never pushed to directly. `version2` is the integration branch. Work happens on `feat/*`, `fix/*`, `docs/*`, `chore/*`, `content/*` branches off `version2`, one PR per story or tightly related set. Content PRs on `content/*` are opened by bots and developers, and Benjamin approves each one.
 - PRs into `version2` require green CI (lint, typecheck, unit, build, e2e, pixel-gate, a11y) and a review from Cody (`benjaminszaiagent`). Fatha (the coordinating agent) never self-merges. `version2 -> main` only with Benjamin's explicit OK.
 - PR body references the Linear story keys (`SIDE-xx`) and the spec folder (`specs/NNN-*`).
 - Conventional Commits. Commits are signed when the committing agent has a signing key configured.

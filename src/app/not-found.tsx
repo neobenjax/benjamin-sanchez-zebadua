@@ -1,19 +1,11 @@
-"use client";
-
-import { useEffect } from "react";
 import Link from "next/link";
-import Navigation from "@/components/Navigation";
-import Footer from "@/components/Footer";
+import NotFoundTracker from "@/components/NotFoundTracker";
+import DynamicFooter from "@/components/DynamicFooter";
 
 export default function NotFound() {
-  useEffect(() => {
-    if (typeof window !== "undefined" && window.umami) {
-      window.umami.track("System Error", { type: "404", path: window.location.pathname });
-    }
-  }, []);
-
   return (
     <>
+      <NotFoundTracker />
       <div className="flex-grow flex flex-col items-center justify-center text-center px-4 py-32 bg-primary">
         <h1 className="text-6xl md:text-8xl font-serif font-bold text-white mb-6">404</h1>
         <h2 className="text-2xl md:text-3xl text-gray-300 mb-8 max-w-2xl">
@@ -29,7 +21,7 @@ export default function NotFound() {
           Return to Hub
         </Link>
       </div>
-      <Footer />
+      <DynamicFooter />
     </>
   );
 }

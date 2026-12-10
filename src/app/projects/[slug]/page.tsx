@@ -5,7 +5,7 @@ import SiteFooter from '@/components/v2/SiteFooter';
 import { SITE } from '@/data/site';
 import { TOP_PROJECTS } from '@/data/projects';
 import { visibleWhy } from '@/lib/projects';
-import { getProjectContent, listProjectPageSlugs } from '@/lib/projectContent';
+import { formatProjectUpdated, getProjectContent, getProjectUpdated, listProjectPageSlugs } from '@/lib/projectContent';
 import { renderReadme } from '@/lib/readme';
 import { buildProjectMetadata } from '@/lib/seo';
 import './project.css';
@@ -55,6 +55,7 @@ export default async function ProjectPage({
   });
 
   const whyInfo = visibleWhy(project, process.env);
+  const updatedIso = getProjectUpdated(slug);
   const sourceNote =
     content.source === 'override'
       ? `Written for this site from the repository at commit ${content.basedOn.slice(0, 7)}. The full README is on GitHub.`
@@ -74,6 +75,7 @@ export default async function ProjectPage({
               {project.status}
             </span>
             <span>{project.stack.join(', ')}</span>
+            {updatedIso && <span>Updated <time dateTime={updatedIso}>{formatProjectUpdated(updatedIso)}</time></span>}
             <a href={project.href} target="_blank" rel="noopener" className="v2-link">
               Source on GitHub
             </a>

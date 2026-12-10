@@ -313,7 +313,7 @@ Recommendation: build B's information architecture and data pipeline in M1–M2,
    - May we create the public `neobenjax/neobenjax` profile repo?
 2. **Vercel:** are preview deployments on for non-main branches (`version2` and PRs)? Is there Deployment Protection, and if so, can you share a bypass token so pixel-gate and Lighthouse can hit previews? Otherwise CI tests a local `next start` only.
 3. **Images:** for Nano Banana, should we use your Gemini API key (as a repo or Actions secret, or local only) or generate through Antigravity/agy? May illustrations depict a stylised you? If so, which photos can be references (the About Me photo or others)?
-4. **Contact and CV:** which email goes on the site (`benjaminsz.work@gmail.com` as today, or a domain address)? Should the CV button keep `public/benjamin-cv.pdf` for now, or should Jobber produce a new one?
+4. **Contact and CV:** which email goes on the site (the contact email as today, or a domain address)? Should the CV button keep `public/benjamin-cv.pdf` for now, or should Jobber produce a new one?
 5. **Old content:** the finance-themed posts (000-welcome "Tax Minimization", 003) and the 9 theme presets (including FinTech Midnight as default). Should we keep, rewrite or archive them?
 6. **Codiagram WebMCP:** the box has no browser, and you said no Playwright. Is it OK to pair through Antigravity on your Windows PC (you open the tab and run `npm run mcp`), or should I use a box browser session to pair? Also, may a `LINEAR_API_KEY` secret be added to the repo for the Linear sync Action?
 

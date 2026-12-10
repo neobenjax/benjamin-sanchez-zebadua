@@ -24,7 +24,7 @@ I am Benjamin Sanchez Zebadua. Bridge computing mindset to financial strategy.
 
 ## HERO_ACTIONS
 [Let's Connect](https://www.linkedin.com/in/benjaminsanchezzebadua/)
-[Reach Out via Email](mailto:benjaminsz.work@gmail.com)
+[Reach Out via Email](mailto:)
 [Download CV](/benjamin-cv.pdf)
 
 # COMING_SOON_SECTION
