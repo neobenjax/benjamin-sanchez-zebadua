@@ -21,6 +21,7 @@ Bots: Jobber (experience PRs), pos-t-er (articles PRs, LinkedIn drafts), Cody (r
 - Markdown-first content with Benjamin's fragment transpiler kept; rendering moves to unified (remark/rehype) + rehype-sanitize + Shiki for READMEs and articles (ADR-0003).
 - Tokens are the only styling surface (ADR-0002).
 - External data (GitHub) fetched at build time with committed snapshots as fallback; no client-side GitHub calls.
+- Private assets (such as the CV PDF in `private/cv/`) are kept outside `public/` and served only through guarded API routes (`POST /api/cv`) included via `outputFileTracingIncludes`.
 - Theme persistence stays in `localStorage` with an inline pre-paint script. Saving themes on Vercel is export/PR-based because the serverless filesystem is read-only (the current `/api/theme/sync` writes files and only works in local dev).
 - Motion is platform first: View Transitions, scroll-driven animations, `@starting-style`; framer-motion only where needed (ADR-0004).
 

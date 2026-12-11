@@ -1,13 +1,13 @@
 import Image from 'next/image';
 import { SITE } from '@/data/site';
-import { resolveCvLink, type CvConfig } from '@/lib/cv';
+import { isCvReady, type CvConfig } from '@/lib/cv';
+import CvDownloadButton from '@/components/CvDownloadButton';
 import BootSequence from './BootSequence';
 import ContactMailLink from '@/components/ContactMailLink';
 
 /** Hero (SIDE-45, Story Mode). Headline: Jobber value-prop v2 #1. */
 export default function Hero({ cv = SITE.cv }: { cv?: CvConfig }) {
   const [first, ...rest] = SITE.headline.split('. ');
-  const cvHref = resolveCvLink(cv);
   return (
     <section className="v2-hero" aria-labelledby="hero-title">
       <div className="v2-hud-line">
@@ -24,8 +24,8 @@ export default function Hero({ cv = SITE.cv }: { cv?: CvConfig }) {
         <div className="v2-cta-row">
           <ContactMailLink className="v2-cta v2-cta-primary">Email me</ContactMailLink>
           <a className="v2-cta" href={SITE.linkedin} rel="me noopener" target="_blank">LinkedIn</a>
-          {cvHref !== null ? (
-            <a className="v2-cta" href={cvHref} download>Download CV</a>
+          {isCvReady(cv) ? (
+            <CvDownloadButton className="v2-cta">Download CV</CvDownloadButton>
           ) : null}
         </div>
       </div>

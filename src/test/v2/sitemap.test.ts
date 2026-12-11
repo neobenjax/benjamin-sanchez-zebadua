@@ -45,6 +45,9 @@ describe('sitemap.xml (SIDE-62 / FR-002)', () => {
 
     for (const url of urls) {
       expect(url).not.toMatch(/\/entry\//);
+      expect(url.toLowerCase()).not.toContain('cv');
+      expect(url.toLowerCase()).not.toContain('.pdf');
+      expect(url.toLowerCase()).not.toContain('/api/');
     }
   });
 

@@ -74,10 +74,14 @@ async function runComingSoonAutomationTests() {
       throw new Error(`❌ Test Failed: Invalid Email CTA href "${mailHref}"`);
     }
 
-    // Download CV CTA
-    const cvHref = await page.getAttribute('a:has-text("Download CV")', 'href');
-    if (!cvHref || !cvHref.includes('benjamin-cv.pdf')) {
-      throw new Error(`❌ Test Failed: Invalid Download CV CTA href "${cvHref}"`);
+    // Download CV CTA (button, no href)
+    const cvButton = page.locator('button:has-text("Download CV")');
+    if ((await cvButton.count()) === 0) {
+      throw new Error('❌ Test Failed: Download CV button not found');
+    }
+    const cvHrefAttr = await cvButton.first().getAttribute('href');
+    if (cvHrefAttr !== null) {
+      throw new Error(`❌ Test Failed: Download CV button must not have href, got "${cvHrefAttr}"`);
     }
     console.log('✅ Passed: All 3 CTA interaction links validated.');
 

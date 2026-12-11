@@ -7,6 +7,7 @@ import type { ComingSoonAST, FragmentLink } from "@/types/fragments";
 
 import TerminalWidget from "@/components/ui/TerminalWidget";
 import FeelingLuckyButton from "@/components/ui/FeelingLuckyButton";
+import CvDownloadButton from "@/components/CvDownloadButton";
 import ContactMailLink from "@/components/ContactMailLink";
 
 const LinkedinIcon = ({ className }: { className?: string }) => (
@@ -110,7 +111,7 @@ export default function FragmentComingSoon({ ast }: FragmentComingSoonProps) {
 function RenderCTAButton({ item }: { item: FragmentLink }) {
   const isLinkedIn = item.href.includes("linkedin.com");
   const isMail = item.isMailto;
-  const isCv = item.isDownload || item.href.endsWith(".pdf");
+  const isCv = item.isDownload || item.href.endsWith(".pdf") || item.href === "/api/cv";
 
   // Variant Styling based on CTA Type
   if (isLinkedIn) {
@@ -142,10 +143,18 @@ function RenderCTAButton({ item }: { item: FragmentLink }) {
     );
   }
 
+  if (isCv) {
+    return (
+      <CvDownloadButton className="inline-flex items-center px-6 py-3 rounded-sm bg-[var(--color-accent)] text-[var(--color-primary)] font-bold text-sm hover:brightness-110 transition-all shadow-md active:scale-95">
+        <Download className="w-4 h-4 mr-2.5" />
+        {item.text}
+      </CvDownloadButton>
+    );
+  }
+
   return (
     <a
       href={item.href}
-      download={isCv}
       target={item.isExternal ? "_blank" : "_self"}
       rel={item.isExternal ? "noopener noreferrer" : undefined}
       className="inline-flex items-center px-6 py-3 rounded-sm bg-[var(--color-accent)] text-[var(--color-primary)] font-bold text-sm hover:brightness-110 transition-all shadow-md active:scale-95"

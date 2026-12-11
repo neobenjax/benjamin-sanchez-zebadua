@@ -18,9 +18,7 @@ export const SITE = {
     'Business people and developers often describe the same need in different words. I make it clear, then I ship it.',
   footerQuote: 'Found it. Built it. Shipped.',
   /**
-   * TODO(SIDE-57): pluggable CV asset. A CV tailored to one specific employer must not be published.
-   * To publish the master CV, put the file in public/ and set cv to
-   * { href: '/cv/<file>.pdf', status: 'ready' }.
+   * TODO(SIDE-62): to publish, set status 'ready'; to swap the CV replace private/cv/benjamin-cv.pdf.
    */
-  cv: { href: '', status: 'todo' } satisfies CvConfig,
+  cv: { status: 'todo' } satisfies CvConfig,
 } as const;

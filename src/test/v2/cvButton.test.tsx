@@ -8,10 +8,10 @@ import { execFileSync } from 'node:child_process';
 import React from 'react';
 import Hero from '@/components/v2/Hero';
 import { SITE } from '@/data/site';
-import { resolveCvLink, type CvConfig } from '@/lib/cv';
+import { type CvConfig } from '@/lib/cv';
 
 const root = path.resolve(import.meta.dirname, '../../..');
-const publicFile = '/benjamin-cv.pdf'; // an existing file in public/, used only as a test input
+const privateCvRelPath = 'private/cv/benjamin-cv.pdf';
 
 function getPdfStreams(buf: Buffer): string[] {
   const streams: string[] = [];
@@ -145,24 +145,25 @@ export function extractPdfText(buf: Buffer): string {
     .join('\n');
 }
 
-describe('CV button config (SIDE-57, US-021)', () => {
-  it('site data has one cv entry shaped { href, status }, and the default status is todo', () => {
-    expect(SITE.cv).toEqual(expect.objectContaining({ status: 'todo' }));
-    expect(typeof SITE.cv.href).toBe('string');
-    expect(Object.keys(SITE.cv).sort()).toEqual(['href', 'status']);
+describe('CV button config (SIDE-62, US-021)', () => {
+  it('site data has one cv entry shaped { status }, and the default status is todo', () => {
+    expect(SITE.cv).toEqual({ status: 'todo' });
+    expect(Object.keys(SITE.cv)).toEqual(['status']);
   });
 });
 
-describe('Hero CV slot, todo config (SIDE-57, us-021-ac1)', () => {
-  it('shows no CV download link while cv.status is todo', () => {
-    render(<Hero cv={{ href: publicFile, status: 'todo' }} />);
+describe('Hero CV slot, todo config (SIDE-62, us-021-ac1)', () => {
+  it('shows no CV download control while cv.status is todo', () => {
+    render(<Hero cv={{ status: 'todo' }} />);
+    expect(screen.queryByRole('button', { name: /cv/i })).toBeNull();
     expect(screen.queryByRole('link', { name: /cv/i })).toBeNull();
     expect(document.querySelector('a[download]')).toBeNull();
   });
 
-  it('the default config renders nothing in the CV slot: no link, no "soon" text, no empty element (D-058, Benjamin chose to hide it)', () => {
+  it('the default config renders nothing in the CV slot: no button, no link, no "soon" text, no empty element (D-091)', () => {
     render(<Hero />);
-    expect(SITE.cv.status).toBe('todo');
+    expect(SITE.cv).toEqual({ status: 'todo' });
+    expect(screen.queryByRole('button', { name: /cv/i })).toBeNull();
     expect(screen.queryByRole('link', { name: /cv/i })).toBeNull();
     expect(screen.queryByText(/cv/i)).toBeNull();
     expect(document.querySelector('.v2-cv-slot')).toBeNull();
@@ -172,97 +173,32 @@ describe('Hero CV slot, todo config (SIDE-57, us-021-ac1)', () => {
   });
 });
 
-describe('Hero CV slot, ready config (SIDE-57, us-021-ac2)', () => {
-  it('renders a download link to the configured file in public/', () => {
-    expect(fs.existsSync(path.join(root, 'public', publicFile))).toBe(true);
-    render(<Hero cv={{ href: publicFile, status: 'ready' }} />);
-    const link = screen.getByRole('link', { name: /cv/i });
-    expect(link).toHaveAttribute('href', publicFile);
-    expect(link).toHaveAttribute('download');
+describe('Hero CV slot, ready config (SIDE-62, us-021-ac2)', () => {
+  it('renders a Download CV button and no anchor whose href contains cv or pdf', () => {
+    expect(fs.existsSync(path.join(root, privateCvRelPath))).toBe(true);
+    render(<Hero cv={{ status: 'ready' }} />);
+    const button = screen.getByRole('button', { name: 'Download CV' });
+    expect(button).toHaveAttribute('type', 'button');
+    expect(button).toHaveClass('v2-cta');
+    for (const a of Array.from(document.querySelectorAll('a'))) {
+      const href = (a.getAttribute('href') ?? '').toLowerCase();
+      expect(href).not.toContain('cv');
+      expect(href).not.toContain('pdf');
+    }
     expect(screen.queryByText(/soon/i)).toBeNull();
     expect(document.querySelector('.v2-cv-slot')).toBeNull();
   });
 
-  it('accepts a file in a public/ subfolder', () => {
-    render(<Hero cv={{ href: '/cv/benjamin-sanchez-zebadua.pdf', status: 'ready' }} />);
-    expect(screen.getByRole('link', { name: /cv/i })).toHaveAttribute('href', '/cv/benjamin-sanchez-zebadua.pdf');
-  });
-
   it('has no axe violations with the ready config', async () => {
-    const { container } = render(<Hero cv={{ href: publicFile, status: 'ready' }} />);
+    const { container } = render(<Hero cv={{ status: 'ready' }} />);
     expect(await axe(container)).toHaveNoViolations();
-  });
-});
-
-describe('CV href is limited to same-origin files in public/ (SIDE-57)', () => {
-  const unsafe = [
-    'javascript:alert(1)',
-    'JavaScript:alert(1)',
-    ' javascript:alert(1)',
-    'java\tscript:alert(1)',
-    'data:text/html,<script>alert(1)</script>',
-    'https://evil.example/cv.pdf',
-    'http://evil.example/cv.pdf',
-    '//evil.example/cv.pdf',
-    '/\\evil.example/cv.pdf',
-    '\\\\evil.example\\cv.pdf',
-    '../benjamin-cv.pdf',
-    '/../benjamin-cv.pdf',
-    '/cv/../../secret.pdf',
-    '/cv/%2e%2e/%2e%2e/secret.pdf',
-    '/cv/%252e%252e/secret.pdf',
-    '/cv/%25252525252e%25252525252e/secret.pdf',
-    '/%2F%2Fevil.example/cv.pdf',
-    '/%25252525252fevil.example/cv.pdf',
-    '/%25252525255cevil.example/cv.pdf',
-    '/cv%2Fmaster.pdf',
-    '/cv/master%2Epdf',
-    '/\uFF0Fevil.example/cv.pdf',
-    '/\uFF3Cevil.example/cv.pdf',
-    '/cv/\uFF0E\uFF0E/secret.pdf',
-    '/cv\u2044evil.pdf',
-    '/cv/a\u200Bb.pdf',
-    '/cv/file\u202Efdp.pdf',
-    '/cv/a\u0085b.pdf',
-    '/http:evil.example/cv.pdf',
-    '/user@evil.example/cv.pdf',
-    '/cv/a"b.pdf',
-    '/cv/<b>.pdf',
-    '/cv/foo./file.pdf',
-    '/cv/foo../file.pdf',
-    '/cv/.../file.pdf',
-    '/cv/..pdf',
-    '/' + 'a'.repeat(100000) + '.pdf',
-    '/cv/benjamin sanchez.pdf',
-    '/cv/file.pdf?next=https://evil.example',
-    '/cv/file.pdf#x',
-    '/cv/',
-    '/cv/no-extension',
-    '',
-  ];
-
-  it.each(unsafe)('rejects %j and shows nothing in the CV slot', (href) => {
-    expect(resolveCvLink({ href, status: 'ready' })).toBeNull();
-    render(<Hero cv={{ href, status: 'ready' }} />);
-    expect(screen.queryByRole('link', { name: /cv/i })).toBeNull();
-    expect(Array.from(document.querySelectorAll('a')).some((a) => a.getAttribute('href') === href)).toBe(false);
-  });
-
-  it.each([
-    '/cv/master.pdf',
-    '/cv/benjamin-sanchez-zebadua.pdf',
-    '/benjamin-cv.pdf',
-    '/cv/v2_final.2026.pdf',
-  ])('returns %j for safe same-origin files only when status is ready', (href) => {
-    expect(resolveCvLink({ href, status: 'ready' })).toBe(href);
-    expect(resolveCvLink({ href, status: 'todo' })).toBeNull();
   });
 });
 
 describe('guard: a CV tailored to one employer is never published (SIDE-57, D-017)', () => {
   const tracked = execFileSync('git', ['ls-files', '-z'], { cwd: root, encoding: 'utf8' })
     .split('\0')
-    .filter(Boolean);
+    .filter((f) => Boolean(f) && fs.existsSync(path.join(root, f)));
   const publicDir = path.join(root, 'public');
   const publicFiles = fs.existsSync(publicDir)
     ? (fs.readdirSync(publicDir, { recursive: true }) as string[])
@@ -317,7 +253,7 @@ describe('guard: a CV tailored to one employer is never published (SIDE-57, D-01
     expect(hits).toEqual([]);
   });
 
-  it('PDF scanner flags deflated employer text and passes on public/benjamin-cv.pdf', () => {
+  it('PDF scanner flags deflated employer text and passes on private/cv/benjamin-cv.pdf', () => {
     const sampleText = `(${['Commis', 'sionaires'].join('')}) Tj`;
     const samplePdf = Buffer.concat([
       Buffer.from('stream\n'),
@@ -325,11 +261,11 @@ describe('guard: a CV tailored to one employer is never published (SIDE-57, D-01
       Buffer.from('\nendstream'),
     ]);
     expect(pdfMentionsEmployer(samplePdf)).toBe(true);
-    expect(pdfMentionsEmployer(fs.readFileSync(path.join(root, 'public', publicFile)))).toBe(false);
+    expect(pdfMentionsEmployer(fs.readFileSync(path.join(root, privateCvRelPath)))).toBe(false);
   });
 
-  it('extractPdfText decodes ToUnicode CMaps in public/benjamin-cv.pdf', () => {
-    const buf = fs.readFileSync(path.join(root, 'public', publicFile));
+  it('extractPdfText decodes ToUnicode CMaps in private/cv/benjamin-cv.pdf', () => {
+    const buf = fs.readFileSync(path.join(root, privateCvRelPath));
     const lettersOnly = extractPdfText(buf).replace(/[^A-Za-z]/g, '').toLowerCase();
     expect(lettersOnly).toContain('benjamin');
     expect(lettersOnly).toContain('sanchez');
@@ -433,8 +369,8 @@ describe('guard: a CV tailored to one employer is never published (SIDE-57, D-01
     expect(performance.now() - start).toBeLessThan(1500);
   });
 
-  it('the configured CV href does not point at that employer', () => {
+  it('the configured CV status is valid', () => {
     const cv = SITE.cv as CvConfig;
-    expect(employer.test(cv.href)).toBe(false);
+    expect(['todo', 'ready']).toContain(cv.status);
   });
 });

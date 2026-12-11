@@ -63,7 +63,7 @@ The transpiler parses raw Markdown syntax into typed Abstract Syntax Trees (`Fra
 [About Me](/#about)
 [Synergy](/#synergy)
 [Articles](/articles)
-[Download CV](/benjamin-cv.pdf)
+[Download CV](/api/cv)
 ```
 
 ### Editing Footer Grid (`footer.md`)

@@ -4,4 +4,4 @@
 
 # RIGHT_SIDE_HEADER
 
-[Download CV](/benjamin-cv.pdf)
+[Download CV](/api/cv)

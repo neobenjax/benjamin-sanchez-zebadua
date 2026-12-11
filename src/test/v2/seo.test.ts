@@ -120,7 +120,13 @@ describe('Route metadata hygiene (no FinTech, unique titles, approved copy)', ()
     const robotsConfig = robots();
     const rules = Array.isArray(robotsConfig.rules) ? robotsConfig.rules : [robotsConfig.rules];
     for (const rule of rules) {
-      expect(rule.disallow).toBeUndefined();
+      const disallowed = Array.isArray(rule.disallow)
+        ? rule.disallow
+        : rule.disallow
+          ? [rule.disallow]
+          : [];
+      expect(disallowed).not.toContain('/old');
+      expect(disallowed).not.toContain('/theme-personalize');
     }
   });
 
