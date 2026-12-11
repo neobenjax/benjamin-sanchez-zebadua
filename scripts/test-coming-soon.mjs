@@ -70,7 +70,7 @@ async function runComingSoonAutomationTests() {
 
     // Email mailto CTA
     const mailHref = await page.getAttribute('a:has-text("Reach Out via Email")', 'href');
-    if (!mailHref || !mailHref.startsWith('mailto:benjaminsz.work@gmail.com')) {
+    if (!mailHref || !mailHref.startsWith('mailto:') || !mailHref.includes('@')) {
       throw new Error(`❌ Test Failed: Invalid Email CTA href "${mailHref}"`);
     }
 

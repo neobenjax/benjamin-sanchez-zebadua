@@ -142,4 +142,34 @@ describe('Boot sequence (Story Mode)', () => {
       if (el) expect(el.hasAttribute('inert')).toBe(false);
     }
   });
+
+  it('reserves fixed log height from frame 1: renders all lines immediately with unshown lines hidden', () => {
+    mockMotion(false);
+    render(<BootSequence />);
+    act(() => { vi.advanceTimersByTime(50); });
+
+    const log = document.querySelector('.v2-boot-log');
+    expect(log).not.toBeNull();
+    const items = Array.from(log!.querySelectorAll('li'));
+    expect(items).toHaveLength(BOOT_LINES.length);
+
+    // At t=50ms only the first line (2 beats = 250ms) is shown; remaining lines are hidden
+    expect(items[0].style.visibility).toBe('');
+    for (const item of items.slice(1)) {
+      expect(item.style.visibility).toBe('hidden');
+      expect(item.style.viewTransitionName).toBe('none');
+    }
+
+    // Advance one beat cycle so the second line reveals while later lines stay hidden
+    act(() => { vi.advanceTimersByTime(250); });
+    expect(items[1].style.visibility).toBe('');
+    expect(items[items.length - 1].style.visibility).toBe('hidden');
+    expect(items[items.length - 1].style.viewTransitionName).toBe('none');
+
+    // Advance until the final line is shown (12 beats = 1500ms total; at t=1550ms it is visible)
+    act(() => { vi.advanceTimersByTime(1250); });
+    expect(items[items.length - 1].style.visibility).toBe('');
+    expect(items[items.length - 1].style.viewTransitionName).toBe('');
+    expect(bootTotalMs()).toBe(2500);
+  });
 });

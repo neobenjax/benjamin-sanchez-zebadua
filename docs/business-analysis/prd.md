@@ -35,7 +35,7 @@ Update https://benjaminsz.com/ from the repo `neobenjax/benjamin-sanchez-zebadua
 - `neobenjax/neobenjax` profile repo: approved (scheduled for M4).
 - Vercel previews: assume on.
 - Illustrations: Antigravity only with his subscription, no API keys.
-- Email: benjaminsz.work@gmail.com.
+- Email: the contact email.
 - Old posts: revamp into the new components as the oldest articles; front page shows the latest 3 LinkedIn posts.
 - Codiagram and Linear sync: approved.
 

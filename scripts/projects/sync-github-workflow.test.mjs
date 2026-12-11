@@ -169,9 +169,18 @@ describe('.github/workflows/sync-github-projects.yml', () => {
       expect(line).not.toContain('GITHUB_TOKEN');
     }
 
+    // Biweekly gate step with id gate, and later sync/PR steps gated on it
+    const gateStep = readBlock(yml, /^\s*-\s*name:\s*Biweekly gate\s*$/);
+    expect(gateStep).toBeTruthy();
+    expect(gateStep).toMatch(/^\s+id:\s*gate\s*$/m);
+    expect(gateStep).toMatch(/node scripts\/projects\/biweekly-gate\.mjs/);
+
     // Sync step has continue-on-error: true and a later step checks steps.sync.outcome == 'failure'
     const syncStep = readBlock(yml, /^\s*-\s*name:\s*Sync project READMEs\s*$/);
+    expect(syncStep).toMatch(/^\s+if:\s*steps\.gate\.outputs\.run\s*==\s*'true'\s*$/m);
     expect(syncStep).toMatch(/^\s+continue-on-error:\s*true\s*$/m);
+    const prStep = readBlock(yml, /^\s*-\s*name:\s*Open or update pull request\s*$/);
+    expect(prStep).toMatch(/^\s+if:\s*steps\.gate\.outputs\.run\s*==\s*'true'\s*$/m);
     const failStep = readBlock(yml, /^\s*-\s*name:\s*Fail if any project sync failed\s*$/);
     expect(failStep).toMatch(/^\s+if:\s*steps\.sync\.outcome\s*==\s*'failure'\s*$/m);
     expect(yml.indexOf("if: steps.sync.outcome == 'failure'")).toBeGreaterThan(yml.indexOf('id: sync'));

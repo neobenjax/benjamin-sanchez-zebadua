@@ -1,9 +1,11 @@
-# Dry run only: renders the GitHub profile README and uploads it as an artifact.
-# Never pushes to the profile repo. Publishing to the profile repo is a later step
-# that needs Benjamin's go-ahead and a token (Q-09), and is not built.
+# Dry run only: renders the GitHub profile README from site data and pinned GitHub repos
+# and uploads it as an artifact. Runs on manual dispatch and weekly as a health check.
+# Never pushes anywhere.
 name: Profile README (dry run)
 
 on:
+  schedule:
+    - cron: '23 7 * * 1'
   workflow_dispatch:
 
 permissions:
@@ -25,7 +27,10 @@ jobs:
           node-version: '22'
           cache: pnpm
       - run: pnpm install --frozen-lockfile --ignore-scripts
-      - run: node --experimental-strip-types scripts/profile/render-readme.mjs --out profile-readme/README.md
+      - name: Render profile README
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
+        run: node --experimental-strip-types scripts/profile/render-readme.mjs --out profile-readme/README.md
       - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
         with:
           name: profile-readme

@@ -8,6 +8,7 @@ import type { ComingSoonAST, FragmentLink } from "@/types/fragments";
 import TerminalWidget from "@/components/ui/TerminalWidget";
 import FeelingLuckyButton from "@/components/ui/FeelingLuckyButton";
 import CvDownloadButton from "@/components/CvDownloadButton";
+import ContactMailLink from "@/components/ContactMailLink";
 
 const LinkedinIcon = ({ className }: { className?: string }) => (
   <svg className={className} xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="currentColor">
@@ -128,15 +129,17 @@ function RenderCTAButton({ item }: { item: FragmentLink }) {
   }
 
   if (isMail) {
+    const qIndex = item.href.indexOf("?");
+    const query = qIndex !== -1 ? item.href.slice(qIndex + 1) : undefined;
     return (
-      <a
-        href={item.href}
+      <ContactMailLink
+        query={query}
         className="inline-flex items-center px-6 py-3 rounded-sm bg-[var(--color-secondary-bg)] border border-[var(--border-subtle)] text-[var(--color-text-primary)] font-semibold text-sm hover:bg-[var(--color-surface)] hover:text-[var(--color-accent)] transition-all shadow-sm active:scale-95 group"
       >
         <Mail className="w-4 h-4 mr-2.5 text-[var(--color-accent)]" />
         {item.text}
         <ArrowUpRight className="w-4 h-4 ml-1.5 text-[var(--color-accent)] opacity-70 group-hover:opacity-100 group-hover:translate-x-0.5 group-hover:-translate-y-0.5 transition-transform" />
-      </a>
+      </ContactMailLink>
     );
   }
 
