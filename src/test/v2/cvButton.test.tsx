@@ -146,30 +146,39 @@ export function extractPdfText(buf: Buffer): string {
 }
 
 describe('CV button config (SIDE-62, US-021)', () => {
-  it('site data has one cv entry shaped { status }, and the default status is todo', () => {
-    expect(SITE.cv).toEqual({ status: 'todo' });
+  it('site data has one cv entry shaped { status }, and the default status is ready (D-092)', () => {
+    expect(SITE.cv).toEqual({ status: 'ready' });
     expect(Object.keys(SITE.cv)).toEqual(['status']);
   });
 });
 
 describe('Hero CV slot, todo config (SIDE-62, us-021-ac1)', () => {
-  it('shows no CV download control while cv.status is todo', () => {
+  it('explicit { status: "todo" } renders nothing in the CV slot: no button, no link, no "soon" text, no empty element (D-058, D-091)', () => {
     render(<Hero cv={{ status: 'todo' }} />);
     expect(screen.queryByRole('button', { name: /cv/i })).toBeNull();
     expect(screen.queryByRole('link', { name: /cv/i })).toBeNull();
     expect(document.querySelector('a[download]')).toBeNull();
-  });
-
-  it('the default config renders nothing in the CV slot: no button, no link, no "soon" text, no empty element (D-091)', () => {
-    render(<Hero />);
-    expect(SITE.cv).toEqual({ status: 'todo' });
-    expect(screen.queryByRole('button', { name: /cv/i })).toBeNull();
-    expect(screen.queryByRole('link', { name: /cv/i })).toBeNull();
     expect(screen.queryByText(/cv/i)).toBeNull();
     expect(document.querySelector('.v2-cv-slot')).toBeNull();
     const row = document.querySelector('.v2-cta-row')!;
     expect(row.children).toHaveLength(2);
     expect(Array.from(row.querySelectorAll('a')).map((a) => a.textContent)).toEqual(['Email me', 'LinkedIn']);
+  });
+
+  it('the default config renders one Download CV button and no anchor whose href contains cv or pdf (D-092)', () => {
+    render(<Hero />);
+    expect(SITE.cv).toEqual({ status: 'ready' });
+    const buttons = screen.getAllByRole('button', { name: 'Download CV' });
+    expect(buttons).toHaveLength(1);
+    expect(buttons[0]).toHaveAttribute('type', 'button');
+    expect(screen.queryByRole('link', { name: /cv/i })).toBeNull();
+    for (const a of Array.from(document.querySelectorAll('a'))) {
+      const href = (a.getAttribute('href') ?? '').toLowerCase();
+      expect(href).not.toContain('cv');
+      expect(href).not.toContain('pdf');
+    }
+    expect(screen.queryByText(/soon/i)).toBeNull();
+    expect(document.querySelector('.v2-cv-slot')).toBeNull();
   });
 });
 

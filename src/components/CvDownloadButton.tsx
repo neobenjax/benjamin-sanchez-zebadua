@@ -4,9 +4,13 @@ import { useEffect, useState, type ButtonHTMLAttributes, type ReactNode } from "
 import { CV_DOWNLOAD_NAME, CV_ROUTE } from "@/lib/cv";
 
 let botIdInitPromise: Promise<void> | null = null;
+let unpatchedFetch: typeof fetch | null = null;
 
 function ensureBotIdInit(): Promise<void> {
   if (!botIdInitPromise) {
+    if (typeof window !== "undefined" && !unpatchedFetch) {
+      unpatchedFetch = window.fetch.bind(window);
+    }
     botIdInitPromise = import("botid/client/core")
       .then((m) =>
         m.initBotId({
@@ -45,7 +49,15 @@ export default function CvDownloadButton({
     setStatus("busy");
     try {
       await ensureBotIdInit();
-      const response = await fetch(CV_ROUTE, { method: "POST" });
+      let response: Response;
+      try {
+        response = await fetch(CV_ROUTE, { method: "POST" });
+      } catch {
+        if (!unpatchedFetch) {
+          throw new Error("CV fetch failed");
+        }
+        response = await unpatchedFetch(CV_ROUTE, { method: "POST" });
+      }
       if (!response.ok) {
         setStatus("error");
         return;

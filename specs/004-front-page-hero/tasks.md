@@ -10,3 +10,4 @@ Order: every `test` task before the `impl` task it covers. `[decide]` items need
 - [x] **T456** [impl] `src/lib/cv.ts` (`resolveCvLink`), `cv: { href, status }` in `src/data/site.ts`, and the `cv` prop on `Hero.tsx` (SIDE-57, D-058).
 - [x] **T457** [decide] Hide the todo text instead of showing "CV available soon" (D-018 vs D-025): Benjamin chose hidden on 2026-12-08, recorded in D-058. The home and home-fold references were refreshed from CI for this change.
 - [x] **T458** [impl] Move CV to `private/cv/benjamin-cv.pdf` served by `POST /api/cv` behind Vercel BotID Basic, button-only download (`CvDownloadButton`), `CvConfig` `{ status }`, `noindex`/`no-store` headers, and `/api/` disallowed in `robots.ts` (SIDE-62, D-091).
+- [x] **T459** [impl] Set `SITE.cv` to `{ status: 'ready' }` in `src/data/site.ts` so the Download CV button shows on the home page, and update unit and E2E tests (SIDE-62, D-092).
